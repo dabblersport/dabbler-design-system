@@ -366,6 +366,7 @@ class DabblerPostRow extends StatelessWidget {
     final Widget header = Row(
       children: <Widget>[
         Flexible(
+          flex: 2,
           child: DabblerFeedTappable(
             onTap: onAuthorTap,
             semanticLabel: authorLabel ?? name,
@@ -377,7 +378,15 @@ class DabblerPostRow extends StatelessWidget {
           const SizedBox(width: DabblerSpacing.space2),
           _dot(colors),
           const SizedBox(width: DabblerSpacing.space2),
-          Text(roleLabel!, maxLines: 1, style: caption),
+          Flexible(
+            child: Text(
+              roleLabel!,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: caption,
+            ),
+          ),
         ],
         if (distance != null) ...<Widget>[
           const SizedBox(width: DabblerSpacing.space2),
