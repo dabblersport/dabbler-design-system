@@ -30,6 +30,9 @@ class _TimePickerChrome extends StatelessWidget {
     required this.showActions,
     required this.onConfirm,
     required this.onCancel,
+    this.amLabel = DabblerTimeFormat.amLabel,
+    this.pmLabel = DabblerTimeFormat.pmLabel,
+    this.formatter,
     this.headerFontSize,
   });
 
@@ -49,6 +52,9 @@ class _TimePickerChrome extends StatelessWidget {
   final bool showActions;
   final VoidCallback? onConfirm;
   final VoidCallback? onCancel;
+  final String amLabel;
+  final String pmLabel;
+  final String Function(TimeOfDay)? formatter;
   final double? headerFontSize;
 
   @override
@@ -99,7 +105,7 @@ class _TimePickerChrome extends StatelessWidget {
       spacing: headerGap,
       children: <Widget>[
         Text(
-          DabblerTimeFormat.format(value),
+          formatter?.call(value) ?? DabblerTimeFormat.format(value),
           key: valueKey,
           // `H:MM AM` is the product's own format in both scripts; under an
           // RTL paragraph the bidi algorithm would draw `PM 6:35`.
@@ -137,7 +143,7 @@ class _TimePickerChrome extends StatelessWidget {
                 key: amKey,
                 colors: colors,
                 direction: direction,
-                label: DabblerTimeFormat.amLabel,
+                label: amLabel,
                 on: value.period == DayPeriod.am,
                 period: DayPeriod.am,
               ),
@@ -145,7 +151,7 @@ class _TimePickerChrome extends StatelessWidget {
                 key: pmKey,
                 colors: colors,
                 direction: direction,
-                label: DabblerTimeFormat.pmLabel,
+                label: pmLabel,
                 on: value.period == DayPeriod.pm,
                 period: DayPeriod.pm,
               ),

@@ -89,7 +89,8 @@ part 'time_ruler.dart';
 ///
 /// The columns and the AM/PM pill are [Row]s, so [TextDirection.rtl] mirrors
 /// them: the hour column sits on the right. Numerals are Western Arabic in both
-/// scripts and the meridiem stays the literal `AM`/`PM`.
+/// scripts. The meridiem defaults to the literal `AM`/`PM`; a localised app
+/// passes [amLabel], [pmLabel] and [formatter] (KAN-1095: `ص`/`م` in Arabic).
 ///
 /// ## Touch targets and contrast
 ///
@@ -115,6 +116,9 @@ class DabblerTimePicker extends StatefulWidget {
     this.minuteColumnLabel = defaultMinuteColumnLabel,
     this.periodLabel = defaultPeriodLabel,
     this.visibleRows = defaultVisibleRows,
+    this.amLabel = DabblerTimeFormat.amLabel,
+    this.pmLabel = DabblerTimeFormat.pmLabel,
+    this.formatter,
   }) : assert(minuteStep > 0 && minuteStep <= 60, 'minuteStep must be 1..60'),
        assert(visibleRows > 0, 'visibleRows must be positive');
 
@@ -213,6 +217,16 @@ class DabblerTimePicker extends StatefulWidget {
   /// How many rows a column shows before it scrolls.
   final int visibleRows;
 
+  /// The AM segment's text. Defaults to [DabblerTimeFormat.amLabel].
+  final String amLabel;
+
+  /// The PM segment's text. Defaults to [DabblerTimeFormat.pmLabel].
+  final String pmLabel;
+
+  /// Formats the header readout. Null uses [DabblerTimeFormat.format]
+  /// (`H:MM AM`).
+  final String Function(TimeOfDay)? formatter;
+
   /// The value in force: [value], or [DabblerTimeValues.defaultValue].
   TimeOfDay get effectiveValue => value ?? DabblerTimeValues.defaultValue;
 
@@ -247,6 +261,9 @@ class _DabblerTimePickerState extends State<DabblerTimePicker> {
       showActions: widget.showActions,
       onConfirm: widget.onConfirm,
       onCancel: widget.onCancel,
+      amLabel: widget.amLabel,
+      pmLabel: widget.pmLabel,
+      formatter: widget.formatter,
       body: <Widget>[
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,

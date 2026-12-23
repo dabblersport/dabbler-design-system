@@ -27,6 +27,8 @@ import 'picker_field.dart';
 /// already carries, and `fields.card.html:137` (unverified: file not mirrored) calls `H:MM AM` *"the product's
 /// own format"*. [amLabel] and [pmLabel] are therefore constants, not a
 /// locale lookup — a design-system decision transcribed, not an oversight.
+/// They are the defaults only: `DabblerTimePicker` takes `amLabel`, `pmLabel`
+/// and `formatter` so a localised app can show its own meridiem (KAN-1095).
 abstract final class DabblerTimeFormat {
   const DabblerTimeFormat._();
 
