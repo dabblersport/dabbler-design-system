@@ -244,12 +244,9 @@ void main() {
           10,
         );
         final TextStyle title = textStyle(t, find.text('Venue'));
-        expect(title.fontSize, dir == TextDirection.ltr ? 23 : 22.1);
+        expect(title.fontSize, 23);
         expect(title.height! * title.fontSize!, closeTo(28, 1e-6));
-        expect(
-          textStyle(t, find.text('Pick from the list')).fontSize,
-          dir == TextDirection.ltr ? 12 : 11.1,
-        );
+        expect(textStyle(t, find.text('Pick from the list')).fontSize, 12);
         final ClipRRect clip = t.widget(
           find.descendant(
             of: find.byType(DabblerImageChoiceCard),
@@ -313,7 +310,7 @@ void main() {
           final TextStyle title = textStyle(t, find.text('Mon 5 Jan, 6:00 PM'));
           expect(title.height! * title.fontSize!, closeTo(30, 1e-6));
           final TextStyle sub = textStyle(t, find.text('One session, 60 min'));
-          expect(sub.fontSize, dir == TextDirection.ltr ? 13 : 12.1);
+          expect(sub.fontSize, 13);
           final Rect s = t.getRect(find.text('One session, 60 min'));
           expect(s.bottom, card.bottom - 16);
           expect(
@@ -524,7 +521,7 @@ void main() {
           containsAll(<double>[1, 0.92]),
         );
         final TextStyle name = textStyle(t, find.text('Padel'));
-        expect(name.fontSize, dir == TextDirection.ltr ? 60 : 59.1);
+        expect(name.fontSize, 60);
         expect(name.letterSpacing, -0.5);
         expect(find.text('Team game'), findsOneWidget);
       });

@@ -225,6 +225,16 @@ class DabblerCreationText extends StatelessWidget {
   final bool? softWrap;
 
   /// [style] resolved for [direction], in [color] and [weight].
+  ///
+  /// The Latin size and line box in both scripts, in the script's face:
+  /// `Creation.dc.html` sets its text with inline `font-size`/`line-height`
+  /// that are the same in its AR frames as in its EN frames, not with the
+  /// `.t-*` classes whose RTL block takes 0.9 off the size and adds Arabic
+  /// leading. With the ramp's Arabic values AR rows came out 2-3 taller
+  /// (`copy` 24 for 21, `smallTight` 22 for 19), pushing the course price card
+  /// and the review list under the footer, and AR text ~6% narrower, so the
+  /// "Add if you like" chips no longer wrapped as drawn (KAN-1093 QA round
+  /// 4, B2 and B4).
   static TextStyle resolve(
     DabblerTypeStyle style,
     TextDirection direction,
@@ -232,7 +242,12 @@ class DabblerCreationText extends StatelessWidget {
     FontWeight? weight,
   ]) => style
       .resolveForDirection(direction)
-      .copyWith(color: color, fontWeight: weight);
+      .copyWith(
+        color: color,
+        fontWeight: weight,
+        fontSize: style.fontSize,
+        height: style.latinLeading / style.fontSize,
+      );
 
   @override
   Widget build(BuildContext context) {

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../foundations/icon_two_tone.dart';
 import '../interaction/focus_ring.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -110,7 +111,11 @@ class DabblerReviewCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
             child: Row(
               children: <Widget>[
-                DabblerIcon(r.icon, size: 20, color: style.label),
+                // The frame draws `repeat` two-tone (Iconsax bulk).
+                if (DabblerTwoToneIcon.supports(r.icon))
+                  DabblerTwoToneIcon(r.icon, size: 20, color: style.label)
+                else
+                  DabblerIcon(r.icon, size: 20, color: style.label),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Semantics(

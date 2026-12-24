@@ -60,7 +60,7 @@ void main() {
           2 + 14,
         );
         final EditableText e = t.widget(find.byType(EditableText));
-        expect(e.style.fontSize, dir == TextDirection.ltr ? 42 : 41.1);
+        expect(e.style.fontSize, 42);
         expect(e.style.height! * e.style.fontSize!, closeTo(50, 1e-6));
         expect(e.cursorWidth, 2);
         expect(e.cursorHeight, 34);
@@ -368,10 +368,7 @@ void main() {
           expect(d.borderRadius, DabblerRadius.xlAll);
           final EditableText e = t.widget(find.byType(EditableText));
           expect(e.style.color, darkActive().textPrimary);
-          expect(
-            e.style.height! * e.style.fontSize!,
-            closeTo(dir == TextDirection.ltr ? 22 : 24, 1e-6),
-          );
+          expect(e.style.height! * e.style.fontSize!, closeTo(22, 1e-6));
           expect(e.maxLines, isNull);
           final Rect box = t.getRect(find.byType(DabblerCreationTextArea));
           final Rect text = t.getRect(find.byType(EditableText));

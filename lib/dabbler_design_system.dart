@@ -208,6 +208,7 @@ export 'src/gallery/gallery_theme_scope.dart';
 export 'src/gallery/gallery_theme_switcher.dart';
 export 'src/foundations/icon.dart';
 export 'src/foundations/icon_mirror.dart';
+export 'src/foundations/icon_two_tone.dart';
 export 'src/foundations/text.dart';
 export 'src/foundations/text_gallery.dart';
 export 'src/interaction/inert.dart';

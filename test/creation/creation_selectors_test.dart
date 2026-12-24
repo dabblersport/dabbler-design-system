@@ -122,11 +122,8 @@ void main() {
           expect(t.getSize(find.byWidget(e.widget)).width, closeTo(w, 0.01));
         }
         final TextStyle s = textStyle(t, find.text('60 min'));
-        expect(s.fontSize, dir == TextDirection.ltr ? 14 : 13.1);
-        expect(
-          s.height! * s.fontSize!,
-          closeTo(dir == TextDirection.ltr ? 19 : 22, 1e-6),
-        );
+        expect(s.fontSize, 14);
+        expect(s.height! * s.fontSize!, closeTo(19, 1e-6));
         expect(s.fontWeight, FontWeight.w600);
         expect(s.color, DabblerPalette.paper);
         expect(_boxOf(t, find.text('60 min')).color, DabblerPalette.activeP600);
