@@ -141,9 +141,27 @@ void main() {
         for (final MapEntry<String, Color> e in classesLiterals.entries) {
           expect(e.value, Color(int.parse('FF${e.key}', radix: 16)));
         }
+        // KAN-1093: the seven sport card grounds `Creation.dc.html` step 0
+        // paints as literals (gym's #3A3A3A is the dark ramp's).
+        const Map<String, Color> sportGrounds = <String, Color>{
+          '2F7D3F': DabblerPalette.sportGroundFootball,
+          '2D5F9A': DabblerPalette.sportGroundPadel,
+          '5E8F2E': DabblerPalette.sportGroundTennis,
+          'C9862E': DabblerPalette.sportGroundCricket,
+          'C9473F': DabblerPalette.sportGroundRunning,
+          '2E8C88': DabblerPalette.sportGroundCycling,
+          '2E7FB8': DabblerPalette.sportGroundSwimming,
+        };
+        for (final MapEntry<String, Color> e in sportGrounds.entries) {
+          expect(e.value, Color(int.parse('FF${e.key}', radix: 16)));
+        }
         expect(
           _hexLiteral.allMatches(source).length,
-          tokens.length + 1 + activityTiles.length + classesLiterals.length,
+          tokens.length +
+              1 +
+              activityTiles.length +
+              classesLiterals.length +
+              sportGrounds.length,
         );
       });
 

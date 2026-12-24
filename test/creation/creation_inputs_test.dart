@@ -22,8 +22,10 @@ BoxDecoration _box(WidgetTester t, Type of) =>
 void main() {
   group('DabblerDisplayInput', () {
     for (final TextDirection dir in TextDirection.values) {
-      testWidgets('price: 68 box, 2px white border, 45% shade, AED then a '
-          '42/50 amount (${dir.name})', (WidgetTester t) async {
+      testWidgets('price: 68 box, 2px white border, 45% shade, AED before a '
+          '42/50 amount in LTR, after it in RTL (${dir.name})', (
+        WidgetTester t,
+      ) async {
         final TextEditingController c = TextEditingController(text: '60');
         addTearDown(c.dispose);
         await t.pumpWidget(
@@ -48,11 +50,14 @@ void main() {
         );
         expect(d.borderRadius, DabblerRadius.lgAll);
         final Rect aed = t.getRect(find.text('AED'));
+        final Rect amount = t.getRect(find.byType(EditableText));
+        // border-box: the 2px border, then the padding. LTR starts with the
+        // currency ("AED 60|"); RTL with the amount ("60| درهم").
         expect(
           dir == TextDirection.ltr
               ? aed.left - box.left
-              : box.right - aed.right,
-          2 + 14, // border-box: the 2px border, then the padding
+              : box.right - amount.right,
+          2 + 14,
         );
         final EditableText e = t.widget(find.byType(EditableText));
         expect(e.style.fontSize, dir == TextDirection.ltr ? 42 : 41.1);
@@ -61,13 +66,13 @@ void main() {
         expect(e.cursorHeight, 34);
         expect(e.cursorColor, DabblerPalette.paper);
         expect(find.text('0'), findsNothing);
-        final Rect amount = t.getRect(find.byType(EditableText));
-        expect(
-          dir == TextDirection.ltr
-              ? amount.left - aed.right
-              : aed.left - amount.right,
-          7,
-        );
+        // `gap:7px` between them: AED left of the amount in LTR, the
+        // currency left of the amount in RTL too (it follows it, RTL).
+        expect(amount.left - aed.right, 7);
+        if (dir == TextDirection.rtl) {
+          // The currency hugs the amount; the row's end stays empty.
+          expect(aed.left - box.left, greaterThan(100));
+        }
       });
     }
 
@@ -121,6 +126,33 @@ void main() {
         t.getRect(find.byType(EditableText)).right,
         lessThanOrEqualTo(box.right - 14),
       );
+    });
+
+    testWidgets('compact RTL: label, then the amount, then the currency '
+        '(400 | درهم)', (WidgetTester t) async {
+      final TextEditingController c = TextEditingController(text: '400');
+      addTearDown(c.dispose);
+      await t.pumpWidget(
+        creationHost(
+          DabblerDisplayInput(
+            controller: c,
+            size: DabblerDisplayInputSize.priceCompact,
+            leadingLabel: 'الدورة كاملة',
+            prefix: 'درهم',
+            semanticLabel: 'الدورة كاملة',
+          ),
+          direction: TextDirection.rtl,
+        ),
+      );
+      final Rect box = t.getRect(find.byType(DabblerDisplayInput));
+      final Rect label = t.getRect(find.text('الدورة كاملة'));
+      final Rect amount = t.getRect(find.byType(EditableText));
+      final Rect aed = t.getRect(find.text('درهم'));
+      expect(box.right - label.right, 2 + 14);
+      expect(label.left, greaterThan(amount.right));
+      expect(amount.left, greaterThan(aed.right));
+      expect(amount.left - aed.right, 7);
+      expect(aed.left - box.left, 2 + 14);
     });
 
     testWidgets('name: 58, 23/30, caret 24, edits report', (

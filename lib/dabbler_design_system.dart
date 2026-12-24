@@ -256,6 +256,7 @@ export 'src/layout/detail_gallery.dart';
 export 'src/creation/creation_style.dart';
 export 'src/creation/creation_flow_page.dart';
 export 'src/creation/creation_cards.dart';
+export 'src/creation/creation_artwork.dart';
 export 'src/creation/creation_selectors.dart';
 export 'src/creation/creation_settings.dart';
 export 'src/creation/creation_inputs.dart';

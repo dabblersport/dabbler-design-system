@@ -183,6 +183,75 @@ void main() {
       await t.tap(find.text('Continue'));
       expect(taps, 1);
     });
+
+    testWidgets('Continue has a stable key and semantics identifier', (
+      WidgetTester t,
+    ) async {
+      useFrame(t);
+      int taps = 0;
+      await t.pumpWidget(frameHost(_page(onContinue: () => taps++)));
+      await t.tap(find.byKey(DabblerCreationFlowPage.continueKey));
+      expect(taps, 1);
+      final Semantics s = t.widget(
+        find.ancestor(
+          of: find.byKey(DabblerCreationFlowPage.continueKey),
+          matching: find.byWidgetPredicate(
+            (Widget w) =>
+                w is Semantics &&
+                w.properties.identifier ==
+                    DabblerCreationFlowPage.continueIdentifier,
+          ),
+        ),
+      );
+      expect(s.properties.identifier, 'dabbler-creation-continue');
+    });
+
+    for (final double height in <double>[852, 844]) {
+      testWidgets('step 0 carousel fits a $height-tall screen; its top '
+          'padding gives way first', (WidgetTester t) async {
+        t.view.physicalSize = Size(390, height);
+        t.view.devicePixelRatio = 1;
+        addTearDown(t.view.reset);
+        await t.pumpWidget(
+          MaterialApp(
+            home: DabblerCreationFlowPage(
+              stepCount: 1,
+              stepIndex: 0,
+              label: '',
+              title: 'Choose sport',
+              navLabel: 'Close',
+              continueLabel: 'Continue with Padel',
+              onContinue: () {},
+              nextHint: 'Next: class or course',
+              bodyPadding: const EdgeInsetsDirectional.only(
+                top: DabblerCreationFlowPage.sportCarouselTop,
+              ),
+              body: const DabblerSportCarousel(
+                hint: 'Swipe to change sport',
+                items: <DabblerSportCarouselItem>[
+                  DabblerSportCarouselItem(
+                    name: 'Padel',
+                    background: DabblerSportGround.padel,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        expect(t.takeException(), isNull);
+        final Rect carousel = t.getRect(find.byType(DabblerSportCarousel));
+        // 60 status band + 86 header; the frame puts the cards 32 lower.
+        const double bodyTop = 60 + 86;
+        final double bodyBottom = height - 34 - 84;
+        expect(carousel.bottom, lessThanOrEqualTo(bodyBottom));
+        expect(
+          carousel.top - bodyTop,
+          height == 852
+              ? 32
+              : 32 - (32 + carousel.height - (bodyBottom - bodyTop)),
+        );
+      });
+    }
   });
 
   group('DabblerCreationNavButton', () {

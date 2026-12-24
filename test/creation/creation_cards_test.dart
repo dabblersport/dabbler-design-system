@@ -344,6 +344,133 @@ void main() {
       expect(title.style!.fontSize, 26);
       expect(title.style!.height! * 26, closeTo(31, 1e-6));
     });
+
+    testWidgets('review: a long title runs on and is clipped, never '
+        'ellipsized (white-space:nowrap)', (WidgetTester t) async {
+      await t.pumpWidget(
+        creationHost(
+          const DabblerArtworkHeroCard(
+            height: DabblerArtworkHeroCard.reviewHeight,
+            background: DabblerPalette.activeP600,
+            title: 'Padel course for beginners and improvers',
+            titleStyle: DabblerType.displayHeroTitle,
+            singleLineTitle: true,
+          ),
+        ),
+      );
+      final Text title = t.widget(
+        find.text('Padel course for beginners and improvers'),
+      );
+      expect(title.maxLines, 1);
+      expect(title.softWrap, isFalse);
+      expect(title.overflow, TextOverflow.visible);
+    });
+  });
+
+  group('DabblerCreationArtwork', () {
+    void expectAt(DabblerArtworkPlacement p, double l, double t, double w) {
+      expect(<double?>[p.left, p.top, p.width], <double>[l, t, w]);
+    }
+
+    const TextDirection ltr = TextDirection.ltr;
+    const TextDirection rtl = TextDirection.rtl;
+
+    test('class flow 2 · Type', () {
+      expectAt(DabblerCreationArtwork.typeSingle, -31, -6, 396);
+      expectAt(DabblerCreationArtwork.typeCourse(ltr), -46, 8, 360);
+      expectAt(DabblerCreationArtwork.typeCourse(rtl), 20, 8, 360);
+    });
+
+    test('class flow 4 · Schedule', () {
+      for (final TextDirection d in TextDirection.values) {
+        expectAt(
+          DabblerCreationArtwork.schedule(course: false, direction: d),
+          49,
+          -8,
+          314,
+        );
+      }
+      expectAt(
+        DabblerCreationArtwork.schedule(course: true, direction: ltr),
+        40,
+        -8,
+        285,
+      );
+      expectAt(
+        DabblerCreationArtwork.schedule(course: true, direction: rtl),
+        56,
+        -8,
+        285,
+      );
+    });
+
+    test('class flow 5 price, 6 name, 7 review', () {
+      for (final TextDirection d in TextDirection.values) {
+        expectAt(
+          DabblerCreationArtwork.price(course: false, direction: d),
+          33,
+          -8,
+          330,
+        );
+        expectAt(
+          DabblerCreationArtwork.summary(course: false, direction: d),
+          33,
+          -8,
+          330,
+        );
+      }
+      expectAt(
+        DabblerCreationArtwork.price(course: true, direction: ltr),
+        40,
+        -8,
+        240,
+      );
+      expectAt(
+        DabblerCreationArtwork.price(course: true, direction: rtl),
+        56,
+        -8,
+        240,
+      );
+      expectAt(
+        DabblerCreationArtwork.summary(course: true, direction: ltr),
+        40,
+        -8,
+        300,
+      );
+      expectAt(
+        DabblerCreationArtwork.summary(course: true, direction: rtl),
+        56,
+        -8,
+        300,
+      );
+    });
+  });
+
+  group('DabblerSportGround', () {
+    test('each sport card ground of step 0', () {
+      const Map<DabblerSport, int> hex = <DabblerSport, int>{
+        DabblerSport.football: 0xFF2F7D3F,
+        DabblerSport.padel: 0xFF2D5F9A,
+        DabblerSport.tennis: 0xFF5E8F2E,
+        DabblerSport.cricket: 0xFFC9862E,
+        DabblerSport.running: 0xFFC9473F,
+        DabblerSport.cycling: 0xFF2E8C88,
+        DabblerSport.swimming: 0xFF2E7FB8,
+        DabblerSport.gym: 0xFF3A3A3A,
+      };
+      for (final MapEntry<DabblerSport, int> e in hex.entries) {
+        expect(
+          DabblerSportGround.of(e.key),
+          Color(e.value),
+          reason: '${e.key}',
+        );
+      }
+      expect(
+        DabblerSportGround.of(DabblerSport.golf),
+        DabblerSportGround.neutral,
+      );
+      expect(DabblerSportGround.of(null), DabblerSportGround.neutral);
+    });
   });
 
   group('DabblerSportCarousel', () {

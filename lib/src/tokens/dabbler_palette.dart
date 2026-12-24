@@ -370,4 +370,29 @@ abstract final class DabblerPalette {
   /// The artwork hero page's ground under the sport artwork — `#2E7D3E`
   /// (`classes-and-courses.dc.html`, 7A/7B).
   static const Color artworkHeroGround = Color(0xFF2E7D3E);
+
+  // KAN-1093: the sport card grounds `Creation.dc.html` step 0 paints as
+  // literals under each sport photograph. Gym's `#3A3A3A` is the dark ramp's
+  // `DabblerProvisionalDark.tileInkSurface`, declared there.
+
+  /// Football card ground — `#2F7D3F` (`Creation.dc.html` step 0).
+  static const Color sportGroundFootball = Color(0xFF2F7D3F);
+
+  /// Padel card ground — `#2D5F9A`.
+  static const Color sportGroundPadel = Color(0xFF2D5F9A);
+
+  /// Tennis card ground — `#5E8F2E`.
+  static const Color sportGroundTennis = Color(0xFF5E8F2E);
+
+  /// Cricket card ground — `#C9862E`.
+  static const Color sportGroundCricket = Color(0xFFC9862E);
+
+  /// Running card ground — `#C9473F`.
+  static const Color sportGroundRunning = Color(0xFFC9473F);
+
+  /// Cycling card ground — `#2E8C88`.
+  static const Color sportGroundCycling = Color(0xFF2E8C88);
+
+  /// Swimming card ground — `#2E7FB8`.
+  static const Color sportGroundSwimming = Color(0xFF2E7FB8);
 }

@@ -417,7 +417,8 @@ class DabblerArtworkHeroCard extends StatelessWidget {
   /// [title]'s step. [DabblerType.displayHeroTitle] on the review step.
   final DabblerTypeStyle titleStyle;
 
-  /// Whether [title] stays on one line (`white-space:nowrap`, review).
+  /// Whether [title] stays on one line (`white-space:nowrap`, review). A
+  /// longer title is not ellipsized: it runs on and the card clips it.
   final bool singleLineTitle;
 
   /// Content in place of the title block (price entry, name field).
@@ -451,7 +452,9 @@ class DabblerArtworkHeroCard extends StatelessWidget {
                   color: style.ink,
                   maxLines: singleLineTitle ? 1 : null,
                   softWrap: !singleLineTitle,
-                  overflow: singleLineTitle ? TextOverflow.ellipsis : null,
+                  // `white-space:nowrap` with no `text-overflow`: the line
+                  // runs on and the card's `overflow:hidden` clips it.
+                  overflow: singleLineTitle ? TextOverflow.visible : null,
                 ),
               if (title != null && subtitle != null) const SizedBox(height: 2),
               if (subtitle != null)

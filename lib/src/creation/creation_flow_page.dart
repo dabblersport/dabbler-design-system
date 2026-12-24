@@ -108,9 +108,23 @@ class DabblerCreationFlowPage extends StatelessWidget {
   /// The footer's `gap:10px` between the hint and the button.
   static const double footerGap = 10;
 
-  /// The body's `gap:16px`. The course schedule frame gives 11 and the
-  /// course spots-and-price frame 12.
+  /// The body's `gap:16px`. The course schedule frame gives
+  /// [courseScheduleBodyGap] and the course spots-and-price frame
+  /// [coursePriceBodyGap].
   static const double defaultBodyGap = 16;
+
+  /// Class flow 4 · Schedule · Course: the body's `gap:11px`.
+  static const double courseScheduleBodyGap = 11;
+
+  /// Class flow 5 · Spots and price · Course: the body's `gap:12px`.
+  static const double coursePriceBodyGap = 12;
+
+  /// The Continue button's key, for tests and drivers.
+  static const Key continueKey = ValueKey<String>('dabbler-creation-continue');
+
+  /// The Continue button's semantics identifier (`resource-id` on Android,
+  /// `accessibilityIdentifier` on iOS, `flt-semantics-identifier` on web).
+  static const String continueIdentifier = 'dabbler-creation-continue';
 
   /// The body's `padding:8px 20px 12px`.
   static const EdgeInsetsDirectional defaultBodyPadding =
@@ -146,7 +160,10 @@ class DabblerCreationFlowPage extends StatelessWidget {
   final List<Widget> children;
 
   /// A body that is not the scrolling column — step 0's carousel. Laid out in
-  /// the body band with [bodyPadding] and no scroll.
+  /// the body band with [bodyPadding] and no scroll, at its own height. When
+  /// the band is shorter than the body plus its padding (a 844-tall screen
+  /// against the design's 852), the top padding gives way first, so the body
+  /// moves up rather than overflowing.
   final Widget? body;
 
   /// The space between [children].
@@ -276,11 +293,15 @@ class DabblerCreationFlowPage extends StatelessWidget {
             ],
             SizedBox(
               width: double.infinity,
-              child: DabblerButton(
-                label: continueLabel,
-                fullWidth: true,
-                disabled: disabled,
-                onPressed: onContinue,
+              child: Semantics(
+                identifier: continueIdentifier,
+                child: DabblerButton(
+                  key: continueKey,
+                  label: continueLabel,
+                  fullWidth: true,
+                  disabled: disabled,
+                  onPressed: onContinue,
+                ),
               ),
             ),
           ],
@@ -310,7 +331,12 @@ class DabblerCreationFlowPage extends StatelessWidget {
               Expanded(
                 child: body == null
                     ? bodyBand
-                    : Padding(padding: bodyPadding, child: bodyBand),
+                    : CustomSingleChildLayout(
+                        delegate: _ElasticTopLayout(
+                          bodyPadding.resolve(Directionality.of(context)),
+                        ),
+                        child: bodyBand,
+                      ),
               ),
               SizedBox(height: footerBand, child: footer),
               SizedBox(height: bottom),
@@ -320,6 +346,31 @@ class DabblerCreationFlowPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Lays a fixed body out in the body band with its padding, the top padding
+/// shrinking (to zero at most) when the band is too short for both.
+class _ElasticTopLayout extends SingleChildLayoutDelegate {
+  const _ElasticTopLayout(this.padding);
+
+  final EdgeInsets padding;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints.tightFor(
+        width: math.max(0, constraints.maxWidth - padding.horizontal),
+      ).copyWith(
+        maxHeight: math.max(0, constraints.maxHeight - padding.bottom),
+      );
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final double room = size.height - padding.bottom - childSize.height;
+    return Offset(padding.left, math.max(0, math.min(padding.top, room)));
+  }
+
+  @override
+  bool shouldRelayout(_ElasticTopLayout old) => old.padding != padding;
 }
 
 /// The creation header's round button (`Creation.dc.html`, every step): a

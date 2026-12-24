@@ -28,8 +28,10 @@ enum DabblerDisplayInputSize {
 /// The box: `padding:0 14px; border-radius:var(--radius-lg);
 /// background:rgba(10,10,10,.45); border:2px solid #FFF;
 /// align-items:center; gap:7px`. A price draws its [prefix] ("AED", 15/21,
-/// weight 600, white) before the amount. Empty, it shows the caret then the
-/// [placeholder] ("0") in white 55%.
+/// weight 600, white) before the amount in LTR ("AED 60"); in RTL the frames
+/// draw the currency after the amount and its caret ("60 | درهم"), so the
+/// [prefix] moves to the amount's end side. Empty, it shows the caret then
+/// the [placeholder] ("0") in white 55%.
 ///
 /// Editable: it is an [EditableText] with a white 2px caret of the frame's
 /// height. It owns a controller and focus node unless given them.
@@ -198,10 +200,15 @@ class _DabblerDisplayInputState extends State<DabblerDisplayInput> {
       ],
     );
 
+    // The frames put the currency before the amount in LTR ("AED 60|") and
+    // after the amount and its caret in RTL ("60| درهم").
+    final bool currencyAfter = direction == TextDirection.rtl;
     final Widget prefix = widget.prefix == null
         ? const SizedBox.shrink()
         : Padding(
-            padding: EdgeInsetsDirectional.only(end: gap),
+            padding: currencyAfter
+                ? EdgeInsetsDirectional.only(start: gap)
+                : EdgeInsetsDirectional.only(end: gap),
             child: DabblerCreationText(
               widget.prefix!,
               style: DabblerType.copy,
@@ -210,26 +217,49 @@ class _DabblerDisplayInputState extends State<DabblerDisplayInput> {
             ),
           );
 
-    final List<Widget> row = widget.leadingLabel != null
-        ? <Widget>[
-            Expanded(
-              child: DabblerCreationText(
-                widget.leadingLabel!,
-                style: DabblerType.copy,
-                weight: DabblerType.semibold,
-                color: style.ink,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+    final List<Widget> row;
+    if (widget.leadingLabel != null) {
+      final Widget amount = ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 120),
+        child: IntrinsicWidth(stepWidth: 1, child: value),
+      );
+      row = <Widget>[
+        Expanded(
+          child: DabblerCreationText(
+            widget.leadingLabel!,
+            style: DabblerType.copy,
+            weight: DabblerType.semibold,
+            color: style.ink,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        SizedBox(width: gap),
+        if (currencyAfter) ...<Widget>[amount, prefix] else ...<Widget>[
+          prefix,
+          amount,
+        ],
+      ];
+    } else if (currencyAfter && widget.prefix != null) {
+      // The amount hugs its text so the currency follows it; the row's end
+      // stays empty, as in the frame.
+      row = <Widget>[
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Flexible(child: IntrinsicWidth(stepWidth: 1, child: value)),
+                prefix,
+              ],
             ),
-            SizedBox(width: gap),
-            prefix,
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 120),
-              child: IntrinsicWidth(stepWidth: 1, child: value),
-            ),
-          ]
-        : <Widget>[prefix, Expanded(child: value)];
+          ),
+        ),
+      ];
+    } else {
+      row = <Widget>[prefix, Expanded(child: value)];
+    }
 
     return Semantics(
       textField: true,
