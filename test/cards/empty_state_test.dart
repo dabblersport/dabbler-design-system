@@ -73,9 +73,10 @@ void main() {
             .first;
         // The listing size's well is the frame's 60² (`Listings.dc.html:194`);
         // still far under the 120 illustration floor.
+        // KAN-1100: the 45 is the content box; the hairline adds to it.
         final double side = size == DabblerEmptyStateSize.listing
             ? DabblerEmptyState.listingWellSide
-            : DabblerEmptyState.wellSide;
+            : DabblerEmptyState.wellSide + 2 * DabblerSizing.borderDefault;
         expect(tester.getSize(well).width, side, reason: '$size');
         expect(tester.getSize(well).height, side, reason: '$size');
         expect(side, lessThan(120.0));
@@ -240,10 +241,10 @@ void main() {
         (decoration.border! as Border).top.width,
         DabblerSizing.borderDefault,
       );
-      expect(
-        tester.getSize(well),
-        const Size(DabblerEmptyState.wellSide, DabblerEmptyState.wellSide),
-      );
+      // KAN-1100: `width: 45` is the content box; the hairline adds to it.
+      const double side =
+          DabblerEmptyState.wellSide + 2 * DabblerSizing.borderDefault;
+      expect(tester.getSize(well), const Size(side, side));
 
       final DabblerIcon icon = tester.widget<DabblerIcon>(
         find.byType(DabblerIcon),
@@ -271,10 +272,10 @@ void main() {
             matching: find.byType(Container),
           )
           .first;
-      expect(
-        tester.getSize(well),
-        const Size(DabblerEmptyState.wellSide, DabblerEmptyState.wellSide),
-      );
+      // KAN-1100: `width: 45` is the content box; the hairline adds to it.
+      const double side =
+          DabblerEmptyState.wellSide + 2 * DabblerSizing.borderDefault;
+      expect(tester.getSize(well), const Size(side, side));
     });
   });
 
@@ -311,7 +312,7 @@ void main() {
       expect(style.fontWeight, DabblerType.title3.fontWeight);
     });
 
-    testWidgets('the copy is .t-footnote on --muted at both sizes', (
+    testWidgets('the copy is 14/19 on --muted inline and on a page', (
       WidgetTester tester,
     ) async {
       for (final DabblerEmptyStateSize size in DabblerEmptyStateSize.values) {
@@ -329,23 +330,38 @@ void main() {
               find.text('widen the distance filter or create your own.'),
             )
             .style!;
-        // The listing size sets its copy at 14/21 (`Listings.dc.html:199`).
+        // The listing size sets its copy at 14/21 (`Listings.dc.html:199`);
+        // inline and page at `EmptyState.jsx`'s 14/19 in `--muted`
+        // (KAN-1100); plain keeps the footnote in the secondary ink.
+        final bool source =
+            size == DabblerEmptyStateSize.inline ||
+            size == DabblerEmptyStateSize.page;
         expect(
           style.fontSize,
           size == DabblerEmptyStateSize.listing
               ? DabblerType.smallRelaxed.fontSize
+              : source
+              ? DabblerType.smallTight.fontSize
               : DabblerType.footnote.fontSize,
           reason: '$size',
         );
-        expect(style.color, _colors().textSecondary, reason: '$size');
+        expect(
+          style.color,
+          source ? _colors().textTertiary : _colors().textSecondary,
+          reason: '$size',
+        );
       }
     });
 
     test('the padding of each size is the source\'s, in grid steps', () {
       // inline `'30px 12px'`, page `var(--space-10) var(--space-6)`.
+      // KAN-1100: inline is border-box, so the hairline adds to the 30/12.
       expect(
         DabblerEmptyState.inlinePadding,
-        const EdgeInsetsDirectional.symmetric(vertical: 30, horizontal: 12),
+        const EdgeInsetsDirectional.symmetric(
+          vertical: 30 + DabblerSizing.borderDefault,
+          horizontal: 12 + DabblerSizing.borderDefault,
+        ),
       );
       expect(
         DabblerEmptyState.pagePadding,

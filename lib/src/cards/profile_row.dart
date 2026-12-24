@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
-import '../surfaces/badge.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
@@ -18,6 +17,11 @@ enum DabblerProfileRowTone {
   /// `--surface-page` with the faint hairline — the switch-profile sheet's
   /// idle rows, which sit on the sheet's card ground (`Profiles.dc.html:679`).
   page,
+
+  /// No fill, the card hairline — the Profiles Upcoming game cards
+  /// (`Profiles.dc.html:261`), whose tone-less fill resolves to nothing, so
+  /// the page shows through.
+  outline,
 
   /// The success status surface.
   success,
@@ -115,6 +119,27 @@ class DabblerProfileRow extends StatefulWidget {
   /// The lead block's minimum width — `min-width: 54`.
   static const double leadMinWidth = 54;
 
+  /// The date block's width — `width: 48` (`Profiles.dc.html:262`).
+  static const double dateLeadWidth = 48;
+
+  /// The date block's day line height — `22px/24px` (`:264`).
+  static const double dateDayLineHeight = 24;
+
+  /// The gap between the title and the sub-line — `gap: 2` (`:223`).
+  static const double textGap = 2;
+
+  /// The tag pill's block padding — `padding: 5px 10px` (`:227`).
+  static const double tagPaddingBlock = 5;
+
+  /// The tag pill's inline padding — `padding: 5px 10px`.
+  static const double tagPaddingInline = 10;
+
+  /// The lead figure's line height — `20px/24px` (`:216`).
+  static const double leadFigureLineHeight = 24;
+
+  /// The lead caption's (and the weekday's) line height — `11px/14px`.
+  static const double leadCaptionLineHeight = 14;
+
   @override
   State<DabblerProfileRow> createState() => _DabblerProfileRowState();
 }
@@ -128,6 +153,7 @@ class _DabblerProfileRowState extends State<DabblerProfileRow> {
       : switch (widget.tone) {
           DabblerProfileRowTone.neutral => c.surfaceCard,
           DabblerProfileRowTone.page => c.bgPrimary,
+          DabblerProfileRowTone.outline => Colors.transparent,
           DabblerProfileRowTone.success => c.success.surface,
           DabblerProfileRowTone.warning => c.warning.surface,
           DabblerProfileRowTone.info => c.info.surface,
@@ -140,17 +166,76 @@ class _DabblerProfileRowState extends State<DabblerProfileRow> {
     final TextDirection dir = Directionality.of(context);
     final TextStyle figure = DabblerType.title3
         .resolveForDirection(dir)
-        .copyWith(color: colors.textPrimary);
+        .copyWith(
+          color: colors.textPrimary,
+          height:
+              DabblerProfileRow.leadFigureLineHeight /
+              DabblerType.title3.fontSize,
+        );
     final TextStyle caption = DabblerType.caption2
         .resolveForDirection(dir)
         .copyWith(
-          color: colors.textSecondary,
+          color: colors.textTertiary,
           fontWeight: DabblerType.semibold,
+          height:
+              DabblerProfileRow.leadCaptionLineHeight /
+              DabblerType.caption2.fontSize,
         );
 
     Widget? leadBlock;
     final String? lead = widget.lead;
-    if (lead != null) {
+    if (lead != null && widget.captionFirst) {
+      // The games' date block (`Profiles.dc.html:262-265`): 48 wide, 6 above
+      // and below, the weekday 11/14 semibold in the ink over the day in the
+      // display face at 22/24.
+      final TextStyle day = DabblerType.title2
+          .resolveForDirection(dir)
+          .copyWith(
+            color: colors.textPrimary,
+            height:
+                DabblerProfileRow.dateDayLineHeight /
+                DabblerType.title2.fontSize,
+          );
+      final TextStyle weekday = DabblerType.caption2
+          .resolveForDirection(dir)
+          .copyWith(
+            color: colors.textPrimary,
+            fontWeight: DabblerType.semibold,
+            height:
+                DabblerProfileRow.leadCaptionLineHeight /
+                DabblerType.caption2.fontSize,
+          );
+      leadBlock = SizedBox(
+        // `width: 48` is the content box; the hairline adds to it.
+        width:
+            DabblerProfileRow.dateLeadWidth + 2 * DabblerSizing.borderDefault,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surfaceCard,
+            borderRadius: BorderRadius.circular(DabblerRadius.md),
+            border: Border.all(
+              color: colors.borderDefault,
+              width: DabblerSizing.borderDefault,
+            ),
+          ),
+          child: Padding(
+            // The design's boxes are border-box: the hairline sits outside
+            // the padding, so the padding grows by it here.
+            padding: const EdgeInsets.symmetric(
+              vertical: DabblerSpacing.space2 + DabblerSizing.borderDefault,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (widget.leadCaption != null)
+                  Text(widget.leadCaption!, maxLines: 1, style: weekday),
+                Text(lead, maxLines: 1, style: day),
+              ],
+            ),
+          ),
+        ),
+      );
+    } else if (lead != null) {
       final Widget fig = Text(lead, maxLines: 1, style: figure);
       final Widget? cap = widget.leadCaption == null
           ? null
@@ -170,16 +255,12 @@ class _DabblerProfileRowState extends State<DabblerProfileRow> {
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              vertical: DabblerSpacing.space2,
-              horizontal: DabblerSpacing.space3,
+              vertical: DabblerSpacing.space2 + DabblerSizing.borderDefault,
+              horizontal: DabblerSpacing.space3 + DabblerSizing.borderDefault,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                if (widget.captionFirst && cap != null) cap,
-                fig,
-                if (!widget.captionFirst && cap != null) cap,
-              ],
+              children: <Widget>[fig, ?cap],
             ),
           ),
         ),
@@ -242,7 +323,8 @@ class _DabblerProfileRowState extends State<DabblerProfileRow> {
                     .resolveForDirection(dir)
                     .copyWith(color: ink, fontWeight: DabblerType.semibold),
               ),
-              if (widget.subtitle != null)
+              if (widget.subtitle != null) ...<Widget>[
+                const SizedBox(height: DabblerProfileRow.textGap),
                 Text(
                   widget.subtitle!,
                   maxLines: 1,
@@ -251,6 +333,7 @@ class _DabblerProfileRowState extends State<DabblerProfileRow> {
                       .resolveForDirection(dir)
                       .copyWith(color: subInk),
                 ),
+              ],
             ],
           ),
         ),
@@ -267,11 +350,7 @@ class _DabblerProfileRowState extends State<DabblerProfileRow> {
         ],
         if (widget.tag != null) ...<Widget>[
           const SizedBox(width: DabblerSpacing.space4),
-          DabblerBadge(
-            label: widget.tag!,
-            tone: DabblerBadgeTone.success,
-            fill: colors.surfaceCard,
-          ),
+          _TagPill(label: widget.tag!, colors: colors, direction: dir),
         ],
       ],
     );
@@ -290,7 +369,10 @@ class _DabblerProfileRowState extends State<DabblerProfileRow> {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(DabblerSpacing.space4),
+        // Border-box, as the lead block: 12 inside the hairline.
+        padding: const EdgeInsets.all(
+          DabblerSpacing.space4 + DabblerSizing.borderDefault,
+        ),
         child: body,
       ),
     );
@@ -353,4 +435,50 @@ class _DabblerProfileRowState extends State<DabblerProfileRow> {
       ),
     );
   }
+}
+
+/// The row's tag: a card-coloured pill with the card hairline, 12/16 600 in
+/// the softened ink (`Profiles.dc.html:227, 271`). The design's padding sits
+/// inside a content-box hairline, so the hairline adds to it here.
+class _TagPill extends StatelessWidget {
+  const _TagPill({
+    required this.label,
+    required this.colors,
+    required this.direction,
+  });
+
+  final String label;
+  final DabblerColors colors;
+  final TextDirection direction;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: colors.surfaceCard,
+      borderRadius: DabblerRadius.pillAll,
+      border: Border.all(
+        color: colors.borderDefault,
+        width: DabblerSizing.borderDefault,
+      ),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        vertical:
+            DabblerProfileRow.tagPaddingBlock + DabblerSizing.borderDefault,
+        horizontal:
+            DabblerProfileRow.tagPaddingInline + DabblerSizing.borderDefault,
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        softWrap: false,
+        style: DabblerType.caption1
+            .resolveForDirection(direction)
+            .copyWith(
+              color: colors.textSecondary,
+              fontWeight: DabblerType.semibold,
+            ),
+      ),
+    ),
+  );
 }

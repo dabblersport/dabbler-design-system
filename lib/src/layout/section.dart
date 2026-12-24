@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
@@ -16,6 +17,13 @@ enum DabblerSectionStyle {
   /// **beside** it on the baseline in `caption1` (12/16, secondary ink), and 9
   /// between the header and the content.
   label,
+
+  /// The Profiles section heading (`Profiles.dc.html:179-204`): `subheadline`
+  /// (15/20) at weight 600 in the primary ink, the subtitle as a note on its
+  /// own line 2 below in `footnote` (13/18) at the muted ink, the action on
+  /// the title's baseline at the trailing edge, 12 between the header and the
+  /// content, and [DabblerSection.gap] between the children.
+  note,
 }
 
 /// Section — a titled group of content.
@@ -106,6 +114,7 @@ class DabblerSection extends StatelessWidget {
     this.iconWeight = DabblerIconWeight.bold,
     this.iconColor,
     this.compact = false,
+    this.gap,
   });
 
   /// The section heading. Set in [DabblerType.title3].
@@ -145,12 +154,24 @@ class DabblerSection extends StatelessWidget {
   /// label, with its subtitle beside it and 9 (not 12) between the parts.
   final DabblerSectionStyle style;
 
+  /// The gap between [children] in [DabblerSectionStyle.note]; null is
+  /// [DabblerSpacing.space3] (9, the Profiles game cards). The other styles
+  /// keep their own gaps.
+  final double? gap;
+
+  /// The note's distance under the title in [DabblerSectionStyle.note] —
+  /// `gap: 2` (`Profiles.dc.html:191`).
+  static const double noteGap = 2;
+
   @override
   Widget build(BuildContext context) {
     final DabblerColors colors = DabblerColors.of(context);
     final TextDirection direction = Directionality.of(context);
     if (style == DabblerSectionStyle.label) {
       return _buildLabel(colors, direction);
+    }
+    if (style == DabblerSectionStyle.note) {
+      return _buildNote(colors, direction);
     }
     // Section.jsx:12 — `title != null || action != null`.
     final bool hasHeader = title != null || action != null;
@@ -282,5 +303,135 @@ class DabblerSection extends StatelessWidget {
         ...children,
       ],
     );
+  }
+
+  /// The Profiles heading: title over its note, action on the title's
+  /// baseline, then the children [gap] apart.
+  Widget _buildNote(DabblerColors colors, TextDirection direction) {
+    final bool hasHeader = title != null || action != null || subtitle != null;
+    final double between = gap ?? DabblerSpacing.space3;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (hasHeader)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    if (title != null)
+                      Text(
+                        title!,
+                        style: DabblerType.subheadline
+                            .resolveForDirection(direction)
+                            .copyWith(
+                              color: colors.textPrimary,
+                              fontWeight: DabblerType.semibold,
+                            ),
+                      ),
+                    if (title != null && subtitle != null)
+                      const SizedBox(height: noteGap),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        style: DabblerType.footnote
+                            .resolveForDirection(direction)
+                            .copyWith(color: colors.textTertiary),
+                      ),
+                  ],
+                ),
+              ),
+              if (action != null) ...<Widget>[
+                const SizedBox(width: DabblerSpacing.space3),
+                _ActionBleed(
+                  lineHeight: _footnoteLine(direction),
+                  child: action!,
+                ),
+              ],
+            ],
+          ),
+        if (hasHeader && children.isNotEmpty)
+          const SizedBox(height: DabblerSpacing.stackDefault),
+        for (int i = 0; i < children.length; i++) ...<Widget>[
+          if (i > 0) SizedBox(height: between),
+          children[i],
+        ],
+      ],
+    );
+  }
+
+  static double _footnoteLine(TextDirection direction) {
+    final TextStyle t = DabblerType.footnote.resolveForDirection(direction);
+    return (t.height ?? 1) * (t.fontSize ?? 0);
+  }
+}
+
+/// Lays the header action out at its painted line in
+/// [DabblerSectionStyle.note]: a standalone [DabblerTextLink] is padded to a
+/// 45 touch target, and in a baseline row that padding would push the title
+/// down and the content away (the design's link is one 13/18 line). The
+/// padding still takes taps; it bleeds over the header instead of sizing it.
+class _ActionBleed extends SingleChildRenderObjectWidget {
+  const _ActionBleed({required this.lineHeight, required super.child});
+
+  final double lineHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderActionBleed(lineHeight);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderActionBleed renderObject,
+  ) => renderObject.lineHeight = lineHeight;
+}
+
+class _RenderActionBleed extends RenderShiftedBox {
+  _RenderActionBleed(this._lineHeight) : super(null);
+
+  double _lineHeight;
+  set lineHeight(double v) {
+    if (v == _lineHeight) return;
+    _lineHeight = v;
+    markNeedsLayout();
+  }
+
+  double _bleed = 0;
+
+  @override
+  void performLayout() {
+    final RenderBox? c = child;
+    if (c == null) {
+      size = constraints.smallest;
+      return;
+    }
+    c.layout(constraints.loosen(), parentUsesSize: true);
+    _bleed = ((c.size.height - _lineHeight) / 2).clamp(0, double.infinity);
+    (c.parentData! as BoxParentData).offset = Offset(0, -_bleed);
+    size = constraints.constrain(
+      Size(c.size.width, c.size.height - 2 * _bleed),
+    );
+  }
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final Rect area = Rect.fromLTWH(
+      0,
+      -_bleed,
+      size.width,
+      size.height + 2 * _bleed,
+    );
+    if (!area.contains(position)) return false;
+    if (hitTestChildren(result, position: position)) {
+      result.add(BoxHitTestEntry(this, position));
+      return true;
+    }
+    return false;
   }
 }

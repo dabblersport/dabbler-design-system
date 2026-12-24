@@ -145,6 +145,7 @@ class DabblerEmptyState extends StatelessWidget {
     this.size = DabblerEmptyStateSize.inline,
     this.action,
     this.plainWell = false,
+    this.iconSize,
   }) : tone = DabblerEmptyStateTone.neutral,
        onRetry = null,
        retryLabel = null;
@@ -170,7 +171,8 @@ class DabblerEmptyState extends StatelessWidget {
   }) : tone = DabblerEmptyStateTone.error,
        iconWidget = null,
        action = null,
-       plainWell = false;
+       plainWell = false,
+       iconSize = null;
 
   /// The Classes empty answer (`Classes & Courses.dc.html` 1C) on
   /// [DabblerEmptyStateSize.listing]: the well has no hairline, and the copy
@@ -178,6 +180,13 @@ class DabblerEmptyState extends StatelessWidget {
   /// [DabblerColors.textTertiary]) at the card's full measure, so it holds
   /// one line. Default false: the Listings answer.
   final bool plainWell;
+
+  /// The glyph's size in the 45 well; null is [DabblerSizing.iconMd]. The
+  /// Profiles sections draw it at [sectionGlyph].
+  final double? iconSize;
+
+  /// The Profiles section well's glyph — `size="21"` (`Profiles.dc.html:280`).
+  static const double sectionGlyph = 21;
 
   /// The kebab-case Iconsax name shown in the 45×45 well — see
   /// [DabblerIconRegistry] for the vocabulary. Null, with [iconWidget] also
@@ -241,8 +250,10 @@ class DabblerEmptyState extends StatelessWidget {
   /// [DabblerSpacing.space9] and [DabblerSpacing.space4].
   static const EdgeInsetsDirectional inlinePadding =
       EdgeInsetsDirectional.symmetric(
-        vertical: DabblerSpacing.space9,
-        horizontal: DabblerSpacing.space4,
+        // `boxSizing: 'border-box'`: the 30/12 sit inside the hairline, which
+        // the card draws over its padding, so the padding grows by it.
+        vertical: DabblerSpacing.space9 + DabblerSizing.borderDefault,
+        horizontal: DabblerSpacing.space4 + DabblerSizing.borderDefault,
       );
 
   /// `size: 'page'` padding — `var(--space-10) var(--space-6)`, i.e. 36 and 18.
@@ -308,12 +319,11 @@ class DabblerEmptyState extends StatelessWidget {
   /// [DabblerEmptyStateSize.listing]'s copy measure — `max-width: 250px`.
   static const double listingTextMaxWidth = 250;
 
-  /// The copy's style — `fontSize: 14, lineHeight: '19px'` at both sizes.
-  ///
-  /// **The ramp has no 14.** `.t-footnote` (13/18) is the nearest step and the
-  /// one the system already uses for muted supporting copy.
+  /// The copy's style — `fontSize: 14, lineHeight: '19px'` at both sizes,
+  /// which is [DabblerType.smallTight] (KAN-1100; the ramp had no 14 when this
+  /// was first ported, and `.t-footnote` 13/18 stood in for it).
   static TextStyle textStyleFor(TextDirection direction) =>
-      DabblerType.footnote.resolveForDirection(direction);
+      DabblerType.smallTight.resolveForDirection(direction);
 
   @override
   Widget build(BuildContext context) {
@@ -389,15 +399,22 @@ class DabblerEmptyState extends StatelessWidget {
       final Widget copy = Text(
         text!,
         textAlign: TextAlign.center,
-        // The listing copy is `14/21` — `.t-small-relaxed`.
+        // The listing copy is `14/21` — `.t-small-relaxed`. Inline and page
+        // are `EmptyState.jsx`'s own copy, 14/19 in `--muted` (KAN-1100);
+        // plain keeps the footnote in the secondary ink.
         style: listing && plainWell
             ? DabblerType.smallTight
                   .resolveForDirection(direction)
                   .copyWith(color: colors.textTertiary)
-            : (listing
-                      ? DabblerType.smallRelaxed.resolveForDirection(direction)
-                      : textStyleFor(direction))
-                  .copyWith(color: colors.textSecondary),
+            : listing
+            ? DabblerType.smallRelaxed
+                  .resolveForDirection(direction)
+                  .copyWith(color: colors.textSecondary)
+            : size == DabblerEmptyStateSize.plain
+            ? DabblerType.footnote
+                  .resolveForDirection(direction)
+                  .copyWith(color: colors.textSecondary)
+            : textStyleFor(direction).copyWith(color: colors.textTertiary),
       );
       add(
         page || (listing && !plainWell)
@@ -483,9 +500,10 @@ class DabblerEmptyState extends StatelessWidget {
     final Color fill = error ? colors.error.surface : colors.bgPrimary;
     final Color line = error ? colors.error.surface : colors.bgTertiary;
     final Color ink = error ? colors.error.strong : colors.textTertiary;
+    // `width: 45; height: 45` is the content box; the hairline adds to it.
     return Container(
-      width: wellSide,
-      height: wellSide,
+      width: wellSide + 2 * DabblerSizing.borderDefault,
+      height: wellSide + 2 * DabblerSizing.borderDefault,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: fill,
@@ -496,7 +514,11 @@ class DabblerEmptyState extends StatelessWidget {
         data: IconThemeData(color: ink),
         child:
             iconWidget ??
-            DabblerIcon(icon!, size: DabblerSizing.iconMd, color: ink),
+            DabblerIcon(
+              icon!,
+              size: iconSize ?? DabblerSizing.iconMd,
+              color: ink,
+            ),
       ),
     );
   }
