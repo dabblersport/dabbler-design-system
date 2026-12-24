@@ -154,6 +154,7 @@ class DabblerText extends StatelessWidget {
     this.textAlign,
     this.softWrap,
     this.semanticsLabel,
+    this.strikethrough = false,
   }) : spans = null;
 
   /// Several runs sharing [style], each able to override weight and tone, or
@@ -169,6 +170,7 @@ class DabblerText extends StatelessWidget {
     this.textAlign,
     this.softWrap,
     this.semanticsLabel,
+    this.strikethrough = false,
   }) : data = null;
 
   /// The text of a single-run instance.
@@ -201,6 +203,15 @@ class DabblerText extends StatelessWidget {
   /// Passed to [Text.semanticsLabel].
   final String? semanticsLabel;
 
+  /// Draws a line through the text, as the Classes & Courses frames 6A and 6B
+  /// strike the title of a cancelled class
+  /// (`classes-and-courses.dc.html`: `text-decoration:line-through` on the
+  /// title span, no colour or thickness of its own). The line therefore takes
+  /// the text's own colour ([tone]) and the face's default thickness, which is
+  /// what CSS `currentColor` and `auto` resolve to. Applies to every run of a
+  /// [DabblerText.rich]. Default false.
+  final bool strikethrough;
+
   /// The resolved [TextStyle] for [style], [weight] and [tone] in [context].
   ///
   /// Exposed so a component that must hand a style to a non-text API (an
@@ -223,12 +234,15 @@ class DabblerText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextStyle base = resolveStyle(
+    final TextStyle resolved = resolveStyle(
       context,
       style: style,
       weight: weight,
       tone: tone,
     );
+    final TextStyle base = strikethrough
+        ? resolved.copyWith(decoration: TextDecoration.lineThrough)
+        : resolved;
     final List<DabblerTextSpan>? runs = spans;
     if (runs == null) {
       return Text(

@@ -31,7 +31,17 @@ extension _DabblerTextFieldSelect on _DabblerTextFieldState {
       focused: _focused || widget.open,
       focusRingVisible: _focused,
       disabled: disabled,
-      borderOutside: widget.borderOutside,
+      borderOutside: widget.borderOutside || _boxed,
+      labelStyle: _labelStyle,
+      labelWeight: _labelWeight,
+      labelHint: widget.labelHint,
+      minHeight: _boxed
+          ? DabblerTextField.boxedHeight
+          : DabblerSizing.touchTargetMin,
+      gap: _boxed ? DabblerSpacing.space3 : DabblerSpacing.iconGap,
+      innerPadding: _boxed
+          ? _DabblerTextFieldBoxed.boxedPadding
+          : DabblerFieldShell.defaultInnerPadding,
       radius: radius,
       onTap: widget.onPressed,
       semanticsLabel: widget.label,
@@ -40,14 +50,15 @@ extension _DabblerTextFieldSelect on _DabblerTextFieldState {
         if (widget.prefixIcon != null)
           _DabblerTextFieldState._iconSlot(
             widget.prefixIcon!,
-            colors.brandPrimary,
+            _prefixColor(colors),
+            _iconSize,
           ),
         Expanded(
           child: Text(
             filled ? shown : (widget.placeholder ?? ''),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: DabblerType.body
+            style: _valueStyle
                 .resolveForDirection(direction)
                 .copyWith(
                   // D-003(a): the unfilled placeholder is text and takes
@@ -60,7 +71,10 @@ extension _DabblerTextFieldSelect on _DabblerTextFieldState {
                 ),
           ),
         ),
-        if (widget.circledSelectArrow)
+        // The boxed pickers of the 4C frame draw no chevron.
+        if (_boxed)
+          const SizedBox.shrink()
+        else if (widget.circledSelectArrow)
           DabblerIcon(
             widget.open
                 ? DabblerTextField.selectArrowOpenCircledName

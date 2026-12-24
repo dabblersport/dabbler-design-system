@@ -116,7 +116,25 @@ class DabblerFieldShell extends StatelessWidget {
     this.borderOutside = false,
     this.minHeight = DabblerSizing.touchTargetMin,
     this.gap = DabblerSpacing.iconGap,
+    this.labelStyle = DabblerType.subheadline,
+    this.labelWeight,
+    this.labelHint,
   });
+
+  /// The label's ramp step. Default [DabblerType.subheadline]; the boxed
+  /// field of the Classes & Courses frames passes [DabblerType.captionNotif]
+  /// (12/17) at [labelWeight] semibold.
+  final DabblerTypeStyle labelStyle;
+
+  /// Overrides [labelStyle]'s weight. Null keeps the step's own weight.
+  final FontWeight? labelWeight;
+
+  /// A short note beside the label, `--icon-gap` (6) after it — the
+  /// `Optional` of the Classes & Courses frames 4B
+  /// (`font-size:11px;line-height:15px;font-weight:400;color:var(--muted)`):
+  /// [DabblerType.tag] at regular weight, [DabblerColors.textTertiary].
+  /// Drawn only when [label] is set. Null draws nothing.
+  final String? labelHint;
 
   /// The box's minimum height. Default is the 45 touch floor; the Home city
   /// sheet's search field draws 42.
@@ -335,14 +353,7 @@ class DabblerFieldShell extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (label != null) ...<Widget>[
-          Text(
-            label!,
-            style: DabblerType.subheadline
-                .resolveForDirection(direction)
-                .copyWith(
-                  color: focused ? colors.brandPrimary : colors.textSecondary,
-                ),
-          ),
+          _labelRow(colors, direction),
           const SizedBox(height: DabblerSpacing.stackTight),
         ],
         box,
@@ -365,6 +376,37 @@ class DabblerFieldShell extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+
+  /// The label, and [labelHint] after it when set.
+  Widget _labelRow(DabblerColors colors, TextDirection direction) {
+    final Widget text = Text(
+      label!,
+      style: labelStyle
+          .resolveForDirection(direction)
+          .copyWith(
+            color: focused ? colors.brandPrimary : colors.textSecondary,
+            fontWeight: labelWeight,
+          ),
+    );
+    final String? hint = labelHint;
+    if (hint == null) return text;
+    return Row(
+      children: <Widget>[
+        Flexible(child: text),
+        const SizedBox(width: DabblerSpacing.iconGap),
+        Text(
+          hint,
+          maxLines: 1,
+          style: DabblerType.tag
+              .resolveForDirection(direction)
+              .copyWith(
+                color: colors.textTertiary,
+                fontWeight: DabblerType.regular,
+              ),
+        ),
       ],
     );
   }

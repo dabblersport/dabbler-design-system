@@ -157,7 +157,19 @@ class DabblerCard extends StatelessWidget {
     this.clipBehavior = Clip.antiAlias,
     this.fill,
     this.borderOutside = false,
+    this.dimmed = false,
   });
+
+  /// Whether the whole card is drawn at [dimmedOpacity] (62%), as the Classes
+  /// & Courses frames 6A and 6B draw a past or finished row
+  /// (`classes-and-courses.dc.html`: the card's own `opacity:0.62`). The fill,
+  /// hairline and every slot fade together; layout, hit testing and semantics
+  /// are unchanged. Default false.
+  final bool dimmed;
+
+  /// `opacity:0.62` — the past-row card of the Classes & Courses frames 6A and
+  /// 6B. See [dimmed].
+  static const double dimmedOpacity = 0.62;
 
   /// Whether the variant's hairline sits **outside** the padded content, as
   /// the web card draws it (`box-sizing: border-box` with a padding and no
@@ -318,6 +330,11 @@ class DabblerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Widget card = _buildCard(context);
+    return dimmed ? Opacity(opacity: dimmedOpacity, child: card) : card;
+  }
+
+  Widget _buildCard(BuildContext context) {
     final DabblerColors colors = DabblerColors.of(context);
     final double resolvedRadius = radius ?? defaultRadius;
     final BorderRadius borderRadius = BorderRadius.all(

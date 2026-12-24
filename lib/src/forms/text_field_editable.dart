@@ -16,7 +16,7 @@ extension _DabblerTextFieldEditable on _DabblerTextFieldState {
     final DabblerColors colors = DabblerColors.of(context);
     final TextDirection direction = Directionality.of(context);
     final bool disabled = !widget.enabled;
-    final double radius = DabblerTextField.radiusOf(widget.variant);
+    final double radius = _radius;
 
     if (widget.variant == DabblerTextFieldVariant.select) {
       return _buildSelect(colors, direction, disabled, radius);
@@ -34,7 +34,7 @@ extension _DabblerTextFieldEditable on _DabblerTextFieldState {
 
     // `TextField.jsx:105-110` — the input's own type is `.t-body`'s metrics,
     // 16/21, which is exactly [DabblerType.body].
-    final TextStyle textStyle = DabblerType.body
+    final TextStyle textStyle = _valueStyle
         .resolveForDirection(direction)
         .copyWith(color: disabled ? colors.textTertiary : colors.textPrimary);
 
@@ -56,15 +56,22 @@ extension _DabblerTextFieldEditable on _DabblerTextFieldState {
       helperText: widget.helperText,
       errorText: errorText,
       announceError: announceError,
-      borderOutside: widget.borderOutside,
-      minHeight: framed
+      borderOutside: widget.borderOutside || _boxed,
+      labelStyle: _labelStyle,
+      labelWeight: _labelWeight,
+      labelHint: widget.labelHint,
+      minHeight: _boxed
+          ? DabblerTextField.boxedHeight
+          : framed
           ? DabblerHomeFrame.searchFieldHeight
           : DabblerSizing.touchTargetMin,
-      gap: framed ? DabblerSpacing.space3 : DabblerSpacing.iconGap,
+      gap: framed || _boxed ? DabblerSpacing.space3 : DabblerSpacing.iconGap,
       focused: _focused,
       disabled: disabled,
       radius: radius,
-      align: multiline ? DabblerFieldAlign.start : DabblerFieldAlign.center,
+      align: multiline && !_boxed
+          ? DabblerFieldAlign.start
+          : DabblerFieldAlign.center,
       // The port of the password toggle's `marginInlineEnd: calc(--space-2 *
       // -1)`: Flutter forbids a negative [Padding], so the shell's trailing
       // inset is reduced by the same 6 instead. The toggle's 45px target then
@@ -76,7 +83,16 @@ extension _DabblerTextFieldEditable on _DabblerTextFieldState {
       // (`Auth and Onboarding.dc.html:28-30`): the toggle keeps its 45px tap
       // target but stops stretching the field past the 45px box every other
       // field draws.
-      innerPadding: framed && !showClear && !showLoading
+      innerPadding: _boxed
+          ? (showClear || showLoading || password
+                ? const EdgeInsetsDirectional.fromSTEB(
+                    DabblerTextField.boxedInlinePadding,
+                    0,
+                    DabblerSpacing.space2,
+                    0,
+                  )
+                : _DabblerTextFieldBoxed.boxedPadding)
+          : framed && !showClear && !showLoading
           ? const EdgeInsetsDirectional.symmetric(
               horizontal: DabblerSpacing.space5 + DabblerSizing.borderDefault,
             )
@@ -92,8 +108,8 @@ extension _DabblerTextFieldEditable on _DabblerTextFieldState {
         if (lead != null)
           _DabblerTextFieldState._iconSlot(
             lead,
-            colors.brandPrimary,
-            framed ? DabblerHomeFrame.searchFieldGlyph : DabblerSizing.iconMd,
+            _prefixColor(colors),
+            framed ? DabblerHomeFrame.searchFieldGlyph : _iconSize,
           ),
         Expanded(
           // Material's text-editing behaviour needs a [Material] ancestor for
@@ -112,7 +128,7 @@ extension _DabblerTextFieldEditable on _DabblerTextFieldState {
               cursorColor: colors.brandPrimary,
               obscureText: password && !_reveal,
               maxLines: multiline ? widget.rows : 1,
-              minLines: multiline ? widget.rows : 1,
+              minLines: multiline && !_boxed ? widget.rows : 1,
               keyboardType:
                   widget.keyboardType ??
                   (multiline ? TextInputType.multiline : TextInputType.text),
@@ -182,6 +198,7 @@ extension _DabblerTextFieldEditable on _DabblerTextFieldState {
           _DabblerTextFieldState._iconSlot(
             widget.suffixIcon!,
             colors.textSecondary,
+            _iconSize,
           ),
       ],
     );
@@ -199,7 +216,7 @@ extension _DabblerTextFieldEditable on _DabblerTextFieldState {
     text,
     maxLines: 1,
     softWrap: false,
-    style: DabblerType.body
+    style: _valueStyle
         .resolveForDirection(direction)
         .copyWith(color: disabled ? colors.textTertiary : colors.textSecondary),
   );

@@ -198,7 +198,8 @@ class DabblerCardEventPlayers extends StatelessWidget {
   ) => switch (tone) {
     DabblerProgressBarTone.success => colors.success.strong,
     DabblerProgressBarTone.warning => colors.warning.strong,
-    DabblerProgressBarTone.error => colors.error.strong,
+    DabblerProgressBarTone.error ||
+    DabblerProgressBarTone.errorStrong => colors.error.strong,
     DabblerProgressBarTone.info => colors.info.strong,
     DabblerProgressBarTone.brand ||
     DabblerProgressBarTone.onBrand => colors.brandPrimary,

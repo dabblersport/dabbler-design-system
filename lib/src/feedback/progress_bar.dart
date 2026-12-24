@@ -37,6 +37,16 @@ enum DabblerProgressBarTone {
   /// [DabblerStatusColor.base] of `error`.
   error,
 
+  /// [DabblerStatusColor.strong] of `error` — `--color-status-error-strong`.
+  ///
+  /// The Classes & Courses detail frame 2B draws the full players bar with
+  /// `background:var(--color-status-error-strong)` on the `--faint` track,
+  /// the same ink as its `Full · waitlist open` caption. That is a darker red
+  /// than [error], which keeps `ProgressBar.jsx`'s `base` role for every
+  /// existing caller; this tone is for a bar the design pairs with strong
+  /// error ink. The track is the usual [DabblerColors.bgTertiary] (`--faint`).
+  errorStrong,
+
   /// [DabblerStatusColor.base] of `info`.
   info,
 
@@ -202,6 +212,7 @@ class DabblerProgressBar extends StatefulWidget {
         DabblerProgressBarTone.success => colors.success.base,
         DabblerProgressBarTone.warning => colors.warning.base,
         DabblerProgressBarTone.error => colors.error.base,
+        DabblerProgressBarTone.errorStrong => colors.error.strong,
         DabblerProgressBarTone.info => colors.info.base,
         DabblerProgressBarTone.onBrand => colors.onBrand,
       };

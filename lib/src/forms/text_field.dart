@@ -14,6 +14,7 @@ import 'field_shell.dart';
 
 part 'text_field_editable.dart';
 part 'text_field_parts.dart';
+part 'text_field_boxed.dart';
 
 /// The five shapes a [DabblerTextField] takes.
 ///
@@ -134,11 +135,24 @@ class DabblerTextField extends StatefulWidget {
     this.circledSelectArrow = false,
     this.mutedPasswordToggle = false,
     this.metrics = DabblerFeedMetrics.touch,
+    this.fieldStyle = DabblerTextFieldStyle.standard,
+    this.labelHint,
   }) : assert(
          controller == null || initialValue == null,
          'give a controller or an initialValue, not both',
        ),
        assert(rows > 0, 'a multiline field has at least one row');
+
+  /// The chrome; see [DabblerTextFieldStyle]. Default standard.
+  final DabblerTextFieldStyle fieldStyle;
+
+  /// A note after [label] — the frames' `Optional`. Null draws nothing.
+  final String? labelHint;
+
+  /// Boxed: content height (48), inline padding (14), block padding (5).
+  static const double boxedHeight = 48,
+      boxedInlinePadding = 14,
+      boxedBlockPadding = 5;
 
   /// `rows` default in the source (`TextField.jsx:94`).
   static const int defaultRows = 3;
