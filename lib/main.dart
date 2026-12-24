@@ -101,6 +101,7 @@ const List<GalleryEntry> galleryEntries = <GalleryEntry>[
   ...selectableCardGalleryEntries,
   ...dateColumnsGalleryEntries,
   ...flowGalleryEntries,
+  ...creationGalleryEntries,
   ...iconListGalleryEntries,
   ...progressStagesGalleryEntries,
   ...stepProgressGalleryEntries,

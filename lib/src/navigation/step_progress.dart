@@ -51,6 +51,8 @@ class DabblerStepProgress extends StatelessWidget {
     this.semanticLabel,
     this.segmentHeight = defaultSegmentHeight,
     this.segmentGap = defaultSegmentGap,
+    this.activeColor,
+    this.trackColor,
   }) : assert(count > 0, 'a flow has at least one step'),
        assert(current >= 0 && current < count, 'current must be a step');
 
@@ -59,6 +61,15 @@ class DabblerStepProgress extends StatelessWidget {
 
   /// The gap between segments. Default [defaultSegmentGap], `5`.
   final double segmentGap;
+
+  /// The fill of completed and current segments. Null is
+  /// [DabblerColors.brandPrimary]. The creation flow (`Creation.dc.html`,
+  /// KAN-1093) paints `--active-p-600`.
+  final Color? activeColor;
+
+  /// The fill of upcoming segments. Null is [DabblerColors.bgTertiary]. The
+  /// creation flow paints white at 20% on its dark page.
+  final Color? trackColor;
 
   /// `height: 4px` (`Auth and Onboarding.dc.html`, the step bar). No token: see the class
   /// doc.
@@ -108,7 +119,9 @@ class DabblerStepProgress extends StatelessWidget {
             curve: DabblerMotion.easeOut,
             height: segmentHeight,
             decoration: BoxDecoration(
-              color: i <= current ? colors.brandPrimary : colors.bgTertiary,
+              color: i <= current
+                  ? (activeColor ?? colors.brandPrimary)
+                  : (trackColor ?? colors.bgTertiary),
               borderRadius: DabblerRadius.pillAll,
             ),
           ),

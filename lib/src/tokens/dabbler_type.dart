@@ -660,6 +660,114 @@ abstract final class DabblerType {
     fontWeight: regular,
   );
 
+  // --- Creation flow roles (KAN-1093, 2026-12-24) ---
+  //
+  // The class and course creation flow (`Creation.dc.html`, dark) sets its
+  // display type at sizes the ramp did not carry. Sans steps the flow uses
+  // already exist: 13/18 is [footnote], 12/17 [captionNotif], 14/19
+  // [smallTight], 15/21 [copy], 15/22 [copyRelaxed], 11/15 [tag], 16/21
+  // [body], 12/16 [caption1], each at the frame's weight via
+  // `DabblerText.weight`.
+  /// Creation flow title — 29/35, weight 400, display role. `Creation.dc.html` class flow, every step header ("Choose type", "Schedule"; `font-size:29px;line-height:35px`, KAN-1093). The Arabic frames draw the same leading.
+  static const DabblerTypeStyle displayFlowTitle = DabblerTypeStyle(
+    name: 'displayFlowTitle',
+    role: DabblerTypeRole.display,
+    fontSize: 29,
+    arabicFontSize: 28.1,
+    latinLeading: 35,
+    arabicLeading: 35,
+    fontWeight: regular,
+  );
+
+  /// Choice card title — 46/55, weight 400, display role. `Creation.dc.html` class flow 2 Type ("Single class", "Course"; `font-size:46px;line-height:55px`, KAN-1093).
+  static const DabblerTypeStyle displayChoice = DabblerTypeStyle(
+    name: 'displayChoice',
+    role: DabblerTypeRole.display,
+    fontSize: 46,
+    arabicFontSize: 45.1,
+    latinLeading: 55,
+    arabicLeading: 55,
+    fontWeight: regular,
+  );
+
+  /// Price figure — 42/50, weight 400, display role. `Creation.dc.html` class flow 5, the price field's amount ("60"; `font-size:42px;line-height:50px`, KAN-1093).
+  static const DabblerTypeStyle displayPrice = DabblerTypeStyle(
+    name: 'displayPrice',
+    role: DabblerTypeRole.display,
+    fontSize: 42,
+    arabicFontSize: 41.1,
+    latinLeading: 50,
+    arabicLeading: 50,
+    fontWeight: regular,
+  );
+
+  /// Review hero title — 26/31, weight 400, display role. `Creation.dc.html` class flow 7 Review, the name over the artwork (`font-size:26px;line-height:31px`, KAN-1093). The steppers' count is [displaySection], 26/32.
+  static const DabblerTypeStyle displayHeroTitle = DabblerTypeStyle(
+    name: 'displayHeroTitle',
+    role: DabblerTypeRole.display,
+    fontSize: 26,
+    arabicFontSize: 25.1,
+    latinLeading: 31,
+    arabicLeading: 31,
+    fontWeight: regular,
+  );
+
+  /// Schedule summary — 25/30, weight 400, display role. `Creation.dc.html` class flow 4, the hero line ("Mon 5 Jan, 6:00 PM"; `font-size:25px;line-height:30px`, KAN-1093).
+  static const DabblerTypeStyle displaySummary = DabblerTypeStyle(
+    name: 'displaySummary',
+    role: DabblerTypeRole.display,
+    fontSize: 25,
+    arabicFontSize: 24.1,
+    latinLeading: 30,
+    arabicLeading: 30,
+    fontWeight: regular,
+  );
+
+  /// Course price figure — 28/34, weight 400, display role. `Creation.dc.html` class flow 5 Course, the full-course amount ("400"; `font-size:28px;line-height:34px`, KAN-1093).
+  static const DabblerTypeStyle displayPriceSmall = DabblerTypeStyle(
+    name: 'displayPriceSmall',
+    role: DabblerTypeRole.display,
+    fontSize: 28,
+    arabicFontSize: 27.1,
+    latinLeading: 34,
+    arabicLeading: 34,
+    fontWeight: regular,
+  );
+
+  /// Place card title — 23/28, weight 400, display role. `Creation.dc.html` class flow 3 Place ("Venue", "Drop a pin"; `font-size:23px;line-height:28px`, KAN-1093).
+  static const DabblerTypeStyle displayChoiceSmall = DabblerTypeStyle(
+    name: 'displayChoiceSmall',
+    role: DabblerTypeRole.display,
+    fontSize: 23,
+    arabicFontSize: 22.1,
+    latinLeading: 28,
+    arabicLeading: 28,
+    fontWeight: regular,
+  );
+
+  /// Name field — 23/30, weight 400, display role. `Creation.dc.html` class flow 6 Name, the typed name ("Padel class for beginners"; `font-size:23px;line-height:30px`, KAN-1093).
+  static const DabblerTypeStyle displayNameField = DabblerTypeStyle(
+    name: 'displayNameField',
+    role: DabblerTypeRole.display,
+    fontSize: 23,
+    arabicFontSize: 22.1,
+    latinLeading: 30,
+    arabicLeading: 30,
+    fontWeight: regular,
+  );
+
+  /// Sport card name — 60/60 (`line-height:1`), weight 400, display role, tracking −0.5. `Creation.dc.html` step 0 ("Padel"; `font-size:60px;line-height:1;letter-spacing:-0.5px`, KAN-1093).
+  static const DabblerTypeStyle displaySport = DabblerTypeStyle(
+    name: 'displaySport',
+    role: DabblerTypeRole.display,
+    fontSize: 60,
+    arabicFontSize: 59.1,
+    latinLeading: 60,
+    arabicLeading: 60,
+    fontWeight: regular,
+    letterSpacing: -0.5,
+  );
+
   /// Every role added from the design frames (KAN-426), in declaration order.
   ///
   /// **D-024 (type ramp frozen) is amended: the design is the source of truth.**
@@ -706,6 +814,15 @@ abstract final class DabblerType {
     captionRelaxed,
     copyRelaxed,
     bodyRelaxed,
+    displayFlowTitle,
+    displayChoice,
+    displayPrice,
+    displayHeroTitle,
+    displaySummary,
+    displayPriceSmall,
+    displayChoiceSmall,
+    displayNameField,
+    displaySport,
   ];
 
   /// The frame roles that take additional leading in Arabic.

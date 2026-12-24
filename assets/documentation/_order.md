@@ -247,6 +247,7 @@ lot about the rest.
 
 - [Page](components/page.md) — the screen scaffold: page background, safe area, top bar, body and bottom bar.
 - [FlowPage](components/flow-page.md) — the onboarding screen template: back, progress, title, body and one primary action.
+- [CreationFlowPage](components/creation-flow.md) — the dark class and course creation steps and their parts.
 - [TileGrid](components/tile-grid.md) — equal tiles in fixed columns, each row as tall as its tallest tile.
 - [Fade](components/fade.md) — the page-colour wash that lets a list run out beneath a bottom bar.
 - [DetailHeader](components/detail-header.md) — the coloured band that opens a detail screen.

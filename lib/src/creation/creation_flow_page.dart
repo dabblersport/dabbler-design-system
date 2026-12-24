@@ -1,0 +1,391 @@
+import 'dart:math' as math;
+
+// `material.dart` for the [Theme] carrier only (D-017): the page installs the
+// dark DabblerColors over its body and the light ones over its footer.
+import 'package:flutter/material.dart';
+
+import '../controls/button.dart';
+import '../foundations/icon.dart';
+import '../interaction/focus_ring.dart';
+import '../navigation/step_progress.dart';
+import '../tokens/dabbler_colors.dart';
+import '../tokens/dabbler_geometry.dart';
+import '../tokens/dabbler_type.dart';
+import 'creation_style.dart';
+
+/// Which control the creation header's round button is.
+enum DabblerCreationNavKind {
+  /// `arrow-circle-left`, mirrored in RTL — every step after the first.
+  back,
+
+  /// `close-circle`, never mirrored — step 0, which leaves the flow.
+  close,
+}
+
+/// CreationFlowPage — the dark screen of the class and course creation flow
+/// (`Creation.dc.html`, class flow 2-7 and step 0, KAN-1093).
+///
+/// The frame is a 393×852 phone with a 50 status bar and a 34 home
+/// indicator; every step draws the same three bands at fixed positions:
+///
+/// | band | frame | here |
+/// |---|---|---|
+/// | header | `top:60; left/right:20; gap:16` — progress, then a row of the round button, a small label and the title (`gap:12`) | [headerTop] below the status bar's 50, sides [gutter] |
+/// | body | `inset:146px 0 118px; padding:8px 20px 12px; gap:16px`, scrolling | starts [bodyTop] below the header's top, ends [footerBand] above the bottom inset |
+/// | footer | `bottom:34; gap:10` — the "Next: …" hint over Continue | [footerBand] tall, content at its bottom |
+///
+/// On a device the top band starts at the larger of the system top inset and
+/// the frame's 50, plus 10, and the footer sits on the larger of the system
+/// bottom inset and the frame's 34.
+///
+/// ## Colour
+///
+/// The page is `rgb(20,20,20)`. The body renders under the dark
+/// [DabblerColors] of [theme] (the frame's `data-mode="dark"` body), so its
+/// cards take `--surface-card`, `--outline-card` and `--ink` dark. The footer
+/// renders under the **light** colours of [theme], as the frame's footer sits
+/// outside the dark body: Continue is `--color-brand-primary` of the light
+/// active theme, `--active-p-600`. Dark only, provisional
+/// ([dabblerDarkRampProvisional]).
+///
+/// ## Disabled
+///
+/// With [onContinue] null the button draws at 45% and the hint line reads
+/// [disabledReason] ("Enter a price to continue") in place of [nextHint].
+///
+/// ## RTL
+///
+/// The back arrow mirrors; the close glyph does not. The header row and the
+/// body follow the reading direction.
+class DabblerCreationFlowPage extends StatelessWidget {
+  /// A creation step.
+  const DabblerCreationFlowPage({
+    super.key,
+    required this.stepCount,
+    required this.stepIndex,
+    required this.label,
+    required this.title,
+    required this.navLabel,
+    this.onNav,
+    this.navKind = DabblerCreationNavKind.back,
+    this.children = const <Widget>[],
+    this.body,
+    this.bodyGap = defaultBodyGap,
+    this.bodyPadding = defaultBodyPadding,
+    this.nextHint,
+    this.disabledReason,
+    this.hintStyle = DabblerType.captionNotif,
+    required this.continueLabel,
+    this.onContinue,
+    this.theme = DabblerTheme.active,
+  }) : assert(stepCount > 0 && stepIndex >= 0 && stepIndex < stepCount);
+
+  /// `top:60px` less the frame's 50 status bar.
+  static const double headerTop = 10;
+
+  /// The frame's status bar, `height:50px`.
+  static const double frameStatusBar = 50;
+
+  /// The frame's home indicator band, `bottom:34px`.
+  static const double frameHomeIndicator = 34;
+
+  /// `left:20px; right:20px` (header, footer) and the body's side padding.
+  static const double gutter = 20;
+
+  /// The header's `gap:16px` between the progress and the row.
+  static const double headerGap = 16;
+
+  /// The header row's `gap:12px` between the button and the text.
+  static const double headerRowGap = 12;
+
+  /// `inset:146px …` less the header's `top:60px`: the body starts 86 below
+  /// the header's top.
+  static const double bodyTop = 86;
+
+  /// `inset:… 118px` less the footer's `bottom:34px`: the footer band.
+  static const double footerBand = 84;
+
+  /// The footer's `gap:10px` between the hint and the button.
+  static const double footerGap = 10;
+
+  /// The body's `gap:16px`. The course schedule frame gives 11 and the
+  /// course spots-and-price frame 12.
+  static const double defaultBodyGap = 16;
+
+  /// The body's `padding:8px 20px 12px`.
+  static const EdgeInsetsDirectional defaultBodyPadding =
+      EdgeInsetsDirectional.fromSTEB(20, 8, 20, 12);
+
+  /// Step 0's carousel sits at `top:178px`, 32 under the body's top.
+  static const double sportCarouselTop = 32;
+
+  /// How many segments.
+  final int stepCount;
+
+  /// The zero-based step; segments up to and including it are filled.
+  final int stepIndex;
+
+  /// The small label over the title ("Padel class"): 13/18, weight 600,
+  /// `--active-p-300`.
+  final String label;
+
+  /// The title: display, 29/35, white, one line.
+  final String title;
+
+  /// The round button's accessible label.
+  final String navLabel;
+
+  /// The round button's action. Null draws it inert.
+  final VoidCallback? onNav;
+
+  /// Back (default) or close.
+  final DabblerCreationNavKind navKind;
+
+  /// The scrolling body's children, [bodyGap] apart. Ignored when [body] is
+  /// given.
+  final List<Widget> children;
+
+  /// A body that is not the scrolling column — step 0's carousel. Laid out in
+  /// the body band with [bodyPadding] and no scroll.
+  final Widget? body;
+
+  /// The space between [children].
+  final double bodyGap;
+
+  /// The body's padding.
+  final EdgeInsetsGeometry bodyPadding;
+
+  /// The "Next: …" line over the button: 12/17, weight 600, white 70%. Null
+  /// draws none (the review step).
+  final String? nextHint;
+
+  /// The line that replaces [nextHint] while [onContinue] is null.
+  final String? disabledReason;
+
+  /// The hint's ramp step. 12/17 ([DabblerType.captionNotif]); step 0 draws
+  /// 12/16 ([DabblerType.caption1]).
+  final DabblerTypeStyle hintStyle;
+
+  /// The button's label ("Continue", "Publish course").
+  final String continueLabel;
+
+  /// The button's action. Null disables it.
+  final VoidCallback? onContinue;
+
+  /// The section theme: `active` for classes, `sport` for games.
+  final DabblerTheme theme;
+
+  @override
+  Widget build(BuildContext context) {
+    final DabblerCreationStyle style = DabblerCreationStyle.forTheme(theme);
+    final EdgeInsets inset = MediaQuery.paddingOf(context);
+    final double top = math.max(inset.top, frameStatusBar) + headerTop;
+    final double bottom = math.max(inset.bottom, frameHomeIndicator);
+    final bool disabled = onContinue == null;
+    final String? hint = disabled ? (disabledReason ?? nextHint) : nextHint;
+
+    final Widget header = Padding(
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: gutter),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          DabblerStepProgress(
+            count: stepCount,
+            current: stepIndex,
+            activeColor: style.primary,
+            trackColor: style.track,
+          ),
+          const SizedBox(height: headerGap),
+          Row(
+            children: <Widget>[
+              DabblerCreationNavButton(
+                kind: navKind,
+                semanticLabel: navLabel,
+                onPressed: onNav,
+              ),
+              const SizedBox(width: headerRowGap),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    DabblerCreationText(
+                      label,
+                      style: DabblerType.footnote,
+                      weight: DabblerType.semibold,
+                      color: style.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Semantics(
+                      header: true,
+                      child: DabblerCreationText(
+                        title,
+                        style: DabblerType.displayFlowTitle,
+                        color: style.ink,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.fade,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    final Widget bodyBand =
+        body ??
+        SingleChildScrollView(
+          padding: bodyPadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              for (int i = 0; i < children.length; i++) ...<Widget>[
+                if (i > 0) SizedBox(height: bodyGap),
+                children[i],
+              ],
+            ],
+          ),
+        );
+
+    final Widget footer = Theme(
+      data: ThemeData(
+        brightness: Brightness.light,
+        extensions: <DabblerColors>[
+          DabblerColors.resolve(theme: theme, brightness: Brightness.light),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: gutter),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: <Widget>[
+            if (hint != null) ...<Widget>[
+              DabblerCreationText(
+                hint,
+                style: hintStyle,
+                weight: DabblerType.semibold,
+                color: style.inkMuted,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: footerGap),
+            ],
+            SizedBox(
+              width: double.infinity,
+              child: DabblerButton(
+                label: continueLabel,
+                fullWidth: true,
+                disabled: disabled,
+                onPressed: onContinue,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    return DabblerCreationScope(
+      style: style,
+      child: Theme(
+        data: ThemeData(
+          brightness: Brightness.dark,
+          extensions: <DabblerColors>[
+            DabblerColors.resolve(theme: theme, brightness: Brightness.dark),
+          ],
+        ),
+        child: ColoredBox(
+          color: style.page,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              SizedBox(height: top),
+              SizedBox(
+                height: bodyTop,
+                child: Align(alignment: Alignment.topCenter, child: header),
+              ),
+              Expanded(
+                child: body == null
+                    ? bodyBand
+                    : Padding(padding: bodyPadding, child: bodyBand),
+              ),
+              SizedBox(height: footerBand, child: footer),
+              SizedBox(height: bottom),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The creation header's round button (`Creation.dc.html`, every step): a
+/// 44 circle, white 10% fill, 1px white 16% border, a white 22 glyph —
+/// `arrow-circle-left` (mirrored in RTL) or `close-circle`.
+class DabblerCreationNavButton extends StatelessWidget {
+  /// A back or close button.
+  const DabblerCreationNavButton({
+    super.key,
+    this.kind = DabblerCreationNavKind.back,
+    required this.semanticLabel,
+    this.onPressed,
+  });
+
+  /// `width:44px;height:44px`.
+  static const double size = 44;
+
+  /// The glyph, `size="22"`.
+  static const double glyph = 22;
+
+  /// Back or close.
+  final DabblerCreationNavKind kind;
+
+  /// The accessible label.
+  final String semanticLabel;
+
+  /// The action.
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final DabblerCreationStyle style = DabblerCreationStyle.of(context);
+    final bool back = kind == DabblerCreationNavKind.back;
+    return Semantics(
+      button: true,
+      enabled: onPressed != null,
+      label: semanticLabel,
+      excludeSemantics: true,
+      onTap: onPressed,
+      child: DabblerFocusRing(
+        enabled: onPressed != null,
+        borderRadius: DabblerRadius.pillAll,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onPressed,
+          child: Container(
+            width: size,
+            height: size,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: style.controlFill,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: style.navStroke,
+                width: DabblerSizing.borderDefault,
+              ),
+            ),
+            child: DabblerIcon(
+              back ? 'arrow-circle-left' : 'close-circle',
+              size: glyph,
+              mirrorInRtl: back,
+              color: style.ink,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

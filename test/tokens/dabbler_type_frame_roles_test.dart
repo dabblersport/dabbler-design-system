@@ -43,6 +43,15 @@ _pinned = <String, (double, double, double, FontWeight, DabblerTypeRole)>{
   'captionRelaxed': (12, 18, 20, FontWeight.w400, DabblerTypeRole.sans),
   'copyRelaxed': (15, 22, 24, FontWeight.w400, DabblerTypeRole.sans),
   'bodyRelaxed': (16, 22, 24, FontWeight.w400, DabblerTypeRole.sans),
+  'displayFlowTitle': (29, 35, 35, FontWeight.w400, DabblerTypeRole.display),
+  'displayChoice': (46, 55, 55, FontWeight.w400, DabblerTypeRole.display),
+  'displayPrice': (42, 50, 50, FontWeight.w400, DabblerTypeRole.display),
+  'displayHeroTitle': (26, 31, 31, FontWeight.w400, DabblerTypeRole.display),
+  'displaySummary': (25, 30, 30, FontWeight.w400, DabblerTypeRole.display),
+  'displayPriceSmall': (28, 34, 34, FontWeight.w400, DabblerTypeRole.display),
+  'displayChoiceSmall': (23, 28, 28, FontWeight.w400, DabblerTypeRole.display),
+  'displayNameField': (23, 30, 30, FontWeight.w400, DabblerTypeRole.display),
+  'displaySport': (60, 60, 60, FontWeight.w400, DabblerTypeRole.display),
 };
 
 void main() {

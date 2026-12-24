@@ -160,6 +160,15 @@ abstract final class DabblerProvisionalDark {
 
   /// `--surface-header-messages`, dark.
   static const Color messagesHeaderDark = Color(0xFF16243F);
+
+  // --- Creation flow artwork (`Creation.dc.html` class flow, KAN-1093) ---
+
+  /// `rgb(10,10,10)` — the near-black of the artwork cards' bottom gradient
+  /// (`linear-gradient(to top, rgba(10,10,10,.72) 0%, rgba(10,10,10,.42) 40%,
+  /// rgba(10,10,10,0) 75%)`) and of the boxed fields over the artwork
+  /// (`rgba(10,10,10,.45)`). The creation flow is drawn dark only, so the
+  /// shade lives with the dark ramp.
+  static const Color artworkShade = Color(0xFF0A0A0A);
 }
 
 /// The six per-theme status tints of the **light** theme layer.
