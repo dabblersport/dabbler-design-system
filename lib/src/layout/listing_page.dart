@@ -81,6 +81,8 @@ class DabblerListingPage extends StatefulWidget {
     this.onBandColor,
     this.onFiltersTap,
     this.filtersTapSemanticLabel,
+    this.mutedTabs = false,
+    this.bandBottom = 0,
   }) : assert(tabs.length == pages.length, 'every tab needs one page');
 
   /// The title row — normally a `DabblerPageHeader` built with
@@ -119,6 +121,15 @@ class DabblerListingPage extends StatefulWidget {
   /// [DabblerFilterRail.tapSemanticLabel]. Used only with [onFiltersTap].
   final String? filtersTapSemanticLabel;
 
+  /// Inactive tab labels in `--muted` ([DabblerTabs.mutedInactive]): the
+  /// Classes listing (`Classes & Courses.dc.html` 1A–1C).
+  final bool mutedTabs;
+
+  /// The head band's own padding under the tab rail (or the filter rail):
+  /// the Classes head is `padding: 6px 18px 10px`, so its band runs
+  /// [headPaddingBottom] below the tab line. Default none.
+  final double bandBottom;
+
   /// Scrolled past this the band collapses (`y > 40`).
   static const double collapseAt = 40;
 
@@ -139,6 +150,11 @@ class DabblerListingPage extends StatefulWidget {
 
   /// With both folded, 6 keeps the rail off the status area.
   static const double filtersPinned = DabblerSpacing.space2;
+
+  /// The Classes head's `padding-bottom: 10px` under the tab rail
+  /// (`Classes & Courses.dc.html` 1A–1C). Off the 3-step ramp: the frame's
+  /// own value.
+  static const double headPaddingBottom = 10;
 
   /// The rail's `padding-bottom: 6`.
   static const double filtersBottom = DabblerSpacing.space2;
@@ -243,7 +259,7 @@ class _DabblerListingPageState extends State<DabblerListingPage> {
         ColoredBox(
           color: band,
           child: Padding(
-            padding: EdgeInsets.only(top: top),
+            padding: EdgeInsets.only(top: top, bottom: widget.bandBottom),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
@@ -261,6 +277,7 @@ class _DabblerListingPageState extends State<DabblerListingPage> {
                         horizontal: DabblerListingPage.gutter,
                       ),
                       items: widget.tabs,
+                      mutedInactive: widget.mutedTabs,
                       value: widget.tabs[_index].id,
                       onChanged: _select,
                     ),

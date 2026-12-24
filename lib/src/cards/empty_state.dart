@@ -144,6 +144,7 @@ class DabblerEmptyState extends StatelessWidget {
     this.text,
     this.size = DabblerEmptyStateSize.inline,
     this.action,
+    this.plainWell = false,
   }) : tone = DabblerEmptyStateTone.neutral,
        onRetry = null,
        retryLabel = null;
@@ -168,7 +169,15 @@ class DabblerEmptyState extends StatelessWidget {
     this.retryLabel = 'Try again',
   }) : tone = DabblerEmptyStateTone.error,
        iconWidget = null,
-       action = null;
+       action = null,
+       plainWell = false;
+
+  /// The Classes empty answer (`Classes & Courses.dc.html` 1C) on
+  /// [DabblerEmptyStateSize.listing]: the well has no hairline, and the copy
+  /// is `14/19` in `--muted` ([DabblerType.smallTight],
+  /// [DabblerColors.textTertiary]) at the card's full measure, so it holds
+  /// one line. Default false: the Listings answer.
+  final bool plainWell;
 
   /// The kebab-case Iconsax name shown in the 45×45 well — see
   /// [DabblerIconRegistry] for the vocabulary. Null, with [iconWidget] also
@@ -381,14 +390,17 @@ class DabblerEmptyState extends StatelessWidget {
         text!,
         textAlign: TextAlign.center,
         // The listing copy is `14/21` — `.t-small-relaxed`.
-        style:
-            (listing
-                    ? DabblerType.smallRelaxed.resolveForDirection(direction)
-                    : textStyleFor(direction))
-                .copyWith(color: colors.textSecondary),
+        style: listing && plainWell
+            ? DabblerType.smallTight
+                  .resolveForDirection(direction)
+                  .copyWith(color: colors.textTertiary)
+            : (listing
+                      ? DabblerType.smallRelaxed.resolveForDirection(direction)
+                      : textStyleFor(direction))
+                  .copyWith(color: colors.textSecondary),
       );
       add(
-        page || listing
+        page || (listing && !plainWell)
             ? ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth: listing ? listingTextMaxWidth : pageTextMaxWidth,
@@ -444,14 +456,16 @@ class DabblerEmptyState extends StatelessWidget {
             listingWellFillMix,
           ),
           borderRadius: DabblerRadius.lgAll,
-          border: Border.all(
-            color: Color.lerp(
-              colors.surfaceCard,
-              colors.brandPrimary,
-              listingWellLineMix,
-            )!,
-            width: DabblerSizing.borderDefault,
-          ),
+          border: plainWell
+              ? null
+              : Border.all(
+                  color: Color.lerp(
+                    colors.surfaceCard,
+                    colors.brandPrimary,
+                    listingWellLineMix,
+                  )!,
+                  width: DabblerSizing.borderDefault,
+                ),
         ),
         child: IconTheme.merge(
           data: IconThemeData(color: colors.brandPrimary),

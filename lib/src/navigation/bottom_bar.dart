@@ -9,6 +9,7 @@ import '../interaction/press_scale.dart';
 import '../surfaces/badge.dart';
 import '../tokens/dabbler_motion.dart';
 import '../tokens/dabbler_colors.dart';
+import '../tokens/dabbler_palette.dart';
 import '../tokens/dabbler_dark_provisional.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
@@ -933,7 +934,7 @@ class _DabblerNavigationBottomBarState
             // `size={26}` (`NavigationBottomBar.jsx:116`) — off-ramp,
             // transcribed.
             size: DabblerNavigationBottomBar.glyph26,
-            color: colors.textPrimary,
+            color: dabblerNavigationIconInkFor(tile.iconTone, colors),
           ),
         ),
         Text(

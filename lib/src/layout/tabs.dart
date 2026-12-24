@@ -206,7 +206,14 @@ class DabblerTabs extends StatefulWidget {
     this.allowNoSelection = false,
     this.labelFit = DabblerTabsLabelFit.ellipsis,
     this.padding = EdgeInsets.zero,
+    this.mutedInactive = false,
   });
+
+  /// Draws the inactive labels in [DabblerColors.textTertiary] (`--muted`)
+  /// rather than [DabblerColors.textSecondary]: the Classes listing rail
+  /// (`Classes & Courses.dc.html` 1A–1C, `color:var(--muted)`). Default
+  /// false keeps every other strip as it was.
+  final bool mutedInactive;
 
   /// Inline padding around the tabs themselves. The 1px rail still spans the
   /// strip's full extent, so the Home Feed's hairline can run edge to edge
@@ -749,7 +756,11 @@ class _DabblerTabsState extends State<DabblerTabs> {
         ? (active ? colors.textPrimary : colors.textTertiary)
         : _segmented
         ? (active ? colors.onBrand : colors.textSecondary)
-        : (active ? colors.textPrimary : colors.textSecondary);
+        : (active
+              ? colors.textPrimary
+              : widget.mutedInactive
+              ? colors.textTertiary
+              : colors.textSecondary);
 
     final TextStyle style = DabblerType.subheadline
         .resolveForDirection(direction)

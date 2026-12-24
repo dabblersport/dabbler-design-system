@@ -26,7 +26,37 @@ enum DabblerNavigationIconTone {
   /// the Home Feed design; offered because it is the third decorative tile
   /// role and completes the set.
   amber,
+
+  /// The main theme's pastel: `color-mix(--main-p-600 14%, #FFFFFF)` with a
+  /// `--main-p-600` glyph — the "+" menu's post tile (`Classes &
+  /// Courses.dc.html`, "post = main").
+  themeMain,
+
+  /// The sport theme's pastel and glyph (`--sport-p-600`) — the game or
+  /// meetup tile.
+  themeSport,
+
+  /// The activity theme's pastel and glyph (`--active-p-600`) — the class
+  /// tile.
+  themeActive,
 }
+
+/// The theme tones' share of their 600 in the plate — `14%`.
+const double dabblerNavigationThemePlateMix = 0.14;
+
+Color? _themeInk(DabblerNavigationIconTone tone) => switch (tone) {
+  DabblerNavigationIconTone.themeMain => DabblerPalette.mainP600,
+  DabblerNavigationIconTone.themeSport => DabblerPalette.sportP600,
+  DabblerNavigationIconTone.themeActive => DabblerPalette.activeP600,
+  _ => null,
+};
+
+/// The glyph ink on [tone]'s plate: the theme tones draw their 600, every
+/// other tone [DabblerColors.textPrimary].
+Color dabblerNavigationIconInkFor(
+  DabblerNavigationIconTone tone,
+  DabblerColors colors,
+) => _themeInk(tone) ?? colors.textPrimary;
 
 /// The plate fill for [tone], resolved off [colors].
 ///
@@ -57,5 +87,12 @@ Color dabblerNavigationIconPlateFor(
       dark
           ? DabblerProvisionalDark.tileAmberSurface
           : DabblerColors.tileAmber.surface,
+    DabblerNavigationIconTone.themeMain ||
+    DabblerNavigationIconTone.themeSport ||
+    DabblerNavigationIconTone.themeActive => Color.lerp(
+      colors.surfaceCard,
+      _themeInk(tone),
+      dabblerNavigationThemePlateMix,
+    )!,
   };
 }
