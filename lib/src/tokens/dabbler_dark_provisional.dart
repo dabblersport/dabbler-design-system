@@ -107,6 +107,12 @@ abstract final class DabblerProvisionalDark {
   /// (`#3A1730`) stays the Listings/create-menu value.
   static const Color detailTileAccentSurface = Color(0xFF3A1A2A);
 
+  /// `--tile-accent-ink` (dark) on the Classes & Courses pages — `#F9C2DB`
+  /// (`classes-and-courses.dc.html`, dark block). Used only by the
+  /// [DabblerColors.tileAccentInk] role; [DabblerColors.tileAccentTone]'s dark
+  /// ink is unchanged so existing accent tiles render as before.
+  static const Color detailTileAccentInk = Color(0xFFF9C2DB);
+
   /// `--tile-ink-surface` (dark) — `#3A3A3A`, the neutral "ink" tile
   /// (`Details.dc.html` 2026-10-08): the light ink plate cannot stay `#141414`
   /// on the `#141414` page, so it lifts one step.

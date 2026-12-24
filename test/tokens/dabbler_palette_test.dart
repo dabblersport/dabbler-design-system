@@ -130,9 +130,20 @@ void main() {
         expect(DabblerPalette.tileSocialSurface, const Color(0xFFDCE7F9));
         expect(DabblerPalette.tileActiveSurface, const Color(0xFFF9DDEB));
         expect(DabblerPalette.tileBrightSurface, const Color(0xFFFDEBD6));
+        // KAN-1093: three literal hex values `classes-and-courses.dc.html`
+        // paints with no variable — the map well's two stripes (2A) and the
+        // artwork hero's ground (7A/7B).
+        const Map<String, Color> classesLiterals = <String, Color>{
+          'EDE7DA': DabblerPalette.mapStripeBase,
+          'E6DFCF': DabblerPalette.mapStripeLine,
+          '2E7D3E': DabblerPalette.artworkHeroGround,
+        };
+        for (final MapEntry<String, Color> e in classesLiterals.entries) {
+          expect(e.value, Color(int.parse('FF${e.key}', radix: 16)));
+        }
         expect(
           _hexLiteral.allMatches(source).length,
-          tokens.length + 1 + activityTiles.length,
+          tokens.length + 1 + activityTiles.length + classesLiterals.length,
         );
       });
 

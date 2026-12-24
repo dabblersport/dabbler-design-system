@@ -71,6 +71,10 @@ enum DabblerTextTone {
   /// The info status ink, [DabblerStatusColor.strong].
   info,
 
+  /// [DabblerColors.tileAccentInk] — `--tile-accent-ink`, the Course tag ink
+  /// of the Classes & Courses frames.
+  tileAccent,
+
   /// No colour of its own: takes the ambient [DefaultTextStyle] colour (inside
   /// a button, a chip, a [DabblerText.rich] parent).
   inherit;
@@ -88,6 +92,7 @@ enum DabblerTextTone {
     DabblerTextTone.warning => colors.warning.strong,
     DabblerTextTone.error => colors.error.strong,
     DabblerTextTone.info => colors.info.strong,
+    DabblerTextTone.tileAccent => colors.tileAccentInk,
     DabblerTextTone.inherit => null,
   };
 }

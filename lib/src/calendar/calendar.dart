@@ -7,6 +7,7 @@ import '../interaction/press_scale.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
+import 'calendar_day_cell.dart';
 import 'calendar_day_status.dart';
 
 part 'calendar_year_picker.dart';
@@ -222,6 +223,39 @@ abstract final class DabblerCalendarMonth {
       DateTime(month.year, month.month + offset);
 }
 
+/// One day handed to [DabblerCalendar.dayBuilder].
+@immutable
+class DabblerCalendarDay {
+  /// A day of the grid.
+  const DabblerCalendarDay({
+    required this.date,
+    required this.outside,
+    required this.selected,
+    required this.selectable,
+    required this.isToday,
+    required this.status,
+  });
+
+  /// The date, at midnight.
+  final DateTime date;
+
+  /// Whether the date belongs to the previous or next month.
+  final bool outside;
+
+  /// Whether the date is in [DabblerCalendar.selected].
+  final bool selected;
+
+  /// Whether a tap on it is reported (inside the month and the bounds).
+  final bool selectable;
+
+  /// Whether it is [DabblerCalendar.today].
+  final bool isToday;
+
+  /// Its [DabblerCalendar.dayStatus] ([DabblerCalendarDayStatus.none] when
+  /// there is none or the day is outside).
+  final DabblerCalendarDayStatus status;
+}
+
 /// Calendar — the month grid: a month/year header, a week of column labels, a
 /// selectable grid and an optional Confirm / Cancel footer.
 ///
@@ -358,6 +392,8 @@ class DabblerCalendar extends StatelessWidget {
     this.yearPickerSpan = defaultYearPickerSpan,
     this.dayStatus,
     this.dayStatusLabels,
+    this.dayBuilder,
+    this.today,
   });
 
   /// `Confirm` — `Calendar.jsx:69`.
@@ -535,6 +571,23 @@ class DabblerCalendar extends StatelessWidget {
   /// Localised semantics suffixes for [dayStatus], keyed by status. Missing
   /// keys fall back to [DabblerCalendarDayStatusStyle.defaultLabels].
   final Map<DabblerCalendarDayStatus, String>? dayStatusLabels;
+
+  /// Draws each day's cell in place of the default 39px pill — the per-day
+  /// content of the Classes calendar (frame 1B of
+  /// `classes-and-courses.dc.html`): the day number, the sports on that day,
+  /// the booked dot in the corner and the today ring. Normally returns a
+  /// [DabblerCalendarDayCell].
+  ///
+  /// The calendar still owns the cell's tap, focus, press and semantics, and
+  /// the grid. The builder owns the paint and the height. Null (the default)
+  /// keeps the pill exactly as before.
+  final Widget Function(BuildContext context, DabblerCalendarDay day)?
+  dayBuilder;
+
+  /// The date to report as [DabblerCalendarDay.isToday] to [dayBuilder]. Only
+  /// its year, month and day are read. Null: no day is today. Ignored without
+  /// [dayBuilder].
+  final DateTime? today;
 
   /// Default [yearPickerSpan].
   static const int defaultYearPickerSpan = 50;
@@ -926,10 +979,24 @@ class DabblerCalendar extends StatelessWidget {
     );
     // The row pitch stays [DabblerSizing.touchTargetMin] (AC4) while the pill
     // is drawn at the live 39: the 3px each side is hit area, not paint.
-    final Widget square = SizedBox(
-      height: DabblerSizing.touchTargetMin,
-      child: Center(child: pill),
-    );
+    final Widget square = dayBuilder != null
+        ? Builder(
+            builder: (BuildContext context) => dayBuilder!(
+              context,
+              DabblerCalendarDay(
+                date: cell.date,
+                outside: cell.outside,
+                selected: on,
+                selectable: selectable,
+                isToday: _isToday(cell.date),
+                status: status,
+              ),
+            ),
+          )
+        : SizedBox(
+            height: DabblerSizing.touchTargetMin,
+            child: Center(child: pill),
+          );
 
     if (!selectable) {
       // `cursor: 'default'` and a guarded handler (`Calendar.jsx:57`): an
@@ -959,6 +1026,14 @@ class DabblerCalendar extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  bool _isToday(DateTime date) {
+    final DateTime? t = today;
+    return t != null &&
+        t.year == date.year &&
+        t.month == date.month &&
+        t.day == date.day;
   }
 
   /// Confirm / Cancel — `Calendar.jsx:63-75`.

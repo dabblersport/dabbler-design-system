@@ -359,4 +359,15 @@ abstract final class DabblerPalette {
 
   /// `--tile-bright-surface` (Home Feed fallback) — `#FDEBD6`.
   static const Color tileBrightSurface = Color(0xFFFDEBD6);
+
+  /// The map-placeholder well's wide stripe — `#EDE7DA`
+  /// (`classes-and-courses.dc.html`, 2A place card).
+  static const Color mapStripeBase = Color(0xFFEDE7DA);
+
+  /// The map-placeholder well's narrow stripe — `#E6DFCF`.
+  static const Color mapStripeLine = Color(0xFFE6DFCF);
+
+  /// The artwork hero page's ground under the sport artwork — `#2E7D3E`
+  /// (`classes-and-courses.dc.html`, 7A/7B).
+  static const Color artworkHeroGround = Color(0xFF2E7D3E);
 }

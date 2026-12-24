@@ -404,6 +404,14 @@ class DabblerColors extends ThemeExtension<DabblerColors> {
         )
       : tileAccent;
 
+  /// `--tile-accent-ink` as the Classes & Courses frames draw it: light the
+  /// accent tile's ink ([tileAccent].ink, `--active-p-700`), dark `#F9C2DB`.
+  /// The ink of the Course tag (frames 1A, 2A, 3A). Additive: it does not
+  /// change [tileAccentTone].
+  Color get tileAccentInk => brightness == Brightness.dark
+      ? DabblerProvisionalDark.detailTileAccentInk
+      : tileAccent.ink;
+
   /// The neutral ink tile: `--tile-ink-*`, light the ink plate with white ink,
   /// dark `#3A3A3A` with `#F5F0E6`.
   DabblerToneColor get tileInkTone => brightness == Brightness.dark

@@ -58,6 +58,7 @@ void main() {
         DabblerTextTone.warning: c.warning.strong,
         DabblerTextTone.error: c.error.strong,
         DabblerTextTone.info: c.info.strong,
+        DabblerTextTone.tileAccent: c.tileAccentInk,
         DabblerTextTone.inherit: null,
       };
       expect(expected.keys.toSet(), DabblerTextTone.values.toSet());

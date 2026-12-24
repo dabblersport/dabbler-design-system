@@ -34,6 +34,10 @@ enum DabblerListingTagTone {
   /// The solid brand pill with on-brand ink — the venue's distance chip
   /// (`Listings.dc.html:779-781`).
   solid,
+
+  /// `--tile-accent-surface` fill, `--tile-accent-ink` ink — the Course tag
+  /// of the Classes & Courses frames 1A, 2A and 3A.
+  tileAccent,
 }
 
 /// ListingTag — the small pill a listing card labels itself with: sport,
@@ -130,6 +134,7 @@ class DabblerListingTag extends StatelessWidget {
           brandTintMix,
         )!,
         DabblerListingTagTone.solid => colors.brandPrimary,
+        DabblerListingTagTone.tileAccent => colors.tileAccentTone.surface,
       };
 
   /// The ink for [tone].
@@ -143,6 +148,7 @@ class DabblerListingTag extends StatelessWidget {
         DabblerListingTagTone.brandTint => colors.brandPrimary,
         DabblerListingTagTone.neutral => colors.textSecondary,
         DabblerListingTagTone.solid => colors.onBrand,
+        DabblerListingTagTone.tileAccent => colors.tileAccentInk,
       };
 
   @override
