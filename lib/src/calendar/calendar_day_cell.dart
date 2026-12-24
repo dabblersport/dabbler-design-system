@@ -209,15 +209,19 @@ class DabblerCalendarTodayMark extends StatelessWidget {
   /// A today swatch.
   const DabblerCalendarTodayMark({super.key});
 
-  /// `10px`.
+  /// `width:10px;height:10px` content box. The `1.5px` border is drawn
+  /// outside it (CSS `content-box`), so the swatch measures [outer].
   static const double side = 10;
+
+  /// [side] plus the ring on both sides: 13.
+  static const double outer = side + 2 * DabblerCalendarDayCell.ringWidth;
 
   /// `border-radius:4px`. Off the radius ramp; transcribed.
   static const double radius = 4;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
-    dimension: side,
+    dimension: outer,
     child: DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: const BorderRadius.all(Radius.circular(radius)),

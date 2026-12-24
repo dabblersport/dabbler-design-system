@@ -118,6 +118,7 @@ class DabblerSheet extends StatefulWidget {
     this.hairlineOutside = false,
     this.showCloseButton = true,
     this.headerDivider = false,
+    this.compactHandle = false,
   });
 
   /// The default cap of a [DabblerSheetDetent.content] sheet: 0.8 of the
@@ -160,6 +161,14 @@ class DabblerSheet extends StatefulWidget {
 
   /// The grab bar's thickness — `height: 4` (`Sheet.jsx:104`).
   static const double handleHeight = 4;
+
+  /// The compact confirm sheets' grab bar: `width:42px;height:4px`
+  /// (`Classes & Courses.dc.html` 7C, 7E).
+  static const double compactHandleWidth = 42;
+
+  /// The compact sheets' top corners: `border-top-left-radius:24px`
+  /// (`Classes & Courses.dc.html` 7C, 7E), [DabblerRadius.xxl].
+  static const double compactRadius = DabblerRadius.xxl;
 
   /// Upward drag is clamped to `Math.max(-24, …)` (`Sheet.jsx:57`): the panel
   /// resists being dragged above its detent instead of growing.
@@ -275,6 +284,14 @@ class DabblerSheet extends StatefulWidget {
   /// design's filter and location sheets (`Listings.dc.html:289`,
   /// `border-bottom: 1px solid var(--faint)`). Default false.
   final bool headerDivider;
+
+  /// The confirm-sheet header of `Classes & Courses.dc.html` 7C and 7E
+  /// (`padding:9px 18px 34px;gap:15px`, a 42×4 bar, 24 top corners): the
+  /// bar sits [DabblerSpacing.space3] (9) under the hairline and the content
+  /// starts [DabblerSpacing.space5] (15) under the bar, instead of centring
+  /// the bar in a 44 touch row. Default false keeps every other sheet as it
+  /// was. Needs [dragHandle].
+  final bool compactHandle;
 
   @override
   State<DabblerSheet> createState() => _DabblerSheetState();

@@ -103,6 +103,8 @@ class DabblerToastSpec {
     this.action,
     this.duration = defaultDuration,
     this.icon,
+    this.gutter,
+    this.bottom,
   });
 
   /// `duration` default `4000`ms (`Toast.prompt.md` props table).
@@ -142,6 +144,20 @@ class DabblerToastSpec {
   /// without the glyph the design always draws. Pass [dabblerToastNoIcon] to
   /// suppress it.
   final Widget? icon;
+
+  /// The viewport's inline gutter while this is the newest toast. Null keeps
+  /// the source's [DabblerSpacing.space4] (12). A screen that places its own
+  /// toasts on the page margin passes [DabblerSpacing.space6] (18): the
+  /// Classes toasts sit at `left:18px;right:18px` (`Classes & Courses.dc.html`
+  /// 7D).
+  final double? gutter;
+
+  /// The viewport's distance from the bottom of the screen while this is the
+  /// newest toast, safe area included. Null keeps the source's
+  /// `calc(var(--space-4) + env(safe-area-inset-bottom))`. A screen with a
+  /// pinned bottom action bar passes the bar's height plus a gap, so the
+  /// toast sits above the bar instead of covering it.
+  final double? bottom;
 }
 
 /// One queued toast: a [DabblerToastSpec] plus the identity the controller
@@ -401,6 +417,9 @@ class _DabblerToastProviderState extends State<DabblerToastProvider> {
   @override
   Widget build(BuildContext context) {
     final List<DabblerToastEntry> items = _controller.visible;
+    // The newest toast places the stack ([DabblerToastSpec.gutter],
+    // [DabblerToastSpec.bottom]).
+    final DabblerToastSpec? newest = items.isEmpty ? null : items.last.spec;
 
     return _DabblerToastScope(
       controller: _controller,
@@ -419,14 +438,15 @@ class _DabblerToastProviderState extends State<DabblerToastProvider> {
                 // maximum of the two instead, which is a different rule.
                 padding: EdgeInsets.only(
                   bottom:
+                      newest?.bottom ??
                       DabblerSpacing.space4 +
-                      MediaQuery.paddingOf(context).bottom,
+                          MediaQuery.paddingOf(context).bottom,
                 ),
                 child: Align(
                   alignment: Alignment.bottomCenter,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: DabblerSpacing.space4,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: newest?.gutter ?? DabblerSpacing.space4,
                     ),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(

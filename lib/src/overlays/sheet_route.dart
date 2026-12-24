@@ -45,6 +45,7 @@ class DabblerSheetRoute<T> extends PopupRoute<T> {
     this.hairlineOutside = false,
     this.showCloseButton = true,
     this.headerDivider = false,
+    this.compactHandle = false,
     super.settings,
   });
 
@@ -65,6 +66,9 @@ class DabblerSheetRoute<T> extends PopupRoute<T> {
 
   /// See [DabblerSheet.headerDivider].
   final bool headerDivider;
+
+  /// See [DabblerSheet.compactHandle].
+  final bool compactHandle;
 
   /// Builds the scrolling body.
   final WidgetBuilder builder;
@@ -141,6 +145,7 @@ class DabblerSheetRoute<T> extends PopupRoute<T> {
       hairlineOutside: hairlineOutside,
       showCloseButton: showCloseButton,
       headerDivider: headerDivider,
+      compactHandle: compactHandle,
       child: builder(context),
     );
   }
@@ -201,6 +206,7 @@ Future<T?> showDabblerSheet<T>({
   bool hairlineOutside = false,
   bool showCloseButton = true,
   bool headerDivider = false,
+  bool compactHandle = false,
 }) {
   return Navigator.of(context, rootNavigator: true).push<T>(
     DabblerSheetRoute<T>(
@@ -222,6 +228,7 @@ Future<T?> showDabblerSheet<T>({
       hairlineOutside: hairlineOutside,
       showCloseButton: showCloseButton,
       headerDivider: headerDivider,
+      compactHandle: compactHandle,
     ),
   );
 }

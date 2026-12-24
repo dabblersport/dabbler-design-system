@@ -193,9 +193,7 @@ class _DabblerSheetState extends State<DabblerSheet> {
         ),
         // Top corners only when modal (`Sheet.jsx:89`).
         borderRadius: modal
-            ? const BorderRadius.vertical(
-                top: Radius.circular(DabblerRadius.xl),
-              )
+            ? BorderRadius.vertical(top: Radius.circular(_modalRadius))
             : DabblerRadius.xlAll,
       ),
       child: Padding(
@@ -217,7 +215,14 @@ class _DabblerSheetState extends State<DabblerSheet> {
                   DabblerSpacing.space6,
                   widget.dragHandle || _hasTitle ? 0 : DabblerSpacing.space6,
                   DabblerSpacing.space6,
-                  DabblerSpacing.space6,
+                  // A compact sheet's `padding-bottom:34px` is the frame's
+                  // home-indicator inset: the device's, never under 18.
+                  widget.compactHandle
+                      ? math.max(
+                          DabblerSpacing.space6,
+                          MediaQuery.paddingOf(context).bottom,
+                        )
+                      : DabblerSpacing.space6,
                 ),
                 child: widget.child ?? const SizedBox.shrink(),
               ),
@@ -239,7 +244,7 @@ class _DabblerSheetState extends State<DabblerSheet> {
 
     final Widget clipped = ClipRRect(
       borderRadius: modal
-          ? const BorderRadius.vertical(top: Radius.circular(DabblerRadius.xl))
+          ? BorderRadius.vertical(top: Radius.circular(_modalRadius))
           : DabblerRadius.xlAll,
       child: sized,
     );
@@ -266,6 +271,27 @@ class _DabblerSheetState extends State<DabblerSheet> {
     );
   }
 
+  /// The modal panel's top corners: [DabblerRadius.xl], or
+  /// [DabblerSheet.compactRadius] for a [DabblerSheet.compactHandle] sheet.
+  double get _modalRadius =>
+      widget.compactHandle ? DabblerSheet.compactRadius : DabblerRadius.xl;
+
+  /// The grab bar. It carries no semantics: it is a pointer affordance, and
+  /// the named, focusable route out is the close button.
+  Widget _bar(DabblerColors colors, {required bool compact}) =>
+      ExcludeSemantics(
+        child: Container(
+          width: compact
+              ? DabblerSheet.compactHandleWidth
+              : DabblerSheet.handleWidth,
+          height: DabblerSheet.handleHeight,
+          decoration: BoxDecoration(
+            color: colors.borderStrong,
+            borderRadius: DabblerRadius.pillAll,
+          ),
+        ),
+      );
+
   Widget _header(
     BuildContext context,
     DabblerColors colors,
@@ -285,25 +311,21 @@ class _DabblerSheetState extends State<DabblerSheet> {
             _drag = 0;
             _dragging = false;
           }),
-          child: SizedBox(
-            // `min-height: var(--touch-target-min)` (`Sheet.jsx:101`).
-            height: DabblerSizing.touchTargetMin,
-            child: Center(
-              // The bar itself carries no semantics: it is a pointer
-              // affordance, and the named, focusable route out is the close
-              // button.
-              child: ExcludeSemantics(
-                child: Container(
-                  width: DabblerSheet.handleWidth,
-                  height: DabblerSheet.handleHeight,
-                  decoration: BoxDecoration(
-                    color: colors.borderStrong,
-                    borderRadius: DabblerRadius.pillAll,
+          child: widget.compactHandle
+              // `padding-top:9px`, the 42×4 bar, then `gap:15px`
+              // (`Classes & Courses.dc.html` 7C, 7E).
+              ? Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    top: DabblerSpacing.space3,
+                    bottom: DabblerSpacing.space5,
                   ),
+                  child: Center(child: _bar(colors, compact: true)),
+                )
+              : SizedBox(
+                  // `min-height: var(--touch-target-min)` (`Sheet.jsx:101`).
+                  height: DabblerSizing.touchTargetMin,
+                  child: Center(child: _bar(colors, compact: false)),
                 ),
-              ),
-            ),
-          ),
         ),
       );
     }

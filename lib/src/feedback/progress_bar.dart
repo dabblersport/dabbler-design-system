@@ -362,13 +362,20 @@ class _DabblerProgressBarState extends State<DabblerProgressBar>
     );
   }
 
+  /// A fill at pill radius.
+  static Widget _pill(Color fill) => DecoratedBox(
+    decoration: BoxDecoration(color: fill, borderRadius: DabblerRadius.pillAll),
+  );
+
   /// The determinate fill: `width: pct%`, anchored to the inline start.
   Widget _fill({
     required Color fill,
     required int percent,
     required bool reduceMotion,
   }) {
-    final Widget bar = ColoredBox(color: fill);
+    // `borderRadius: 'var(--radius-pill)'` on the fill itself
+    // (`ProgressBar.jsx`): the leading end is rounded, not cut square.
+    final Widget bar = _pill(fill);
     if (reduceMotion) {
       return Align(
         alignment: AlignmentDirectional.centerStart,
@@ -403,7 +410,7 @@ class _DabblerProgressBarState extends State<DabblerProgressBar>
         alignment: AlignmentDirectional.centerStart,
         widthFactor: DabblerProgressBar.indeterminateWidthFactor,
         heightFactor: 1,
-        child: ColoredBox(color: fill),
+        child: _pill(fill),
       ),
     );
 

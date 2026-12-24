@@ -43,12 +43,27 @@ Widget _host(
   );
 }
 
-/// The rects of every [ColoredBox] the bar paints, in paint order: the track
-/// first, then the fill.
+/// The rects of every box the bar paints, in paint order: the track (a
+/// [ColoredBox]) first, then the fill (a pill [DecoratedBox]).
 List<(Color, Rect)> _bars(WidgetTester tester) {
   return tester
-      .widgetList<ColoredBox>(find.byType(ColoredBox))
-      .map((ColoredBox box) => (box.color, tester.getRect(find.byWidget(box))))
+      .widgetList<Widget>(
+        find.byWidgetPredicate(
+          (Widget w) =>
+              w is ColoredBox ||
+              (w is DecoratedBox &&
+                  w.decoration is BoxDecoration &&
+                  (w.decoration as BoxDecoration).color != null),
+        ),
+      )
+      .map(
+        (Widget box) => (
+          box is ColoredBox
+              ? box.color
+              : ((box as DecoratedBox).decoration as BoxDecoration).color!,
+          tester.getRect(find.byWidget(box)),
+        ),
+      )
       .toList();
 }
 
@@ -536,5 +551,24 @@ void main() {
         moreOrLessEquals(DabblerSpacing.space2),
       );
     });
+  });
+
+  testWidgets('the fill has a rounded (pill) end, as ProgressBar.jsx', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(_host(const DabblerProgressBar(value: 0.5)));
+    await tester.pumpAndSettle();
+    final DecoratedBox fill = tester.widget<DecoratedBox>(
+      find
+          .descendant(
+            of: find.byType(DabblerProgressBar),
+            matching: find.byType(DecoratedBox),
+          )
+          .last,
+    );
+    expect(
+      (fill.decoration as BoxDecoration).borderRadius,
+      DabblerRadius.pillAll,
+    );
   });
 }

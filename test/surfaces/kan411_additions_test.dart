@@ -228,17 +228,26 @@ void main() {
         final List<ColoredBox> boxes = tester
             .widgetList<ColoredBox>(find.byType(ColoredBox))
             .toList();
-        expect(
-          boxes.map((ColoredBox b) => b.color),
-          containsAll(<Color>[c.onBrand.withValues(alpha: 0.22), c.onBrand]),
-        );
+        // The fill is a pill DecoratedBox (rounded end, KAN-1093 Q9).
+        final DecoratedBox fillBox = tester
+            .widgetList<DecoratedBox>(
+              find.descendant(
+                of: find.byType(DabblerProgressBar),
+                matching: find.byType(DecoratedBox),
+              ),
+            )
+            .last;
+        expect(<Color>[
+          ...boxes.map((ColoredBox b) => b.color),
+          (fillBox.decoration as BoxDecoration).color!,
+        ], containsAll(<Color>[c.onBrand.withValues(alpha: 0.22), c.onBrand]));
         expect(
           tester.widget<Text>(find.text('Waitlist')).style!.color,
           c.onBrand,
         );
         // Fill grows from the inline start.
         final Rect track = tester.getRect(find.byWidget(boxes.first));
-        final Rect fill = tester.getRect(find.byWidget(boxes.last));
+        final Rect fill = tester.getRect(find.byWidget(fillBox));
         if (dir == TextDirection.ltr) {
           expect(fill.left, track.left);
         } else {

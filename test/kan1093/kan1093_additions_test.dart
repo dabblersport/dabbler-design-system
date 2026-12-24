@@ -349,7 +349,7 @@ void main() {
       );
       expect(
         t.getSize(find.byType(DabblerCalendarTodayMark)),
-        const Size(10, 10),
+        const Size(13, 13),
       );
     });
   });

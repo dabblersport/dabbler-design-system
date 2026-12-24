@@ -321,10 +321,18 @@ void main() {
           ),
         ),
       );
-      final List<Color> painted = tester
-          .widgetList<ColoredBox>(find.byType(ColoredBox))
-          .map((ColoredBox b) => b.color)
-          .toList();
+      // The fill is a pill DecoratedBox (rounded end, KAN-1093 Q9).
+      final List<Color> painted = <Color>[
+        ...tester
+            .widgetList<ColoredBox>(find.byType(ColoredBox))
+            .map((ColoredBox b) => b.color),
+        ...tester
+            .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+            .map((DecoratedBox b) => b.decoration)
+            .whereType<BoxDecoration>()
+            .map((BoxDecoration d) => d.color)
+            .whereType<Color>(),
+      ];
       expect(painted, contains(_colors().error.strong));
       expect(painted, isNot(contains(_colors().error.base)));
     });
