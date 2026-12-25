@@ -25,6 +25,37 @@ abstract final class DabblerTimeValues {
   /// prints.
   static const List<int> hours = <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
+  /// The 24-hour hour column, 0 … 23 (KAN-1096).
+  ///
+  /// Not in the source, whose column is 12-hour only. Used when a picker's
+  /// `use24HourFormat` is true; the meridiem control is then not drawn.
+  static const List<int> hours24 = <int>[
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+  ];
+
   /// `5` — `TimePicker.jsx:78` builds `i * 5`, twelve steps.
   static const int defaultMinuteStep = 5;
 
@@ -47,6 +78,17 @@ abstract final class DabblerTimeValues {
   static TimeOfDay withHourOfPeriod(TimeOfDay time, int hour12) => TimeOfDay(
     hour: (hour12 % 12) + (time.period == DayPeriod.pm ? 12 : 0),
     minute: time.minute,
+  );
+
+  /// [time] with its 0–23 hour replaced, keeping the minute.
+  static TimeOfDay withHour(TimeOfDay time, int hour24) =>
+      TimeOfDay(hour: hour24, minute: time.minute);
+
+  /// `HH:mm` in Western Arabic numerals, both parts zero-padded: the 24-hour
+  /// readout.
+  static String format24(TimeOfDay time) => DabblerType.toWesternDigits(
+    '${time.hour.toString().padLeft(2, '0')}:'
+    '${time.minute.toString().padLeft(2, '0')}',
   );
 
   /// [time] with its minute replaced.

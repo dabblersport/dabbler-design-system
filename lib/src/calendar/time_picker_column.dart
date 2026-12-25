@@ -38,7 +38,8 @@ class _ValueColumn extends StatefulWidget {
   /// '0')`. The hour column is not padded here, so the column and
   /// [DabblerTimeFormat.format] agree: that formatter prints `7:05 PM`, not
   /// `07:05 PM` (`TimeField.jsx:12` — the hour is not padded), and a picker
-  /// showing `07` beside a field showing `7` is two formats for one value.
+  /// showing `07` beside a field showing `7` is two formats for one value. The
+  /// 24-hour column is padded, as its `HH:mm` readout is.
   final bool padded;
 
   @override
@@ -59,7 +60,9 @@ class _ValueColumnState extends State<_ValueColumn> {
   @override
   void didUpdateWidget(_ValueColumn oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.selected != oldWidget.selected) {
+    // The value set changes when a picker switches between 12 and 24 hours.
+    if (widget.selected != oldWidget.selected ||
+        widget.values.length != oldWidget.values.length) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _revealSelected());
     }
   }

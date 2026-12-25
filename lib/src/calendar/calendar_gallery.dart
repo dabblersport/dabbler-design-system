@@ -28,7 +28,7 @@ const List<GalleryEntry> calendarGalleryEntries = <GalleryEntry>[
     title: 'TimePicker — hour, minute, period',
     description:
         'The D-030 listbox: hour and minute columns and a meridiem pill at '
-        'the default minute step.',
+        'the default minute step, and the 24-hour form without the pill.',
     builder: _timePickers,
   ),
   GalleryEntry(
@@ -70,6 +70,16 @@ Widget _timePickers(BuildContext context) => GalleryStack(
       child: SizedBox(
         height: 340,
         child: DabblerTimePicker(value: const TimeOfDay(hour: 18, minute: 30)),
+      ),
+    ),
+    GallerySpecimen(
+      label: 'use24HourFormat',
+      child: SizedBox(
+        height: 340,
+        child: DabblerTimePicker(
+          value: const TimeOfDay(hour: 18, minute: 30),
+          use24HourFormat: true,
+        ),
       ),
     ),
   ],

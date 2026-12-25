@@ -78,6 +78,7 @@ class DabblerTimeRuler extends StatefulWidget {
     this.hourColumnLabel = DabblerTimePicker.defaultHourColumnLabel,
     this.minuteColumnLabel = DabblerTimePicker.defaultMinuteColumnLabel,
     this.periodLabel = DabblerTimePicker.defaultPeriodLabel,
+    this.use24HourFormat = false,
   }) : assert(minuteStep > 0 && minuteStep <= 60, 'minuteStep must be 1..60');
 
   /// `gap: 10` between the card's rows (`TimePicker.jsx:94`).
@@ -216,6 +217,14 @@ class DabblerTimeRuler extends StatefulWidget {
   /// The meridiem control's accessible name.
   final String periodLabel;
 
+  /// Whether the hours run 0–23 (KAN-1096).
+  ///
+  /// True: the hour ruler is `00`–`23`, the readout defaults to `HH:mm` and
+  /// the AM/PM pill is not drawn. False, the default, is the source's 12-hour
+  /// layout. [value], [minimum] and [maximum] are the same [TimeOfDay]s in
+  /// both.
+  final bool use24HourFormat;
+
   /// The value in force: [value], or [DabblerTimeValues.defaultValue].
   TimeOfDay get effectiveValue => value ?? DabblerTimeValues.defaultValue;
 
@@ -231,6 +240,7 @@ class _DabblerTimeRulerState extends State<DabblerTimeRuler> {
   @override
   Widget build(BuildContext context) {
     final TimeOfDay value = widget.effectiveValue;
+    final bool h24 = widget.use24HourFormat;
     return _TimePickerChrome(
       value: value,
       gap: DabblerTimeRuler.cardGap,
@@ -248,16 +258,15 @@ class _DabblerTimeRulerState extends State<DabblerTimeRuler> {
       showActions: widget.showActions,
       onConfirm: widget.onConfirm,
       onCancel: widget.onCancel,
+      use24HourFormat: h24,
       body: <Widget>[
         _TimeRuler(
           key: DabblerTimeRuler.hourColumnKey,
           label: widget.hourColumnLabel,
-          values: DabblerTimeValues.hours,
-          selected: DabblerTimeValues.hourOfPeriodOf(value),
-          enabledOf: (int hour) =>
-              widget.isAllowed(DabblerTimeValues.withHourOfPeriod(value, hour)),
-          onSelected: (int hour) =>
-              _commit(DabblerTimeValues.withHourOfPeriod(value, hour)),
+          values: h24 ? DabblerTimeValues.hours24 : DabblerTimeValues.hours,
+          selected: h24 ? value.hour : DabblerTimeValues.hourOfPeriodOf(value),
+          enabledOf: (int hour) => widget.isAllowed(_withHour(value, hour)),
+          onSelected: (int hour) => _commit(_withHour(value, hour)),
         ),
         _TimeRuler(
           key: DabblerTimeRuler.minuteColumnKey,
@@ -275,6 +284,11 @@ class _DabblerTimeRulerState extends State<DabblerTimeRuler> {
       ],
     );
   }
+
+  /// [value] at the hour column's [hour], in the column's own 12/24 terms.
+  TimeOfDay _withHour(TimeOfDay value, int hour) => widget.use24HourFormat
+      ? DabblerTimeValues.withHour(value, hour)
+      : DabblerTimeValues.withHourOfPeriod(value, hour);
 
   void _commit(TimeOfDay next) {
     if (!widget.isAllowed(next) || next == widget.effectiveValue) {

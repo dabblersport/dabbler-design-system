@@ -42,6 +42,11 @@ listbox is keyboard- and screen-reader-native, and it is what a user meets in ev
 here. Its parameters are `value`, `onChanged`, `minuteStep` (default 5), `visibleRows` (default 3),
 `minimum`, `maximum`, `showActions`, the two action callbacks and the accessible-name overrides.
 
+**Pass `use24HourFormat` from the reader's clock setting.** When true the hour column runs `00`–`23`,
+the readout is `HH:mm`, and the AM/PM control is not drawn. The value, the bounds and the callbacks
+stay the same `TimeOfDay`, so nothing else changes at the call site. `DabblerTimeRuler` takes the
+same flag.
+
 **Let Up/Down skip disabled values rather than landing on them.** A value outside `minimum`/
 `maximum` is skipped during arrow-key navigation, never selected and then rejected — build any
 custom navigation the same way if you extend this component. Home and End jump to the first and
@@ -66,6 +71,10 @@ builds it.
 
 ### Value
 Twelve hours, twelve five-minute steps, AM/PM. `minuteStep` changes the minute column.
+
+### Clock
+`use24HourFormat: false` (default) is the source's 12-hour layout with the meridiem pill; `true` is
+`00`–`23` with no pill.
 
 ### Bounds
 `minimum`/`maximum` may disable values outside a range; disabled values are skipped, not shown as
@@ -95,6 +104,9 @@ ruler adds `textPrimary` numerals fading to 20% by distance, with the centred nu
 - D-030 (cxo) — rules the listbox correct and not rewritten, and that a scroll-wheel picker would
   come back as a new component with a drawn source and a keyboard contract. The default stays the
   listbox; the ruler is a separate opt-in class, pinned in `test/calendar/time_ruler_test.dart`.
+
+- KAN-1096 — adds `use24HourFormat` to the picker and the ruler, beyond the source, for the app's
+  Time format setting. Pinned in `test/calendar/time_picker_24h_test.dart`.
 
 ## Source
 
