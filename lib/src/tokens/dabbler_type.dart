@@ -768,6 +768,50 @@ abstract final class DabblerType {
     letterSpacing: -0.5,
   );
 
+  /// Title on a photograph — 30/34, weight 400, display role. `Listings.dc.html` `Play · empty_padel` ("No padel games yet", KAN-1103).
+  static const DabblerTypeStyle displayPhoto = DabblerTypeStyle(
+    name: 'displayPhoto',
+    role: DabblerTypeRole.display,
+    fontSize: 30,
+    arabicFontSize: 29.1,
+    latinLeading: 34,
+    arabicLeading: 34,
+    fontWeight: regular,
+  );
+
+  /// Quiet section title — 18/22, weight 400, display role. `Listings.dc.html` `Play · empty_all` ("While you wait, get ready to play", KAN-1103).
+  static const DabblerTypeStyle displayNote = DabblerTypeStyle(
+    name: 'displayNote',
+    role: DabblerTypeRole.display,
+    fontSize: 18,
+    arabicFontSize: 17.1,
+    latinLeading: 22,
+    arabicLeading: 22,
+    fontWeight: regular,
+  );
+
+  /// Card item title — 16/22, weight 600, sans role. `Listings.dc.html` `Play · empty_*` tip cards ("Rules in a minute", KAN-1103).
+  static const DabblerTypeStyle itemTitle = DabblerTypeStyle(
+    name: 'itemTitle',
+    role: DabblerTypeRole.sans,
+    fontSize: 16,
+    arabicFontSize: 15.1,
+    latinLeading: 22,
+    arabicLeading: 22,
+    fontWeight: semibold,
+  );
+
+  /// Footnote copy — 13/19, weight 400, sans role. `Listings.dc.html` `Play · empty_*` tip cards (KAN-1103).
+  static const DabblerTypeStyle footnoteCopy = DabblerTypeStyle(
+    name: 'footnoteCopy',
+    role: DabblerTypeRole.sans,
+    fontSize: 13,
+    arabicFontSize: 12.1,
+    latinLeading: 19,
+    arabicLeading: 19,
+    fontWeight: regular,
+  );
+
   /// Every role added from the design frames (KAN-426), in declaration order.
   ///
   /// **D-024 (type ramp frozen) is amended: the design is the source of truth.**
@@ -823,6 +867,10 @@ abstract final class DabblerType {
     displayChoiceSmall,
     displayNameField,
     displaySport,
+    displayPhoto,
+    displayNote,
+    itemTitle,
+    footnoteCopy,
   ];
 
   /// The frame roles that take additional leading in Arabic.
@@ -1079,6 +1127,16 @@ class DabblerTypeStyle {
         ? DabblerTypeScript.arabic
         : DabblerTypeScript.latin,
   );
+
+  /// Resolves the step for [direction] at its Latin size and leading in both
+  /// scripts, in the script's own face.
+  ///
+  /// The frames that write `font-size`/`line-height` inline (`Creation`,
+  /// `Listings` `Play · empty_*`) use one pair of numbers for their English
+  /// and Arabic frames, not the `.t-*` classes whose RTL block takes 0.9 off.
+  TextStyle resolveDrawn(TextDirection direction) => resolveForDirection(
+    direction,
+  ).copyWith(fontSize: fontSize, height: latinLeading / fontSize);
 
   @override
   String toString() => 'DabblerTypeStyle($name)';

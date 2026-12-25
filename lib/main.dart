@@ -48,6 +48,7 @@ const List<GalleryEntry> galleryEntries = <GalleryEntry>[
   ...calendarStatusGalleryEntries,
   ...cardsGalleryEntries,
   ...listingCardsGalleryEntries,
+  ...listingAnswerGalleryEntries,
   ...cardGameGalleryEntries,
   ...cardUpcomingGalleryEntries,
   ...meetupPartsGalleryEntries,

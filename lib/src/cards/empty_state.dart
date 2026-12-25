@@ -7,6 +7,7 @@ import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
 import 'card.dart';
 import 'card_event_listing.dart';
+import 'empty_state_actions.dart';
 
 /// The two shapes an empty state takes.
 ///
@@ -67,7 +68,8 @@ enum DabblerEmptyStateTone {
 /// From `EmptyState.prompt.md` → *Composition rules*: *"This is the **only**
 /// empty state… Do not build a screen-specific empty state."* and *"One action
 /// at most. Two actions means the screen is really a decision."* — hence the
-/// single [action].
+/// single [action]. The one exception is drawn by the frames:
+/// [DabblerEmptyState.filtered] puts a create button beside Clear filters.
 ///
 /// ## When NOT to use it — the third outcome, `D-040`
 ///
@@ -147,6 +149,32 @@ class DabblerEmptyState extends StatelessWidget {
     this.plainWell = false,
     this.iconSize,
   }) : tone = DabblerEmptyStateTone.neutral,
+       actions = null,
+       onRetry = null,
+       retryLabel = null;
+
+  /// The filters hide everything (`Listings.dc.html`, `Play · empty_filter`,
+  /// KAN-1103): the listing card at `28 22` padding and `gap:14`, a 56 well in
+  /// `--surface-sunken` (`--radius-lg`, no hairline) with a 28 bold
+  /// `--ink-soft` glyph, the title 20/25, the copy 14/19 in `--muted`, and
+  /// one or two [actions] side by side at the card's width
+  /// ([DabblerEmptyStateActions]).
+  ///
+  /// The one empty state with two buttons: undoing the filters and creating
+  /// something are both direct answers to it. The title, the copy and each
+  /// button are separate semantics nodes.
+  const DabblerEmptyState.filtered({
+    super.key,
+    this.icon = 'filter-remove',
+    required String this.title,
+    this.text,
+    required List<DabblerEmptyStateAction> this.actions,
+  }) : tone = DabblerEmptyStateTone.neutral,
+       size = DabblerEmptyStateSize.listing,
+       iconWidget = null,
+       action = null,
+       plainWell = false,
+       iconSize = null,
        onRetry = null,
        retryLabel = null;
 
@@ -169,6 +197,7 @@ class DabblerEmptyState extends StatelessWidget {
     this.onRetry,
     this.retryLabel = 'Try again',
   }) : tone = DabblerEmptyStateTone.error,
+       actions = null,
        iconWidget = null,
        action = null,
        plainWell = false,
@@ -216,6 +245,24 @@ class DabblerEmptyState extends StatelessWidget {
   /// The single optional action, usually a button. At most one — see the class
   /// doc.
   final Widget? action;
+
+  /// The buttons of [DabblerEmptyState.filtered], one or two; null elsewhere.
+  final List<DabblerEmptyStateAction>? actions;
+
+  /// [DabblerEmptyState.filtered]'s `padding:28px 22px`, inside the hairline.
+  static const EdgeInsets filteredPadding = EdgeInsets.symmetric(
+    vertical: 28 + DabblerSizing.borderDefault,
+    horizontal: 22 + DabblerSizing.borderDefault,
+  );
+
+  /// [DabblerEmptyState.filtered]'s `gap:14px`.
+  static const double filteredGap = 14;
+
+  /// [DabblerEmptyState.filtered]'s well, `56 × 56`.
+  static const double filteredWellSide = 56;
+
+  /// [DabblerEmptyState.filtered]'s glyph, `size="28"`, bold.
+  static const double filteredGlyph = 28;
 
   /// The well's tone. [DabblerEmptyStateTone.neutral] except on
   /// [DabblerEmptyState.error].
@@ -329,6 +376,7 @@ class DabblerEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final DabblerColors colors = DabblerColors.of(context);
     final TextDirection direction = Directionality.of(context);
+    if (actions != null) return _filtered(colors, direction);
     final Widget content = _content(colors, direction);
 
     return switch (size) {
@@ -361,6 +409,57 @@ class DabblerEmptyState extends StatelessWidget {
       ),
     };
   }
+
+  Widget _filtered(DabblerColors colors, TextDirection direction) =>
+      DabblerCard(
+        variant: DabblerCardVariant.white,
+        radius: DabblerCardEventListing.cardRadius,
+        padding: filteredPadding,
+        child: Semantics(
+          container: true,
+          explicitChildNodes: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: filteredGap,
+            children: <Widget>[
+              Center(
+                child: Container(
+                  width: filteredWellSide,
+                  height: filteredWellSide,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: colors.surfaceSunken,
+                    borderRadius: DabblerRadius.lgAll,
+                  ),
+                  child: DabblerIcon(
+                    icon!,
+                    weight: DabblerIconWeight.bold,
+                    size: filteredGlyph,
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ),
+              Text(
+                title!,
+                textAlign: TextAlign.center,
+                style: DabblerType.title3
+                    .resolveDrawn(direction)
+                    .copyWith(color: colors.textPrimary),
+              ),
+              if (text != null)
+                Text(
+                  text!,
+                  textAlign: TextAlign.center,
+                  style: DabblerType.smallTight
+                      .resolveDrawn(direction)
+                      .copyWith(color: colors.textTertiary),
+                ),
+              DabblerEmptyStateActions(actions: actions!),
+            ],
+          ),
+        ),
+      );
 
   /// Well, title, copy and action — identical at both sizes bar the title step
   /// and the copy's measure.

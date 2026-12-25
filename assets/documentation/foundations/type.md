@@ -94,7 +94,7 @@ Glory/Meral Sans, the full weight range).
 leading override where the two scripts diverge) and weight.
 
 ### Frame roles
-The twenty-nine roles in `DabblerType.frameRoles` (see *Using it*). Only `displayStep`, `lead`,
+The forty-seven roles in `DabblerType.frameRoles` (see *Using it*). Only `displayStep`, `lead`,
 `rowTitle`, `copy`, `small`, `smallTight`, `smallRelaxed`, `captionRelaxed`, `copyRelaxed` and `bodyRelaxed` take extra Arabic leading
 (`DabblerType.frameRolesArabicExtraLeading`).
 
@@ -121,6 +121,9 @@ Button's own 16/14/12-at-600 label scale — real, shipped, and explicitly not a
 - D-024 amended (KAN-426, 2026-10-04) — the design is the source of truth; the frame roles above
   were added and the ramp may grow only from design frames. The back control in `DabblerFlowPage`
   now draws its glyph at 24 (`DabblerButton.icon(iconGlyphSize:)`), as the design's flow frames do.
+- KAN-1103 — four roles from the Listings empty tabs (`displayPhoto` 30/34, `displayNote` 18/22,
+  `itemTitle` 16/22 at 600, `footnoteCopy` 13/19), and `resolveDrawn` / `DabblerText.drawnSize`: the
+  Latin size and leading in both scripts, as those frames draw them.
 - D-040 (cxo) — confirms this page's specimen has shipped and
   ships this page.
 

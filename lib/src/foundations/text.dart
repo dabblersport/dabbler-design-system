@@ -155,6 +155,7 @@ class DabblerText extends StatelessWidget {
     this.softWrap,
     this.semanticsLabel,
     this.strikethrough = false,
+    this.drawnSize = false,
   }) : spans = null;
 
   /// Several runs sharing [style], each able to override weight and tone, or
@@ -171,6 +172,7 @@ class DabblerText extends StatelessWidget {
     this.softWrap,
     this.semanticsLabel,
     this.strikethrough = false,
+    this.drawnSize = false,
   }) : data = null;
 
   /// The text of a single-run instance.
@@ -212,6 +214,12 @@ class DabblerText extends StatelessWidget {
   /// [DabblerText.rich]. Default false.
   final bool strikethrough;
 
+  /// Keeps [style]'s Latin size and leading in right-to-left text
+  /// ([DabblerTypeStyle.resolveDrawn]), for a frame that writes one inline
+  /// size for both scripts. Default false: Arabic takes the ramp's own size
+  /// (Latin less 0.9) and leading.
+  final bool drawnSize;
+
   /// The resolved [TextStyle] for [style], [weight] and [tone] in [context].
   ///
   /// Exposed so a component that must hand a style to a non-text API (an
@@ -221,15 +229,17 @@ class DabblerText extends StatelessWidget {
     DabblerTypeStyle style = DabblerType.body,
     DabblerTextWeight? weight,
     DabblerTextTone tone = DabblerTextTone.primary,
+    bool drawnSize = false,
   }) {
     final TextDirection direction =
         Directionality.maybeOf(context) ?? TextDirection.ltr;
     final Color? color = tone == DabblerTextTone.inherit
         ? DefaultTextStyle.of(context).style.color
         : tone.colorIn(DabblerColors.of(context));
-    return style
-        .resolveForDirection(direction)
-        .copyWith(color: color, fontWeight: weight?.fontWeight);
+    final TextStyle resolved = drawnSize
+        ? style.resolveDrawn(direction)
+        : style.resolveForDirection(direction);
+    return resolved.copyWith(color: color, fontWeight: weight?.fontWeight);
   }
 
   @override
@@ -239,6 +249,7 @@ class DabblerText extends StatelessWidget {
       style: style,
       weight: weight,
       tone: tone,
+      drawnSize: drawnSize,
     );
     final TextStyle base = strikethrough
         ? resolved.copyWith(decoration: TextDecoration.lineThrough)

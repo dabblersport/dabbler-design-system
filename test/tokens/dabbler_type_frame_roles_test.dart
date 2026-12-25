@@ -52,6 +52,10 @@ _pinned = <String, (double, double, double, FontWeight, DabblerTypeRole)>{
   'displayChoiceSmall': (23, 28, 28, FontWeight.w400, DabblerTypeRole.display),
   'displayNameField': (23, 30, 30, FontWeight.w400, DabblerTypeRole.display),
   'displaySport': (60, 60, 60, FontWeight.w400, DabblerTypeRole.display),
+  'displayPhoto': (30, 34, 34, FontWeight.w400, DabblerTypeRole.display),
+  'displayNote': (18, 22, 22, FontWeight.w400, DabblerTypeRole.display),
+  'itemTitle': (16, 22, 22, FontWeight.w600, DabblerTypeRole.sans),
+  'footnoteCopy': (13, 19, 19, FontWeight.w400, DabblerTypeRole.sans),
 };
 
 void main() {

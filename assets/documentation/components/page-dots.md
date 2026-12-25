@@ -36,7 +36,8 @@ page one is on the right, as the pages are.
 
 ### Active
 The active dot is wide and brand-filled; the rest are small and use the strong outline colour. The
-width animates as the page changes, and snaps under reduced motion.
+width animates as the page changes, and snaps under reduced motion. `activeDotWidth` narrows
+it where a frame draws it so (the tip rail).
 
 ### Interaction
 Static, or tappable per dot.
@@ -51,6 +52,7 @@ Motion: `base` with `easeOut`.
 
 - Alpha DS gaps 5 — adds this component.
 - KAN-426 (close) — adds `compactHitArea`: a tappable row drops the 45px target and is exactly as tall as its 6px dots, as the Auth carousel frame draws them. Default off.
+- KAN-1103 — adds `activeDotWidth` for the tip rail's 18 wide current dot. The default stays 24.
 
 ## Source
 

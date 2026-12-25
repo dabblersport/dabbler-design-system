@@ -98,6 +98,7 @@ sitting beside it as another entry in `Card`'s own variant list.
 - [Accordion](components/accordion.md) — collapsible sections for content that's secondary but not
   hidden.
 - [IconTile](components/icon-tile.md) — the tinted square that holds one glyph.
+- [IconStack](components/icon-stack.md) — a short row of overlapping circles, one small picture in each.
 
 **Composed cards**
 - [CardEvent](components/card-event.md) — the event card, in three densities.
@@ -123,6 +124,8 @@ sitting beside it as another entry in `Card`'s own variant list.
 - [MessageThread](components/message-thread.md) — the conversation timeline: grouping, rhythm and scroll anchoring.
 - [Messaging foundations](components/messaging-foundations.md) — the chat rhythm and the four semantic maps every messaging component reads.
 - [MutualsCard](components/mutuals-card.md) — avatars beside a line of context.
+- [PhotoHero](components/photo-hero.md) — a photograph carrying a badge and a display title.
+- [TipRail](components/tip-rail.md) — swipeable tip cards with their page dots.
 - [CardPoll](components/card-poll.md) — a poll result with bars and a vote count.
 - [CardRoom](components/card-room.md) — a room with its participant avatars.
 - [CardActiveRoom](components/card-active-room.md) — a live room with its speaker and join action.

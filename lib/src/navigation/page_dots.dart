@@ -56,6 +56,7 @@ class DabblerPageDots extends StatelessWidget {
     this.onSelected,
     this.semanticLabelBuilder,
     this.compactHitArea = false,
+    this.activeDotWidth = activeWidth,
   }) : assert(count > 0, 'there is at least one page'),
        assert(index >= 0 && index < count, 'index must be a page');
 
@@ -81,7 +82,11 @@ class DabblerPageDots extends StatelessWidget {
   /// ([onSelected] null) is always compact.
   final bool compactHitArea;
 
-  /// The width of the active dot.
+  /// The current dot's width. Defaults to [activeWidth] (24); the Listings
+  /// tips draw it 18 (`Listings.dc.html`, `Play · empty_*`, KAN-1103).
+  final double activeDotWidth;
+
+  /// The width of the active dot, unless [activeDotWidth] says otherwise.
   static const double activeWidth = DabblerSpacing.space8;
 
   /// The width and height of an idle dot.
@@ -102,7 +107,7 @@ class DabblerPageDots extends StatelessWidget {
       key: ValueKey<int>(i),
       duration: duration,
       curve: DabblerMotion.easeOut,
-      width: i == index ? activeWidth : dotSize,
+      width: i == index ? activeDotWidth : dotSize,
       height: dotSize,
       decoration: BoxDecoration(
         color: i == index ? colors.brandPrimary : colors.borderStrong,

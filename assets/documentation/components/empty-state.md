@@ -34,6 +34,10 @@ Both sizes — see `cards_gallery.dart`'s *EmptyState* section.
 
 @specimen empty-state
 
+A filtered list with nothing in it, with two buttons and with one.
+
+@specimen empty-state/filtered
+
 ## Using it
 
 **This is the only empty state in the system — never build a screen-specific one.** A screen that
@@ -43,6 +47,10 @@ for one screen is exactly the drift this component exists to prevent.
 **Give at most one action.** Two actions means the screen is really presenting a decision, not an
 empty state — if a caller finds itself wanting a second button here, that's a sign the screen needs
 a different component, not a second action slot on this one.
+
+**The one exception is `DabblerEmptyState.filtered`.** When filters hid everything, the Listings
+frame puts Clear filters and the create button side by side in the card. The two share the row
+equally; one button alone fills it; when two labels cannot fit beside each other they stack.
 
 **Don't reach past the icon well for anything more elaborate.** There's no illustration prop and no
 asset slot to work around that — an icon inside the card shell is the entire visual language this
@@ -65,7 +73,7 @@ as one empty section among others rather than taking over the screen.
 (no frame, centred in the viewport, for a whole empty screen).
 
 ### Action
-Zero or one.
+Zero or one; one or two on `DabblerEmptyState.filtered`.
 
 ### Tone
 `neutral` (the default) or `error`, which only `DabblerEmptyState.error` sets: the well takes the
@@ -84,6 +92,7 @@ background, no border, no radius, matching the source exactly.
 
 ## Change log
 
+- KAN-1103 — adds `DabblerEmptyState.filtered`: the listing shell at 28/22 padding and gap 14, a 56 sunken well with a 28 bold glyph, the title at 20/25, copy 14/19, and one or two buttons in a row.
 - Listings fidelity pass — adds the `listing` size: the listing card shell at 18, 36/24 padding, gap 15, a 60 brand-tinted well with a 30 bold glyph, the title at `title3`, copy 14/21 capped at 250.
 
 ## Source
