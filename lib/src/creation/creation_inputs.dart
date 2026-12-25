@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
 import 'creation_settings.dart';
+import 'creation_field_reveal.dart';
 import 'creation_style.dart';
 
 /// The three boxed display fields of the creation flow.
@@ -267,21 +268,25 @@ class _DabblerDisplayInputState extends State<DabblerDisplayInput> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _focus.requestFocus,
-        child: Container(
-          height: DabblerDisplayInput.heightOf(size),
-          padding: const EdgeInsets.symmetric(
-            horizontal: DabblerDisplayInput.sidePadding,
-          ),
-          clipBehavior: name ? Clip.hardEdge : Clip.none,
-          decoration: BoxDecoration(
-            color: style.fieldFill,
-            borderRadius: DabblerRadius.lgAll,
-            border: Border.all(
-              color: style.ink,
-              width: DabblerDisplayInput.borderWidth,
+        child: CreationFieldReveal(
+          focusNode: _focus,
+          controller: _controller,
+          child: Container(
+            height: DabblerDisplayInput.heightOf(size),
+            padding: const EdgeInsets.symmetric(
+              horizontal: DabblerDisplayInput.sidePadding,
             ),
+            clipBehavior: name ? Clip.hardEdge : Clip.none,
+            decoration: BoxDecoration(
+              color: style.fieldFill,
+              borderRadius: DabblerRadius.lgAll,
+              border: Border.all(
+                color: style.ink,
+                width: DabblerDisplayInput.borderWidth,
+              ),
+            ),
+            child: Row(children: row),
           ),
-          child: Row(children: row),
         ),
       ),
     );

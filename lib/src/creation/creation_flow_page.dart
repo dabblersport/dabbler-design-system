@@ -53,6 +53,20 @@ enum DabblerCreationNavKind {
 /// With [onContinue] null the button draws at 45% and the hint line reads
 /// [disabledReason] ("Enter a price to continue") in place of [nextHint].
 ///
+/// ## Keyboard
+///
+/// With the on-screen keyboard open the page lifts its content above it by
+/// the view insets, as `DabblerPage` does: the footer rides [keyboardGap]
+/// above the keyboard in place of the bottom inset, and the body shrinks and
+/// scrolls the focused field into view. An inset an ancestor has already
+/// consumed is not applied again. An iOS number pad has no key that closes
+/// it, so a tap on an empty area, a drag of the body, the round button and
+/// Continue all close the keyboard. A tap on a control keeps its own action.
+///
+/// On a screen too short for the bands and the keyboard (a tall keyboard on a
+/// 640 phone), the header's row gives its room to the body until the keyboard
+/// closes; the progress stays.
+///
 /// ## RTL
 ///
 /// The back arrow mirrors; the close glyph does not. The header row and the
@@ -104,6 +118,16 @@ class DabblerCreationFlowPage extends StatelessWidget {
 
   /// `inset:… 118px` less the footer's `bottom:34px`: the footer band.
   static const double footerBand = 84;
+
+  /// The space between Continue and an open keyboard.
+  static const double keyboardGap = DabblerSpacing.space2;
+
+  /// The least body an open keyboard leaves before the header's row gives way:
+  /// the tallest field, [DabblerDisplayInputSize.price], and its margins.
+  static const double minKeyboardBody = 72;
+
+  /// The header without its row: the progress, and the gap under it.
+  static const double _progressBand = 16;
 
   /// The footer's `gap:10px` between the hint and the button.
   static const double footerGap = 10;
@@ -192,12 +216,40 @@ class DabblerCreationFlowPage extends StatelessWidget {
   /// The section theme: `active` for classes, `sport` for games.
   final DabblerTheme theme;
 
+  /// Closes the keyboard, and keeps the field from taking the focus back when
+  /// a route opened over the page closes.
+  static void _closeKeyboard() {
+    final FocusNode? node = FocusManager.instance.primaryFocus;
+    if (node != null && node is! FocusScopeNode) node.unfocus();
+  }
+
+  /// [action] behind [_closeKeyboard]; null stays null (disabled).
+  static VoidCallback? _closing(VoidCallback? action) => action == null
+      ? null
+      : () {
+          _closeKeyboard();
+          action();
+        };
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints box) =>
+        _page(context, box.maxHeight),
+  );
+
+  Widget _page(BuildContext context, double height) {
     final DabblerCreationStyle style = DabblerCreationStyle.forTheme(theme);
     final EdgeInsets inset = MediaQuery.paddingOf(context);
     final double top = math.max(inset.top, frameStatusBar) + headerTop;
     final double bottom = math.max(inset.bottom, frameHomeIndicator);
+    // The keyboard covers the bottom inset, so the two never add up; the gap
+    // grows in with the keyboard, so the footer does not jump.
+    final double keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final double lift = math.max(0, keyboard - bottom);
+    final double gap = math.min(lift, keyboardGap);
+    final bool tight =
+        lift > 0 &&
+        height - top - bodyTop - footerBand - keyboard < minKeyboardBody;
     final bool disabled = onContinue == null;
     final String? hint = disabled ? (disabledReason ?? nextHint) : nextHint;
 
@@ -212,60 +264,72 @@ class DabblerCreationFlowPage extends StatelessWidget {
             activeColor: style.primary,
             trackColor: style.track,
           ),
-          const SizedBox(height: headerGap),
-          Row(
-            children: <Widget>[
-              DabblerCreationNavButton(
-                kind: navKind,
-                semanticLabel: navLabel,
-                onPressed: onNav,
-              ),
-              const SizedBox(width: headerRowGap),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    DabblerCreationText(
-                      label,
-                      style: DabblerType.footnote,
-                      weight: DabblerType.semibold,
-                      color: style.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Semantics(
-                      header: true,
-                      child: DabblerCreationText(
-                        title,
-                        style: DabblerType.displayFlowTitle,
-                        color: style.ink,
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.fade,
-                      ),
-                    ),
-                  ],
+          if (!tight) ...<Widget>[
+            const SizedBox(height: headerGap),
+            Row(
+              children: <Widget>[
+                DabblerCreationNavButton(
+                  kind: navKind,
+                  semanticLabel: navLabel,
+                  onPressed: _closing(onNav),
                 ),
-              ),
-            ],
-          ),
+                const SizedBox(width: headerRowGap),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      DabblerCreationText(
+                        label,
+                        style: DabblerType.footnote,
+                        weight: DabblerType.semibold,
+                        color: style.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Semantics(
+                        header: true,
+                        child: DabblerCreationText(
+                          title,
+                          style: DabblerType.displayFlowTitle,
+                          color: style.ink,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
 
     final Widget bodyBand =
         body ??
-        SingleChildScrollView(
-          padding: bodyPadding,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              for (int i = 0; i < children.length; i++) ...<Widget>[
-                if (i > 0) SizedBox(height: bodyGap),
-                children[i],
+        NotificationListener<ScrollStartNotification>(
+          onNotification: (ScrollStartNotification n) {
+            // The body's own drag: not a field's inner scroll, nor the
+            // scroll that brings the focused field into view.
+            if (n.depth == 0 && n.dragDetails != null) _closeKeyboard();
+            return false;
+          },
+          child: SingleChildScrollView(
+            // A body shorter than the band still takes the closing drag.
+            physics: lift > 0 ? const AlwaysScrollableScrollPhysics() : null,
+            padding: bodyPadding,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                for (int i = 0; i < children.length; i++) ...<Widget>[
+                  if (i > 0) SizedBox(height: bodyGap),
+                  children[i],
+                ],
               ],
-            ],
+            ),
           ),
         );
 
@@ -277,7 +341,7 @@ class DabblerCreationFlowPage extends StatelessWidget {
         ],
       ),
       child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(horizontal: gutter),
+        padding: EdgeInsetsDirectional.fromSTEB(gutter, 0, gutter, gap),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.end,
           children: <Widget>[
@@ -300,7 +364,7 @@ class DabblerCreationFlowPage extends StatelessWidget {
                   label: continueLabel,
                   fullWidth: true,
                   disabled: disabled,
-                  onPressed: onContinue,
+                  onPressed: _closing(onContinue),
                 ),
               ),
             ),
@@ -318,29 +382,47 @@ class DabblerCreationFlowPage extends StatelessWidget {
             DabblerColors.resolve(theme: theme, brightness: Brightness.dark),
           ],
         ),
-        child: ColoredBox(
-          color: style.page,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              SizedBox(height: top),
-              SizedBox(
-                height: bodyTop,
-                child: Align(alignment: Alignment.topCenter, child: header),
+        child: MediaQuery.removeViewInsets(
+          context: context,
+          removeBottom: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            // Deeper controls win the tap: only an empty area reaches this.
+            onTap: _closeKeyboard,
+            child: ColoredBox(
+              color: style.page,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  SizedBox(height: top),
+                  SizedBox(
+                    height: tight ? _progressBand : bodyTop,
+                    child: Align(alignment: Alignment.topCenter, child: header),
+                  ),
+                  Expanded(
+                    // Its own group: "next" on a field goes to the field after
+                    // it, not to Continue, which sits above what is scrolled
+                    // out of view.
+                    child: FocusTraversalGroup(
+                      child: body == null
+                          ? bodyBand
+                          : CustomSingleChildLayout(
+                              delegate: _ElasticTopLayout(
+                                bodyPadding.resolve(Directionality.of(context)),
+                              ),
+                              child: bodyBand,
+                            ),
+                    ),
+                  ),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: footerBand),
+                    child: footer,
+                  ),
+                  SizedBox(height: math.max(bottom, keyboard)),
+                ],
               ),
-              Expanded(
-                child: body == null
-                    ? bodyBand
-                    : CustomSingleChildLayout(
-                        delegate: _ElasticTopLayout(
-                          bodyPadding.resolve(Directionality.of(context)),
-                        ),
-                        child: bodyBand,
-                      ),
-              ),
-              SizedBox(height: footerBand, child: footer),
-              SizedBox(height: bottom),
-            ],
+            ),
           ),
         ),
       ),

@@ -40,6 +40,9 @@ const Map<String, String> deliberatelyInternal = <String, String>{
   'progressSweepOffsetAt':
       'A test seam, documented as such at its declaration: it samples the '
       'indeterminate keyframe without pumping frames. Not a component API.',
+  'CreationFieldReveal':
+      'KAN-1107 — the scroll-into-view behaviour the two creation fields '
+      'compose internally. It draws nothing and no public API mentions it.',
 };
 
 /// A public top-level declaration found by the scanner.

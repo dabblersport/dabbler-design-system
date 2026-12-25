@@ -6,6 +6,7 @@ import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
 import 'creation_cards.dart';
+import 'creation_field_reveal.dart';
 import 'creation_inputs.dart';
 import 'creation_style.dart';
 
@@ -206,35 +207,39 @@ class _DabblerCreationTextAreaState extends State<DabblerCreationTextArea> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _focus.requestFocus,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            color: colors.surfaceCard,
-            borderRadius: DabblerRadius.xlAll,
-            border: Border.all(
-              color: colors.borderDefault,
-              width: DabblerSizing.borderDefault,
-            ),
-          ),
-          child: Stack(
-            children: <Widget>[
-              if (_controller.text.isEmpty && widget.placeholder != null)
-                Text(
-                  widget.placeholder!,
-                  style: text.copyWith(color: colors.textSecondary),
-                ),
-              EditableText(
-                controller: _controller,
-                focusNode: _focus,
-                style: text,
-                cursorColor: colors.textPrimary,
-                backgroundCursorColor: colors.textTertiary,
-                maxLines: null,
-                keyboardType: TextInputType.multiline,
-                onChanged: widget.onChanged,
-                selectionColor: style.primary.withValues(alpha: 0.4),
+        child: CreationFieldReveal(
+          focusNode: _focus,
+          controller: _controller,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: colors.surfaceCard,
+              borderRadius: DabblerRadius.xlAll,
+              border: Border.all(
+                color: colors.borderDefault,
+                width: DabblerSizing.borderDefault,
               ),
-            ],
+            ),
+            child: Stack(
+              children: <Widget>[
+                if (_controller.text.isEmpty && widget.placeholder != null)
+                  Text(
+                    widget.placeholder!,
+                    style: text.copyWith(color: colors.textSecondary),
+                  ),
+                EditableText(
+                  controller: _controller,
+                  focusNode: _focus,
+                  style: text,
+                  cursorColor: colors.textPrimary,
+                  backgroundCursorColor: colors.textTertiary,
+                  maxLines: null,
+                  keyboardType: TextInputType.multiline,
+                  onChanged: widget.onChanged,
+                  selectionColor: style.primary.withValues(alpha: 0.4),
+                ),
+              ],
+            ),
           ),
         ),
       ),
