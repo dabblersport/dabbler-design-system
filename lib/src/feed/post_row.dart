@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../foundations/bidi.dart';
 import '../foundations/icon.dart';
 import '../surfaces/avatar.dart';
 import '../surfaces/badge.dart';
@@ -452,21 +453,29 @@ class DabblerPostRow extends StatelessWidget {
       ],
     );
 
-    final Widget bodyText = Text.rich(
-      TextSpan(
-        children: segments == null
-            ? <InlineSpan>[TextSpan(text: body)]
-            : <InlineSpan>[
-                for (final DabblerPostSegment s in segments!)
-                  TextSpan(
-                    text: s.text,
-                    style: s.link
-                        ? TextStyle(color: colors.brandPrimary)
-                        : null,
-                  ),
-              ],
+    // KAN-1102: the body reads in its own direction (its first strong
+    // character), whatever the app's language.
+    final String plainBody = segments == null
+        ? body
+        : <String>[for (final DabblerPostSegment s in segments!) s.text].join();
+    final Widget bodyText = DabblerContentDirection(
+      text: plainBody,
+      child: Text.rich(
+        TextSpan(
+          children: segments == null
+              ? <InlineSpan>[TextSpan(text: body)]
+              : <InlineSpan>[
+                  for (final DabblerPostSegment s in segments!)
+                    TextSpan(
+                      text: s.text,
+                      style: s.link
+                          ? TextStyle(color: colors.brandPrimary)
+                          : null,
+                    ),
+                ],
+        ),
+        style: bodyStyle,
       ),
-      style: bodyStyle,
     );
 
     // KAN-963: every pill on the row is the public [DabblerFeedPill].

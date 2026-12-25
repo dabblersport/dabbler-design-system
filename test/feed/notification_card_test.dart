@@ -271,5 +271,59 @@ void main() {
       expect(taps, <String>['people', 'approve', 'retry', 'menu', 'read']);
       expect(tester.takeException(), isNull);
     });
+    testWidgets('KAN-1102: the whole card opens; its controls keep their '
+        'own taps — $d', (WidgetTester tester) async {
+      final List<String> taps = <String>[];
+      await tester.pumpWidget(
+        host(
+          DabblerNotificationCard(
+            leading: const DabblerNotificationIconTile(icon: 'game'),
+            actor: 'New sign-in',
+            verb: 'on Chrome',
+            time: '2m',
+            unread: true,
+            onOpen: () => taps.add('open'),
+            onMenu: () => taps.add('menu'),
+            sub: 'Dubai, UAE',
+            meta: const <DabblerNotificationMeta>[
+              DabblerNotificationMeta('clock', 'Today'),
+            ],
+            actions: <DabblerNotificationCardAction>[
+              DabblerNotificationCardAction(
+                'This was me',
+                primary: true,
+                onPressed: () => taps.add('me'),
+              ),
+              DabblerNotificationCardAction(
+                'Not me',
+                onPressed: () => taps.add('not-me'),
+              ),
+            ],
+          ),
+          direction: dir,
+        ),
+      );
+      await tester.tap(find.text('Dubai, UAE'));
+      await tester.tap(find.text('Today'));
+      await tester.tap(find.text('2m'));
+      await tester.tap(find.byType(DabblerNotificationIconTile));
+      await tester.tap(find.text('This was me'));
+      await tester.tap(find.text('Not me'));
+      await tester.tap(find.byKey(const ValueKey<String>('notif-card-menu')));
+      await tester.tapAt(
+        tester.getBottomLeft(find.byType(DabblerNotificationCard)) +
+            const Offset(4, -4),
+      );
+      expect(taps, <String>[
+        'open',
+        'open',
+        'open',
+        'open',
+        'me',
+        'not-me',
+        'menu',
+        'open',
+      ]);
+    });
   }
 }

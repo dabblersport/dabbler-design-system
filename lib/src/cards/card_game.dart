@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../foundations/bidi.dart';
 import '../foundations/icon.dart';
 import '../foundations/sport_accent.dart';
 import '../foundations/text.dart';
@@ -152,12 +153,17 @@ class DabblerCardGame extends StatelessWidget {
           spacing: DabblerSpacing.space2,
           children: <Widget>[
             Flexible(
-              child: DabblerText(
-                title,
-                style: DabblerType.headline,
-                weight: DabblerTextWeight.semibold,
-                maxLines: titleMaxLines,
-                overflow: TextOverflow.ellipsis,
+              // KAN-1102: the title reads in its own direction.
+              child: DabblerContentDirection(
+                text: title,
+                align: false,
+                child: DabblerText(
+                  title,
+                  style: DabblerType.headline,
+                  weight: DabblerTextWeight.semibold,
+                  maxLines: titleMaxLines,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
             if (verified)

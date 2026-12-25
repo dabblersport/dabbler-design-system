@@ -395,7 +395,9 @@ class DabblerNotificationCard extends StatelessWidget {
   final String? time;
   final bool unread;
 
-  /// Opens the notification (the leading and the head text).
+  /// Opens the notification: a tap anywhere on the card (KAN-1102). The
+  /// card's own controls (the action pills, the ⋯ button and its menu, the
+  /// people toggle and the result link) keep their own taps.
   final VoidCallback? onOpen;
 
   /// Toggles the menu (the ⋯ button); null hides the button.
@@ -495,46 +497,49 @@ class DabblerNotificationCard extends StatelessWidget {
           child: _Menu(menu!),
         ),
     ];
-    final Widget openable = GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onOpen,
-      child: SizedBox(
-        width: leadingWidth,
-        child: Center(child: leading),
-      ),
+    final Widget openable = SizedBox(
+      width: leadingWidth,
+      child: Center(child: leading),
     );
     return Semantics(
       container: true,
       label: semanticLabel,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: unread ? colors.surfaceCard : null,
-          borderRadius: DabblerRadius.lgAll,
-          border: Border.all(
-            color: unread ? colors.borderDefault : colors.bgTertiary,
-            width: DabblerSizing.borderDefault,
+      child: GestureDetector(
+        key: const ValueKey<String>('notif-card-open'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onOpen,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: unread ? colors.surfaceCard : null,
+            borderRadius: DabblerRadius.lgAll,
+            border: Border.all(
+              color: unread ? colors.borderDefault : colors.bgTertiary,
+              width: DabblerSizing.borderDefault,
+            ),
           ),
-        ),
-        child: Padding(
-          // CSS border-box: the 1px border sits outside the 12 padding.
-          padding: const EdgeInsets.all(padding + DabblerSizing.borderDefault),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              openable,
-              const SizedBox(width: gap),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    for (int i = 0; i < blocks.length; i++) ...<Widget>[
-                      if (i > 0) const SizedBox(height: rowGap),
-                      blocks[i],
+          child: Padding(
+            // CSS border-box: the 1px border sits outside the 12 padding.
+            padding: const EdgeInsets.all(
+              padding + DabblerSizing.borderDefault,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                openable,
+                const SizedBox(width: gap),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      for (int i = 0; i < blocks.length; i++) ...<Widget>[
+                        if (i > 0) const SizedBox(height: rowGap),
+                        blocks[i],
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -551,26 +556,22 @@ class DabblerNotificationCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Expanded(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onOpen,
-            child: Text.rich(
-              TextSpan(
-                children: <InlineSpan>[
-                  TextSpan(
-                    text: actor,
-                    style: TextStyle(
-                      color: colors.textPrimary,
-                      fontWeight: unread
-                          ? DabblerType.bold
-                          : DabblerType.semibold,
-                    ),
+          child: Text.rich(
+            TextSpan(
+              children: <InlineSpan>[
+                TextSpan(
+                  text: actor,
+                  style: TextStyle(
+                    color: colors.textPrimary,
+                    fontWeight: unread
+                        ? DabblerType.bold
+                        : DabblerType.semibold,
                   ),
-                  if (verb.isNotEmpty) TextSpan(text: ' $verb'),
-                ],
-              ),
-              style: base,
+                ),
+                if (verb.isNotEmpty) TextSpan(text: ' $verb'),
+              ],
             ),
+            style: base,
           ),
         ),
         if (time != null) ...<Widget>[

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../foundations/bidi.dart';
 import '../foundations/icon.dart';
 import '../surfaces/avatar.dart';
 import '../tokens/dabbler_colors.dart';
@@ -373,17 +374,24 @@ class DabblerOpenPost extends StatelessWidget {
       ],
     );
 
-    final Widget body = Text.rich(
-      TextSpan(
-        children: <InlineSpan>[
-          for (final DabblerPostSegment s in segments)
-            TextSpan(
-              text: s.text,
-              style: s.link ? TextStyle(color: colors.brandPrimary) : null,
-            ),
-        ],
+    // KAN-1102: the body reads in its own direction (its first strong
+    // character), whatever the app's language.
+    final Widget body = DabblerContentDirection(
+      text: <String>[
+        for (final DabblerPostSegment s in segments) s.text,
+      ].join(),
+      child: Text.rich(
+        TextSpan(
+          children: <InlineSpan>[
+            for (final DabblerPostSegment s in segments)
+              TextSpan(
+                text: s.text,
+                style: s.link ? TextStyle(color: colors.brandPrimary) : null,
+              ),
+          ],
+        ),
+        style: t(DabblerType.body, colors.textPrimary),
       ),
-      style: t(DabblerType.body, colors.textPrimary),
     );
 
     final List<Widget> pills = <Widget>[

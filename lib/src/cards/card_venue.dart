@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../foundations/bidi.dart';
 import '../foundations/icon.dart';
 import '../foundations/sport_accent.dart';
 import '../tokens/dabbler_colors.dart';
@@ -234,13 +235,17 @@ class DabblerCardVenue extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: DabblerSpacing.space1,
             children: <Widget>[
-              Text(
-                name,
-                maxLines: nameMaxLines,
-                overflow: TextOverflow.ellipsis,
-                style: DabblerType.headline
-                    .resolveForDirection(direction)
-                    .copyWith(color: colors.textPrimary),
+              // KAN-1102: the venue's name reads in its own direction.
+              DabblerContentDirection(
+                text: name,
+                child: Text(
+                  name,
+                  maxLines: nameMaxLines,
+                  overflow: TextOverflow.ellipsis,
+                  style: DabblerType.headline
+                      .resolveForDirection(direction)
+                      .copyWith(color: colors.textPrimary),
+                ),
               ),
               if (place.trim().isNotEmpty)
                 Row(

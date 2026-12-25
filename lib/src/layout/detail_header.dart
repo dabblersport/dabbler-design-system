@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' show Theme, ThemeData;
 import 'package:flutter/widgets.dart';
 
+import '../foundations/bidi.dart';
 import '../foundations/icon.dart';
 import '../surfaces/surface.dart';
 import '../tokens/dabbler_colors.dart';
@@ -248,13 +249,17 @@ class DabblerDetailHeader extends StatelessWidget {
           ),
           const SizedBox(height: DabblerSpacing.space3),
         ],
-        Text(
-          title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: DabblerType.largeTitle
-              .resolveForDirection(direction)
-              .copyWith(color: on),
+        // KAN-1102: the title and the place read in their own direction.
+        DabblerContentDirection(
+          text: title,
+          child: Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: DabblerType.largeTitle
+                .resolveForDirection(direction)
+                .copyWith(color: on),
+          ),
         ),
         if (place != null || meta != null || extra != null) ...<Widget>[
           const SizedBox(height: DabblerSpacing.space3),
@@ -270,13 +275,20 @@ class DabblerDetailHeader extends StatelessWidget {
                 ),
                 const SizedBox(width: DabblerSpacing.space1 + 2),
                 Flexible(
-                  child: Text(
-                    place,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: DabblerType.footnote
-                        .resolveForDirection(direction)
-                        .copyWith(color: on, fontWeight: DabblerType.semibold),
+                  child: DabblerContentDirection(
+                    text: place,
+                    align: false,
+                    child: Text(
+                      place,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DabblerType.footnote
+                          .resolveForDirection(direction)
+                          .copyWith(
+                            color: on,
+                            fontWeight: DabblerType.semibold,
+                          ),
+                    ),
                   ),
                 ),
               ],

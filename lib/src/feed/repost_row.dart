@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../cards/card.dart';
+import '../foundations/bidi.dart';
 import '../foundations/icon.dart';
 import '../surfaces/avatar.dart';
 import '../tokens/dabbler_colors.dart';
@@ -225,13 +226,17 @@ class DabblerRepostRow extends StatelessWidget {
                       padding: const EdgeInsetsDirectional.only(
                         top: DabblerSpacing.space2,
                       ),
-                      child: Text(
-                        q,
-                        maxLines: quoteMaxLines,
-                        overflow: TextOverflow.ellipsis,
-                        style: t(
-                          DabblerType.subheadline,
-                        ).copyWith(color: colors.textPrimary),
+                      // KAN-1102: the quote reads in its own direction.
+                      child: DabblerContentDirection(
+                        text: q,
+                        child: Text(
+                          q,
+                          maxLines: quoteMaxLines,
+                          overflow: TextOverflow.ellipsis,
+                          style: t(
+                            DabblerType.subheadline,
+                          ).copyWith(color: colors.textPrimary),
+                        ),
                       ),
                     ),
                   const SizedBox(height: DabblerSpacing.space3),

@@ -206,6 +206,7 @@ export 'src/gallery/gallery_page.dart';
 export 'src/gallery/gallery_specimen.dart';
 export 'src/gallery/gallery_theme_scope.dart';
 export 'src/gallery/gallery_theme_switcher.dart';
+export 'src/foundations/bidi.dart';
 export 'src/foundations/icon.dart';
 export 'src/foundations/icon_mirror.dart';
 export 'src/foundations/icon_two_tone.dart';
