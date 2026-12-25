@@ -15,6 +15,7 @@ import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
 
 part 'bottom_bar_badge.dart';
+part 'bottom_bar_fit.dart';
 part 'bottom_bar_icon_tone.dart';
 
 /// One destination in a [DabblerNavigationBottomBar], transcribed from
@@ -559,31 +560,42 @@ class _DabblerNavigationBottomBarState
   /// is as wide as its padding, glyph, gap and label; it never fills.
   ///
   /// On a column too narrow for that natural width the pill degrades in a
-  /// fixed order, and never overflows: first the active label ellipsizes (the
-  /// inactive squares keep KAN-240's 44 touch floor); only once the active
-  /// chip is down to its padding, glyph and gap do the inactive squares give
-  /// way, down to their glyph ([_inactiveExtent]).
+  /// fixed order, and never overflows: first the spacing tightens until the
+  /// name fits ([_PillSpacing], KAN-1108); then the active label ellipsizes
+  /// (the inactive squares keep KAN-240's 44 touch floor); only once the
+  /// active chip is down to its padding, glyph and gap do the inactive squares
+  /// give way, down to their glyph ([_inactiveExtent]).
   Widget _pill(DabblerColors colors) {
     final int active = _activeIndex;
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
       onKeyEvent: _handleKey,
-      child: Container(
-        padding: const EdgeInsetsDirectional.symmetric(
-          vertical: DabblerSpacing.space2,
-          horizontal: DabblerSpacing.space3,
-        ),
-        decoration: BoxDecoration(
-          color: colors.brandPrimary,
-          borderRadius: DabblerRadius.pillAll,
-        ),
-        child: LayoutBuilder(
-          builder: (_, BoxConstraints constraints) {
-            final double inactive = _inactiveExtent(constraints.maxWidth);
-            return Row(
+      child: LayoutBuilder(
+        builder: (_, BoxConstraints constraints) {
+          final _PillSpacing spacing = active < 0
+              ? _PillSpacing.drawn
+              : _PillSpacing.fit(
+                  available: constraints.maxWidth,
+                  count: widget.items.length,
+                  widestLabel: _widestLabel(colors),
+                );
+          final double inactive = _inactiveExtent(
+            constraints.maxWidth - spacing.pillPadding * 2,
+            spacing,
+          );
+          return Container(
+            padding: EdgeInsetsDirectional.symmetric(
+              vertical: DabblerSpacing.space2,
+              horizontal: spacing.pillPadding,
+            ),
+            decoration: BoxDecoration(
+              color: colors.brandPrimary,
+              borderRadius: DabblerRadius.pillAll,
+            ),
+            child: Row(
               mainAxisSize: MainAxisSize.min,
-              spacing: DabblerSpacing.space2,
+              spacing: spacing.itemGap,
               children: <Widget>[
                 for (int i = 0; i < widget.items.length; i++)
                   // Only the active item is Flexible, and loose: it hugs its
@@ -592,40 +604,78 @@ class _DabblerNavigationBottomBarState
                   // capped an active chip at a third of the pill and collapsed
                   // its label.
                   if (i == active)
-                    Flexible(child: _item(colors, index: i, active: true))
+                    Flexible(
+                      child: _item(
+                        colors,
+                        index: i,
+                        active: true,
+                        spacing: spacing,
+                      ),
+                    )
                   else
-                    _item(colors, index: i, active: false, extent: inactive),
+                    _item(
+                      colors,
+                      index: i,
+                      active: false,
+                      spacing: spacing,
+                      extent: inactive,
+                    ),
               ],
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }
 
-  /// The active chip's floor: `padding: '0 18px'` around the glyph and the
-  /// `gap: 8`, its label ellipsized away. Below it the chip's own row would
-  /// overflow.
-  static const double _activeFloor =
-      DabblerSpacing.space6 * 2 +
-      DabblerSizing.iconMd +
-      DabblerNavigationBottomBar.activeGap;
+  /// The active name's style: `fontSize: 15, fontWeight: 500`, i.e.
+  /// `.t-subheadline` at `--weight-medium`.
+  TextStyle _labelStyle(DabblerColors colors) => DabblerType.subheadline
+      .resolveForDirection(Directionality.of(context))
+      .copyWith(color: colors.brandPrimary, fontWeight: DabblerType.medium);
+
+  /// The width of the widest destination name, measured as [Text] draws it:
+  /// over the ambient [DefaultTextStyle], at the user's text size and with the
+  /// platform's bold-text setting.
+  double _widestLabel(DabblerColors colors) {
+    TextStyle style = DefaultTextStyle.of(
+      context,
+    ).style.merge(_labelStyle(colors));
+    if (MediaQuery.boldTextOf(context)) {
+      style = style.merge(const TextStyle(fontWeight: FontWeight.bold));
+    }
+    double widest = 0;
+    for (final DabblerNavigationItem item in widget.items) {
+      final TextPainter painter = TextPainter(
+        text: TextSpan(text: item.label, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        locale: Localizations.maybeLocaleOf(context),
+        maxLines: 1,
+      )..layout();
+      if (painter.width > widest) {
+        widest = painter.width;
+      }
+      painter.dispose();
+    }
+    return widest;
+  }
 
   /// The inactive items' width in a pill whose content box may be at most
   /// [available] wide: [DabblerNavigationBottomBar.itemSize] (the 44 square,
   /// KAN-240's touch floor) whenever the active chip can still keep its
-  /// [_activeFloor] beside them, else the equal share left over, floored at
-  /// the glyph ([DabblerSizing.iconMd]). Only a narrow column with four or
-  /// more destinations (320 wide) ever reaches the share.
-  double _inactiveExtent(double available) {
+  /// floor ([_PillSpacing.chipWidth] of 0) beside them, else the equal share
+  /// left over, floored at the glyph ([DabblerSizing.iconMd]). Only a narrow
+  /// column with five or more destinations ever reaches the share.
+  double _inactiveExtent(double available, _PillSpacing spacing) {
     final int count = widget.items.length;
     final int inactiveCount = _activeIndex < 0 ? count : count - 1;
     if (inactiveCount == 0 || !available.isFinite) {
       return DabblerNavigationBottomBar.itemSize;
     }
-    final double activeFloor = _activeIndex < 0 ? 0 : _activeFloor;
+    final double activeFloor = _activeIndex < 0 ? 0 : spacing.chipWidth(0);
     final double share =
-        (available - DabblerSpacing.space2 * (count - 1) - activeFloor) /
+        (available - spacing.itemGap * (count - 1) - activeFloor) /
         inactiveCount;
     return share.clamp(
       DabblerSizing.iconMd,
@@ -637,6 +687,7 @@ class _DabblerNavigationBottomBarState
     DabblerColors colors, {
     required int index,
     required bool active,
+    required _PillSpacing spacing,
     double extent = DabblerNavigationBottomBar.itemSize,
   }) {
     final DabblerNavigationItem item = widget.items[index];
@@ -675,9 +726,7 @@ class _DabblerNavigationBottomBarState
         maxHeight: DabblerNavigationBottomBar.itemSize,
       ),
       padding: active
-          ? const EdgeInsetsDirectional.symmetric(
-              horizontal: DabblerSpacing.space6,
-            )
+          ? EdgeInsetsDirectional.symmetric(horizontal: spacing.chipPadding)
           : EdgeInsets.zero,
       decoration: BoxDecoration(
         color: active ? colors.surfaceCard : null,
@@ -693,21 +742,14 @@ class _DabblerNavigationBottomBarState
         child: Row(
           mainAxisSize: MainAxisSize.min,
           // `gap: on ? 8 : 0` — transcribed literally, see [activeGap].
-          spacing: active ? DabblerNavigationBottomBar.activeGap : 0,
+          spacing: active ? spacing.labelGap : 0,
           children: <Widget>[
             glyph,
             if (active)
               Flexible(
                 child: Text(
                   item.label,
-                  // `fontSize: 15, fontWeight: 500` — `.t-subheadline` at
-                  // `--weight-medium`.
-                  style: DabblerType.subheadline
-                      .resolveForDirection(Directionality.of(context))
-                      .copyWith(
-                        color: colors.brandPrimary,
-                        fontWeight: DabblerType.medium,
-                      ),
+                  style: _labelStyle(colors),
                   // `whiteSpace: 'nowrap'`.
                   softWrap: false,
                   textDirection: Directionality.of(context),

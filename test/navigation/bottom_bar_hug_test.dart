@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dabbler_design_system/src/layout/page.dart';
 import 'package:dabbler_design_system/src/navigation/bottom_bar.dart';
 import 'package:dabbler_design_system/src/tokens/dabbler_colors.dart';
@@ -5,6 +7,8 @@ import 'package:dabbler_design_system/src/tokens/dabbler_geometry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/png_harness.dart';
 
 /// The pill hugs its content, at every destination count the app can show
 /// (3: Feeds / Venues / Games; 4 and 5 with the Meetups and Community flags),
@@ -23,9 +27,9 @@ final DabblerColors _colors = DabblerColors.resolve(
   brightness: Brightness.light,
 );
 
-// The app's own labels. The test font draws every glyph a full em wide, far
-// wider than Glory, so more cases here take the narrow branch than on a
-// device; both branches are asserted.
+// The app's own labels, in the real faces. Five destinations at 393 and most
+// counts at 320 are too narrow for the drawn spacing; both branches are
+// asserted (the narrow rule itself in `bottom_bar_fit_test.dart`).
 const List<DabblerNavigationItem> _all = <DabblerNavigationItem>[
   DabblerNavigationItem(id: 'feeds', icon: 'home-2', label: 'Feeds'),
   DabblerNavigationItem(id: 'community', icon: 'people', label: 'Community'),
@@ -128,7 +132,28 @@ double _natural(WidgetTester t, String label) {
       p.getMaxIntrinsicWidth(double.infinity);
 }
 
+/// [label]'s width in the active chip's style.
+double _measure(WidgetTester t, String label) {
+  final RenderParagraph drawn = t.renderObject<RenderParagraph>(
+    find.descendant(
+      of: find.byType(DabblerNavigationBottomBar),
+      matching: find.byWidgetPredicate(
+        (Widget w) => w is RichText && w.text.toPlainText().length > 1,
+      ),
+    ),
+  );
+  final TextPainter p = TextPainter(
+    text: TextSpan(text: label, style: drawn.text.style),
+    textDirection: drawn.textDirection,
+  )..layout();
+  final double width = p.width;
+  p.dispose();
+  return width;
+}
+
 void main() {
+  setUpAll(loadDesignSystemFonts);
+
   for (final bool arabic in <bool>[false, true]) {
     final String dir = arabic ? 'AR' : 'EN';
     for (final double width in <double>[393, 320, 1280]) {
@@ -150,27 +175,32 @@ void main() {
           // physical right, both on the 56 row.
           expect(pill.height, DabblerSizing.navBarHeight);
           expect(action.size, const Size.square(DabblerSizing.navBarHeight));
-          expect(activeChip.left, pill.left + DabblerSpacing.space3);
+          final double pad = activeChip.left - pill.left;
+          expect(
+            pad,
+            inInclusiveRange(DabblerSpacing.space2, DabblerSpacing.space3),
+          );
           expect(action.left, greaterThan(pill.right));
 
-          // The pill ends `9` after its last item: no space inside it.
-          expect(pill.right, closeTo(inactive.last.right + 9, 0.01));
+          // The pill ends its own padding after its last item: no space inside.
+          expect(pill.right, closeTo(inactive.last.right + pad, 0.01));
           // The free space is between the pill and the action, at least the
           // row's `gap: 12`.
           expect(
             action.left - pill.right,
             greaterThanOrEqualTo(DabblerSpacing.space4 - 0.01),
           );
+          final double gap = hits[1].left - hits[0].right;
           for (int i = 1; i < hits.length - 1; i++) {
-            expect(
-              hits[i].left - hits[i - 1].right,
-              closeTo(DabblerSpacing.space2, 0.01),
-              reason: 'item gap 6',
-            );
+            expect(hits[i].left - hits[i - 1].right, closeTo(gap, 0.01));
           }
 
           final String label = _items(n, arabic: arabic).first.label;
           final double natural = _natural(t, label);
+          // The spacing follows the widest name, so it holds on every tab.
+          final double widest = _items(n, arabic: arabic)
+              .map((DabblerNavigationItem i) => _measure(t, i.label))
+              .reduce(math.max);
           final double room =
               action.left -
               DabblerSpacing.space4 -
@@ -178,15 +208,19 @@ void main() {
               DabblerSpacing.space3 * 2 -
               DabblerSpacing.space2 * (n - 1) -
               DabblerNavigationBottomBar.itemSize * (n - 1);
-          if (natural <= room + 0.01) {
+          if (natural - _measure(t, label) + widest <= room) {
+            expect(pad, DabblerSpacing.space3);
+            expect(gap, closeTo(DabblerSpacing.space2, 0.01));
             // It fits: the chip is exactly its content, never the leftover.
             expect(activeChip.width, closeTo(natural, 0.01));
             for (final Rect r in inactive) {
               expect(r.size, const Size.square(DabblerSizing.navItem));
             }
           } else {
-            // Too narrow: the label ellipsizes first, then the squares give
-            // way to their glyph; the chip still never exceeds its content.
+            // Too narrow: the spacing tightens, then the label ellipsizes, then
+            // the squares give way to their glyph.
+            expect(pad, lessThan(DabblerSpacing.space3));
+            expect(gap, lessThan(DabblerSpacing.space2));
             expect(activeChip.width, lessThan(natural));
             for (final Rect r in inactive) {
               expect(r.width, greaterThanOrEqualTo(DabblerSizing.iconMd));

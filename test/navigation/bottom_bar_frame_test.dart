@@ -6,6 +6,8 @@ import 'package:dabbler_design_system/src/tokens/dabbler_geometry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/png_harness.dart';
+
 /// KAN-433 — the bottom bar's geometry as `Home Feed.dc.html` draws it
 /// (measured in `home-design-measure.md` section 8), in LTR, in RTL mirrored
 /// (the component default) and in RTL pinned to the frame's physical layout
@@ -54,8 +56,7 @@ const List<DabblerNavigationCreateItem> _createAr =
       ),
     ];
 
-// Short captions: the test font is far wider than Glory, so the frame's own
-// captions would wrap and the menu would measure taller than the drawing.
+// Short captions, so none wraps and the menu keeps the drawing's height.
 const List<DabblerNavigationCreateItem> _createShort =
     <DabblerNavigationCreateItem>[
       DabblerNavigationCreateItem(id: 'post', icon: 'edit', label: 'Post'),
@@ -135,6 +136,10 @@ Rect _pill(WidgetTester t) {
 }
 
 void main() {
+  // The bar's spacing depends on whether the names fit (KAN-1108), so they are
+  // measured in the real faces.
+  setUpAll(loadDesignSystemFonts);
+
   test('the nav sizing tokens are off the grid and pinned', () {
     expect(DabblerSizing.navItem, 44);
     expect(DabblerSizing.navBarHeight, 56);
