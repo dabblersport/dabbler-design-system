@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// The create-menu glyph against its plate, every tone, light and dark.
 ///
-/// The glyph is [DabblerColors.textPrimary] on
+/// The glyph is [dabblerNavigationIconInkFor] on
 /// [dabblerNavigationIconPlateFor]. The `info` and `accent` plates used to be
 /// the light pastels in dark mode too, which put the light dark-mode glyph at
 /// about 1.2:1 ("Create post" unreadable). Every plate must now give the glyph
@@ -35,7 +35,10 @@ void main() {
               <DabblerNavigationIconTone, double>{
                 for (final DabblerNavigationIconTone t
                     in DabblerNavigationIconTone.values)
-                  t: _ratio(c.textPrimary, dabblerNavigationIconPlateFor(t, c)),
+                  t: _ratio(
+                    dabblerNavigationIconInkFor(t, c),
+                    dabblerNavigationIconPlateFor(t, c),
+                  ),
               };
           if (const String.fromEnvironment('PRINT_TONE_CONTRAST') == '1') {
             // ignore: avoid_print

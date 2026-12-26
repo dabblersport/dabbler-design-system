@@ -136,6 +136,10 @@ extension _DabblerTextFieldEditable on _DabblerTextFieldState {
                   widget.textInputAction ??
                   (multiline ? TextInputAction.newline : TextInputAction.done),
               autofillHints: widget.autofillHints,
+              textCapitalization: widget.textCapitalization,
+              autocorrect: widget.autocorrect,
+              enableSuggestions: widget.enableSuggestions,
+              inputFormatters: widget.inputFormatters,
               onChanged: widget.onChanged,
               onSubmitted: multiline ? null : widget.onSubmitted,
               // Material's decoration is stripped to nothing: the box, the

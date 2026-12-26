@@ -60,6 +60,10 @@ Color dabblerNavigationIconInkFor(
 
 /// The plate fill for [tone], resolved off [colors].
 ///
+/// The theme tones mix their 600 into white in both brightnesses, as the
+/// design does (`color-mix(..., #FFFFFF)`), because their glyph stays the 600:
+/// over the dark card the mix left the post tile's glyph at 2.2:1 (KAN-1111).
+///
 /// The decorative `--tile-*-surface` values are light-only pastels. Under the
 /// dark ramp the glyph ink ([DabblerColors.textPrimary]) is light, so a pale
 /// plate would leave it at about 1.2:1; the dark ramp therefore takes each
@@ -90,7 +94,7 @@ Color dabblerNavigationIconPlateFor(
     DabblerNavigationIconTone.themeMain ||
     DabblerNavigationIconTone.themeSport ||
     DabblerNavigationIconTone.themeActive => Color.lerp(
-      colors.surfaceCard,
+      DabblerPalette.paper,
       _themeInk(tone),
       dabblerNavigationThemePlateMix,
     )!,

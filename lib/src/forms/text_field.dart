@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart'
     show InputBorder, InputDecoration, Material, MaterialType, TextField;
-import 'package:flutter/services.dart' show TextInputAction, TextInputType;
+import 'package:flutter/services.dart'
+    show TextCapitalization, TextInputAction, TextInputFormatter, TextInputType;
 import 'package:flutter/widgets.dart';
 
 import '../feedback/spinner.dart';
@@ -15,31 +16,6 @@ import 'field_shell.dart';
 part 'text_field_editable.dart';
 part 'text_field_parts.dart';
 part 'text_field_boxed.dart';
-
-/// The five shapes a [DabblerTextField] takes.
-///
-/// `components/forms/TextField.d.ts:3` (unverified: file not mirrored) — *"standard · search · password ·
-/// multiline · select"*.
-enum DabblerTextFieldVariant {
-  /// Plain single-line input. `--radius-xxl`.
-  standard,
-
-  /// Adds a leading `search-normal` glyph. `--radius-xxl`.
-  search,
-
-  /// Obscured, with a trailing `eye` / `eye-slash` visibility toggle on a 45px
-  /// target. `--radius-xxl`.
-  password,
-
-  /// Multi-line input, top-aligned. `--radius-xl` — the one variant with a
-  /// different radius.
-  multiline,
-
-  /// Not an input at all: the same box rendered as a button with a trailing
-  /// `arrow-down` that rotates while [DabblerTextField.open]. This is the
-  /// shell every picker in the system reuses. `--radius-xxl`.
-  select,
-}
 
 /// TextField — the flat input.
 ///
@@ -137,6 +113,10 @@ class DabblerTextField extends StatefulWidget {
     this.metrics = DabblerFeedMetrics.touch,
     this.fieldStyle = DabblerTextFieldStyle.standard,
     this.labelHint,
+    this.textCapitalization = TextCapitalization.none,
+    this.autocorrect = true,
+    this.enableSuggestions = true,
+    this.inputFormatters,
   }) : assert(
          controller == null || initialValue == null,
          'give a controller or an initialValue, not both',
@@ -352,6 +332,16 @@ class DabblerTextField extends StatefulWidget {
   /// editable. The slot is the clear button's size, so toggling it never
   /// moves the text. Ignored by [DabblerTextFieldVariant.select].
   final bool loading;
+
+  /// The keyboard's automatic capitals, as on [TextField] (KAN-1112).
+  final TextCapitalization textCapitalization;
+
+  /// Whether the keyboard corrects and suggests words. Both off suits a fixed
+  /// word or code (KAN-1112).
+  final bool autocorrect, enableSuggestions;
+
+  /// Applied to each edit, as on [TextField] (KAN-1112).
+  final List<TextInputFormatter>? inputFormatters;
 
   /// The corner radius of [variant] — `TextField.jsx:5-9`.
   static double radiusOf(DabblerTextFieldVariant variant) =>

@@ -4,6 +4,31 @@
 /// rule. The imports are the library's.
 part of 'text_field.dart';
 
+/// The five shapes a [DabblerTextField] takes.
+///
+/// `components/forms/TextField.d.ts:3` (unverified: file not mirrored) — *"standard · search · password ·
+/// multiline · select"*.
+enum DabblerTextFieldVariant {
+  /// Plain single-line input. `--radius-xxl`.
+  standard,
+
+  /// Adds a leading `search-normal` glyph. `--radius-xxl`.
+  search,
+
+  /// Obscured, with a trailing `eye` / `eye-slash` visibility toggle on a 45px
+  /// target. `--radius-xxl`.
+  password,
+
+  /// Multi-line input, top-aligned. `--radius-xl` — the one variant with a
+  /// different radius.
+  multiline,
+
+  /// Not an input at all: the same box rendered as a button with a trailing
+  /// `arrow-down` that rotates while [DabblerTextField.open]. This is the
+  /// shell every picker in the system reuses. `--radius-xxl`.
+  select,
+}
+
 /// The chrome a [DabblerTextField] is drawn in — its `fieldStyle`.
 enum DabblerTextFieldStyle {
   /// The `TextField.jsx` shell: `--radius-xxl` (multiline `--radius-xl`), a

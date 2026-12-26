@@ -9,6 +9,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The width every field under test is laid out in, so edge assertions have a
@@ -69,6 +70,34 @@ Rect _caretRect(WidgetTester tester, {int offset = 0}) {
 }
 
 void main() {
+  testWidgets('the keyboard set-up reaches the editable (KAN-1112)', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(_host(const DabblerTextField()));
+    TextField field() => tester.widget<TextField>(find.byType(TextField));
+    expect(field().textCapitalization, TextCapitalization.none);
+    expect(field().autocorrect, isTrue);
+    expect(field().enableSuggestions, isTrue);
+
+    await tester.pumpWidget(
+      _host(
+        DabblerTextField(
+          textCapitalization: TextCapitalization.characters,
+          autocorrect: false,
+          enableSuggestions: false,
+          inputFormatters: <TextInputFormatter>[
+            FilteringTextInputFormatter.digitsOnly,
+          ],
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'a1b2');
+    expect(field().controller!.text, '12');
+    expect(field().textCapitalization, TextCapitalization.characters);
+    expect(field().autocorrect, isFalse);
+    expect(field().enableSuggestions, isFalse);
+  });
+
   group('FieldShell geometry is the design source, not invention', () {
     testWidgets('the box is --radius-xxl on every variant but multiline', (
       WidgetTester tester,
