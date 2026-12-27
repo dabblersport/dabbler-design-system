@@ -207,6 +207,7 @@ class DabblerTabs extends StatefulWidget {
     this.labelFit = DabblerTabsLabelFit.ellipsis,
     this.padding = EdgeInsets.zero,
     this.mutedInactive = false,
+    this.strongLabels = false,
   });
 
   /// Draws the inactive labels in [DabblerColors.textTertiary] (`--muted`)
@@ -214,6 +215,11 @@ class DabblerTabs extends StatefulWidget {
   /// (`Classes & Courses.dc.html` 1A–1C, `color:var(--muted)`). Default
   /// false keeps every other strip as it was.
   final bool mutedInactive;
+
+  /// The `feed` strip with the Profiles frame's label weights (KAN-1113):
+  /// semibold when active, medium otherwise, over a 2px underline that sits on
+  /// the rail. The Home Feed's are regular, with a 3px one.
+  final bool strongLabels;
 
   /// Inline padding around the tabs themselves. The 1px rail still spans the
   /// strip's full extent, so the Home Feed's hairline can run edge to edge
@@ -688,9 +694,14 @@ class _DabblerTabsState extends State<DabblerTabs> {
             start: _start,
             // The listing underline is the tab's own border and sits on top
             // of the container's rail, not over it (`Listings.dc.html:91-93`).
-            bottom: _listing ? DabblerSizing.borderDefault : 0,
+            // So does the Profiles frame's: its strip clips the third pixel.
+            bottom: _listing || widget.strongLabels
+                ? DabblerSizing.borderDefault
+                : 0,
             width: _size,
-            height: _feed ? DabblerSpacing.space1 : _indicatorHeight,
+            height: _feed && !widget.strongLabels
+                ? DabblerSpacing.space1
+                : _indicatorHeight,
             child: ColoredBox(color: colors.brandPrimary),
           ),
       ],
@@ -766,7 +777,7 @@ class _DabblerTabsState extends State<DabblerTabs> {
         .resolveForDirection(direction)
         .copyWith(
           color: foreground,
-          fontWeight: _listing
+          fontWeight: _listing || widget.strongLabels
               ? (active ? DabblerType.semibold : DabblerType.medium)
               : active && !_feed
               ? DabblerType.medium

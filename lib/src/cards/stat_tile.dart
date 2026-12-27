@@ -5,6 +5,7 @@ import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
+import '../tokens/dabbler_home_frame.dart';
 import '../tokens/dabbler_palette.dart';
 import '../tokens/dabbler_type.dart';
 import 'stat_tile_value.dart';
@@ -157,7 +158,12 @@ class DabblerStatTile extends StatefulWidget {
     this.fitValue = false,
     this.minValueScale = DabblerStatTileValue.defaultMinScale,
     this.accent,
+    this.metrics = DabblerFeedMetrics.touch,
   });
+
+  /// [DabblerFeedMetrics.drawn] sets the content inside the hairline, as CSS
+  /// does, and parts its lines by 1 (KAN-1113).
+  final DabblerFeedMetrics metrics;
 
   /// The large display-font figure.
   final String value;
@@ -420,10 +426,14 @@ class _DabblerStatTileState extends State<DabblerStatTile> {
     final TextDirection direction = Directionality.of(context);
     final Color fg = DabblerStatTile.foregroundFor(colors, widget.tone);
     final DabblerStatTileSize size = widget.size;
+    final bool drawn = widget.metrics == DabblerFeedMetrics.drawn;
+    final double inset =
+        size.padding + (drawn ? DabblerSizing.borderDefault : 0);
 
     final Widget text = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: drawn ? DabblerSizing.borderDefault : 0,
       children: <Widget>[
         if (widget.icon != null)
           Padding(
@@ -544,7 +554,7 @@ class _DabblerStatTileState extends State<DabblerStatTile> {
                     ),
                   ),
                 Padding(
-                  padding: EdgeInsets.all(size.padding),
+                  padding: EdgeInsets.all(inset),
                   // `justifyContent: 'flex-end'` inside `overflow: 'hidden'`:
                   // content taller than the tile (a small tile with a sub-line
                   // is 88 in a 78 row) overflows at the top and is clipped, it
@@ -558,8 +568,8 @@ class _DabblerStatTileState extends State<DabblerStatTile> {
                 ),
                 if (widget.trailing != null)
                   PositionedDirectional(
-                    top: size.padding,
-                    end: size.padding,
+                    top: inset,
+                    end: inset,
                     child: IgnorePointer(
                       child: ExcludeSemantics(
                         child: Opacity(

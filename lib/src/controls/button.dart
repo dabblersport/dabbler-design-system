@@ -8,6 +8,7 @@ import '../interaction/press_scale.dart';
 import '../surfaces/surface.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
+import '../tokens/dabbler_home_frame.dart';
 import '../tokens/dabbler_palette.dart';
 import '../tokens/dabbler_type.dart';
 
@@ -204,6 +205,7 @@ class DabblerButton extends StatefulWidget {
     this.fullWidth = false,
     this.semanticLabel,
     this.mirrorIconInRtl = false,
+    this.metrics = DabblerFeedMetrics.touch,
   }) : iconGlyphSize = null;
 
   /// Creates an icon-only button — the source's `tone="icon"` form.
@@ -221,10 +223,23 @@ class DabblerButton extends StatefulWidget {
     this.loading = false,
     bool mirrorInRtl = false,
     this.iconGlyphSize,
+    this.metrics = DabblerFeedMetrics.touch,
   }) : label = null,
        leadingWidget = null,
        fullWidth = false,
        mirrorIconInRtl = mirrorInRtl;
+
+  /// [DabblerFeedMetrics.drawn] is the profile action row of
+  /// `Profiles.dc.html` (KAN-1113): a 45-tall [DabblerButtonSize.medium] pill
+  /// with a 15 label, 18 of padding inside the hairline (14 on the icon-only
+  /// form, which is 56 wide) and an 18 glyph. The default is unchanged.
+  final DabblerFeedMetrics metrics;
+
+  /// The drawn label's size, `font-size:15px`.
+  static const double drawnFontSize = 15;
+
+  /// The drawn icon-only button's padding, `padding:0 14px`.
+  static const double drawnIconPadding = 14;
 
   /// The button text. `children` in the source. Null only on
   /// [DabblerButton.icon].
@@ -553,13 +568,16 @@ class _DabblerButtonState extends State<DabblerButton> {
                   widget.icon!,
                   size: iconOnly
                       ? (widget.iconGlyphSize ??
-                            DabblerButton.iconOnlyGlyphSize)
+                            (widget.metrics == DabblerFeedMetrics.drawn
+                                ? DabblerButton.leadingIconSize
+                                : DabblerButton.iconOnlyGlyphSize))
                       : DabblerButton.leadingIconSize,
                   color: foreground,
                   mirrorInRtl: widget.mirrorIconInRtl,
                 )
               : widget.leadingWidget);
 
+    final bool drawn = widget.metrics == DabblerFeedMetrics.drawn;
     final Widget content = Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -568,7 +586,9 @@ class _DabblerButtonState extends State<DabblerButton> {
         ?leading,
         // The gap exists only when something occupies the leading slot, which
         // is the source's `gap: icon || loading ? 8 : 0`.
-        if (leading != null && widget.label != null)
+        // The drawn icon-only form keeps it too: the frame's empty label still
+        // takes the gap, so the pill is 56 wide.
+        if (leading != null && (widget.label != null || drawn))
           const SizedBox(width: DabblerButton.iconGap),
         if (widget.label != null)
           Text(
@@ -578,7 +598,7 @@ class _DabblerButtonState extends State<DabblerButton> {
               direction,
               size: widget.size,
               tone: widget.tone,
-            ),
+            ).copyWith(fontSize: drawn ? DabblerButton.drawnFontSize : null),
             // `whiteSpace: 'nowrap'` (`Button.jsx:91`).
             maxLines: 1,
             softWrap: false,
@@ -596,7 +616,15 @@ class _DabblerButtonState extends State<DabblerButton> {
           DabblerButton.borderColorFor(colors, widget.tone) ??
           Colors.transparent,
       radius: radius,
-      padding: DabblerButton.paddingFor(widget.size),
+      padding: drawn
+          ? EdgeInsetsDirectional.symmetric(
+              horizontal:
+                  (iconOnly
+                      ? DabblerButton.drawnIconPadding
+                      : DabblerSpacing.space6) +
+                  DabblerSizing.borderDefault,
+            )
+          : DabblerButton.paddingFor(widget.size),
       width: isFull
           ? (widget.fullWidth ? double.infinity : DabblerButton.fullWidthPx)
           : (widget.fullWidth || isBlock ? double.infinity : null),

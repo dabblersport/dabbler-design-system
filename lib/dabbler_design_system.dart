@@ -340,6 +340,7 @@ export 'src/surfaces/badge.dart';
 export 'src/surfaces/listing_tag.dart';
 export 'src/surfaces/map_placeholder.dart';
 export 'src/surfaces/badge_gallery.dart';
+export 'src/surfaces/profile_pill.dart';
 export 'src/surfaces/icon_stack.dart';
 export 'src/surfaces/icon_tile.dart';
 export 'src/surfaces/icon_tile_gallery.dart';

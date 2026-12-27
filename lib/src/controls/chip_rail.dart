@@ -102,9 +102,13 @@ class DabblerChipRail extends StatefulWidget {
     this.padding = EdgeInsetsDirectional.zero,
     this.fade = true,
     this.controller,
+    this.hairlineOutside = false,
     double? gap,
   }) : assert(rows == 1 || rows == 2, 'a chip rail has one or two rows'),
        railGap = gap ?? DabblerChipRail.gap;
+
+  /// See [DabblerChip.hairlineOutside].
+  final bool hairlineOutside;
 
   /// The chips, in reading order.
   final List<DabblerChipRailItem> items;
@@ -276,6 +280,7 @@ class DabblerChipRailState extends State<DabblerChipRail> {
         accent: item.accent,
         dot: item.dot,
         size: widget.size,
+        hairlineOutside: widget.hairlineOutside,
       ),
     );
   }

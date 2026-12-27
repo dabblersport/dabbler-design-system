@@ -160,7 +160,16 @@ class DabblerChip extends StatefulWidget {
     this.emoji,
     this.emojiSize,
     this.labelWeight,
+    this.hairlineOutside = false,
+    this.tight = false,
   });
+
+  /// The [compact] tag at the Profiles frame's `padding:7px 12px` (KAN-1113).
+  final bool tight;
+
+  /// Adds the hairline to the large chip's inline padding, as CSS does, so the
+  /// pill is the frame's width (KAN-1113).
+  final bool hairlineOutside;
 
   /// A static selection tag for the Create Post composer (KAN-457): the
   /// regular chip — 40 tall, 15/20 medium label, `9 15` padding inside the
@@ -466,11 +475,21 @@ class _DabblerChipState extends State<DabblerChip> {
   static const double _regularVertical =
       DabblerChip.verticalPadding + DabblerSizing.borderDefault;
 
+  double get _compactVertical => widget.tight
+      ? DabblerChip.denseVerticalPadding
+      : DabblerChip.compactVerticalPadding;
+
+  double get _compactHorizontal => widget.tight
+      ? DabblerSpacing.space4
+      : DabblerChip.compactHorizontalPadding;
+
   double get _inlinePadding => switch (widget.size) {
     DabblerChipSize.small => DabblerChip.smallHorizontalPadding,
     DabblerChipSize.regular =>
       DabblerChip.horizontalPadding + DabblerSizing.borderDefault,
-    DabblerChipSize.large => DabblerChip.horizontalPadding,
+    DabblerChipSize.large =>
+      DabblerChip.horizontalPadding +
+          (widget.hairlineOutside ? DabblerSizing.borderDefault : 0),
   };
 
   TextStyle _sizedLabelStyle(
@@ -760,21 +779,21 @@ class _DabblerChipState extends State<DabblerChip> {
                   : widget.dense
                   ? DabblerChip.denseVerticalPadding
                   : widget.compact
-                  ? DabblerChip.compactVerticalPadding
+                  ? _compactVertical
                   : (pillHeight != null ? 0 : _regularVertical),
               bottom: widget.tag
                   ? DabblerChip.tagVerticalPadding
                   : widget.dense
                   ? DabblerChip.denseVerticalPadding
                   : widget.compact
-                  ? DabblerChip.compactVerticalPadding
+                  ? _compactVertical
                   : (pillHeight != null ? 0 : _regularVertical),
               start: widget.tag
                   ? DabblerChip.tagHorizontalPadding
                   : widget.dense
                   ? DabblerChip.denseHorizontalPadding
                   : widget.compact
-                  ? DabblerChip.compactHorizontalPadding
+                  ? _compactHorizontal
                   : _inlinePadding,
               // The remove box absorbs the trailing padding — see [onRemove].
               end: removable
@@ -784,7 +803,7 @@ class _DabblerChipState extends State<DabblerChip> {
                         : widget.dense
                         ? DabblerChip.denseHorizontalPadding
                         : widget.compact
-                        ? DabblerChip.compactHorizontalPadding
+                        ? _compactHorizontal
                         : _inlinePadding),
             ),
       child: pillHeight == null

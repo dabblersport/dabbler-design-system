@@ -148,6 +148,9 @@ class DabblerEmptyState extends StatelessWidget {
     this.action,
     this.plainWell = false,
     this.iconSize,
+    this.iconColor,
+    this.radius,
+    this.feed = false,
   }) : tone = DabblerEmptyStateTone.neutral,
        actions = null,
        onRetry = null,
@@ -174,6 +177,9 @@ class DabblerEmptyState extends StatelessWidget {
        iconWidget = null,
        action = null,
        plainWell = false,
+       iconColor = null,
+       radius = null,
+       feed = false,
        iconSize = null,
        onRetry = null,
        retryLabel = null;
@@ -201,6 +207,9 @@ class DabblerEmptyState extends StatelessWidget {
        iconWidget = null,
        action = null,
        plainWell = false,
+       iconColor = null,
+       radius = null,
+       feed = false,
        iconSize = null;
 
   /// The Classes empty answer (`Classes & Courses.dc.html` 1C) on
@@ -213,6 +222,21 @@ class DabblerEmptyState extends StatelessWidget {
   /// The glyph's size in the 45 well; null is [DabblerSizing.iconMd]. The
   /// Profiles sections draw it at [sectionGlyph].
   final double? iconSize;
+
+  /// The glyph's colour in place of the muted ink (KAN-1113). A glyph only:
+  /// it never paints the copy. An error glyph keeps the error colour.
+  final Color? iconColor;
+
+  /// The [DabblerEmptyStateSize.inline] card's corner in place of the card's
+  /// own; the Profiles frame draws `--radius-lg` (KAN-1113).
+  final double? radius;
+
+  /// The Profiles frames' empty feed tab: [DabblerEmptyStateSize.plain] with
+  /// `padding:60px 36px`, 9 between the parts and the 14/19 muted copy.
+  final bool feed;
+
+  /// The empty feed tab's block padding, `60px`.
+  static const double feedPaddingBlock = DabblerSpacing.space9 * 2;
 
   /// The Profiles section well's glyph — `size="21"` (`Profiles.dc.html:280`).
   static const double sectionGlyph = 21;
@@ -381,8 +405,8 @@ class DabblerEmptyState extends StatelessWidget {
 
     return switch (size) {
       DabblerEmptyStateSize.plain => Padding(
-        padding: const EdgeInsetsDirectional.symmetric(
-          vertical: DabblerSpacing.space11,
+        padding: EdgeInsetsDirectional.symmetric(
+          vertical: feed ? feedPaddingBlock : DabblerSpacing.space11,
           horizontal: DabblerSpacing.space10,
         ),
         child: Center(child: content),
@@ -395,6 +419,7 @@ class DabblerEmptyState extends StatelessWidget {
       ),
       DabblerEmptyStateSize.inline => DabblerCard(
         variant: DabblerCardVariant.white,
+        radius: radius,
         padding: inlinePadding,
         child: content,
       ),
@@ -466,7 +491,11 @@ class DabblerEmptyState extends StatelessWidget {
   Widget _content(DabblerColors colors, TextDirection direction) {
     final bool page = size == DabblerEmptyStateSize.page;
     final bool listing = size == DabblerEmptyStateSize.listing;
-    final double step = listing ? listingGap : gap;
+    final double step = listing
+        ? listingGap
+        : feed
+        ? DabblerSpacing.space3
+        : gap;
     final List<Widget> children = <Widget>[];
 
     void add(Widget child, {double? space}) {
@@ -476,7 +505,9 @@ class DabblerEmptyState extends StatelessWidget {
     }
 
     if (size == DabblerEmptyStateSize.plain && icon != null) {
-      add(DabblerIcon(icon!, size: 42, color: colors.textTertiary));
+      add(
+        DabblerIcon(icon!, size: 42, color: iconColor ?? colors.textTertiary),
+      );
     } else if (icon != null || iconWidget != null) {
       add(_well(colors));
     }
@@ -509,7 +540,7 @@ class DabblerEmptyState extends StatelessWidget {
             ? DabblerType.smallRelaxed
                   .resolveForDirection(direction)
                   .copyWith(color: colors.textSecondary)
-            : size == DabblerEmptyStateSize.plain
+            : size == DabblerEmptyStateSize.plain && !feed
             ? DabblerType.footnote
                   .resolveForDirection(direction)
                   .copyWith(color: colors.textSecondary)
@@ -598,7 +629,9 @@ class DabblerEmptyState extends StatelessWidget {
     }
     final Color fill = error ? colors.error.surface : colors.bgPrimary;
     final Color line = error ? colors.error.surface : colors.bgTertiary;
-    final Color ink = error ? colors.error.strong : colors.textTertiary;
+    final Color ink = error
+        ? colors.error.strong
+        : iconColor ?? colors.textTertiary;
     // `width: 45; height: 45` is the content box; the hairline adds to it.
     return Container(
       width: wellSide + 2 * DabblerSizing.borderDefault,

@@ -277,8 +277,8 @@ class DabblerNavigationTopBar extends StatelessWidget {
     this.heroTint = false,
     this.heroTone = DabblerNavigationHeroTone.brand,
     this.centerTitle = false,
+    this.metrics = DabblerFeedMetrics.touch,
   }) : _titled = true,
-       metrics = DabblerFeedMetrics.touch,
        avatarSeed = defaultAvatarSeed,
        avatarBadge = null,
        onAvatarPressed = null,
@@ -297,6 +297,27 @@ class DabblerNavigationTopBar extends StatelessWidget {
   final DabblerFeedMetrics metrics;
 
   bool get _drawn => !isTitled && metrics == DabblerFeedMetrics.drawn;
+
+  /// The inner header as the Profiles frame draws it (KAN-1113): a bare 20
+  /// back glyph with no disc, 20 action glyphs, `padding:6px 18px 12px` round
+  /// 40 boxes. The touch metrics are unchanged.
+  bool get _drawnTitled => isTitled && metrics == DabblerFeedMetrics.drawn;
+
+  // The 45 target outgrows the frame's 40 box by this much on each side; the
+  // padding round it gives the same back, so nothing painted moves.
+  static const double _drawnBleed =
+      (DabblerSizing.touchTargetMin - backButtonSide) / 2;
+
+  static const double _drawnTitledHeight =
+      DabblerSpacing.space2 + backButtonSide + DabblerSpacing.space4;
+
+  static const EdgeInsetsDirectional _drawnTitledPadding =
+      EdgeInsetsDirectional.fromSTEB(
+        DabblerSpacing.space6 - _drawnBleed,
+        DabblerSpacing.space2 - _drawnBleed,
+        DabblerSpacing.space6 - _drawnBleed,
+        DabblerSpacing.space4 - _drawnBleed,
+      );
 
   /// The back button's default accessible name.
   static const String defaultBackLabel = 'Back';
@@ -516,17 +537,19 @@ class DabblerNavigationTopBar extends StatelessWidget {
           );
 
     Widget bar = Container(
-      height: barHeight,
+      height: _drawnTitled ? _drawnTitledHeight : barHeight,
       // Horizontal only. [barPadding]'s vertical 12 is claimable space, not a
       // wall — see [barHeight]. Applying it here would box the row into
       // 62 - 24 = 38 and crush the 45-tall [actionTarget] back to 38, which is
       // the very clipping the old minimum was invented to avoid. Nothing
       // painted moves: the tallest drawn thing is the 22px glyph in its 28px
       // line box, and the row centres it either way.
-      padding: EdgeInsetsDirectional.only(
-        start: barPadding.start,
-        end: barPadding.end,
-      ),
+      padding: _drawnTitled
+          ? _drawnTitledPadding
+          : EdgeInsetsDirectional.only(
+              start: barPadding.start,
+              end: barPadding.end,
+            ),
       decoration: BoxDecoration(
         // `backgroundColor: 'var(--neutral-100)'`, which is `--surface-page`
         // (`tokens/colors.css:32`).
@@ -673,7 +696,7 @@ class DabblerNavigationTopBar extends StatelessWidget {
     }
     final VoidCallback? onPressed = action.loading ? null : action.onPressed;
     final bool drawn = _drawn;
-    final Size target = drawn
+    final Size target = drawn || _drawnTitled
         ? const Size.square(DabblerSizing.touchTargetMin)
         : actionTarget;
     final Widget glyphBody = SizedBox(
@@ -696,7 +719,11 @@ class DabblerNavigationTopBar extends StatelessWidget {
                   action.icon,
                   weight: action.weight,
                   // `size={22}` — transcribed, see [actionGlyphSize].
-                  size: drawn ? DabblerSizing.iconMd : actionGlyphSize,
+                  size: drawn
+                      ? DabblerSizing.iconMd
+                      : _drawnTitled
+                      ? backGlyphSize
+                      : actionGlyphSize,
                   // `color: 'var(--neutral-900)'` — `--ink`, i.e. textPrimary —
                   // unless the action asks for the brand or the subtle ink.
                   color: switch (action.tone) {
@@ -852,7 +879,7 @@ class DabblerNavigationTopBar extends StatelessWidget {
                         child: Container(
                           width: backButtonSide,
                           height: backButtonSide,
-                          decoration: plain
+                          decoration: plain || _drawnTitled
                               ? null
                               : BoxDecoration(
                                   // `background:var(--surface-card);
@@ -885,7 +912,11 @@ class DabblerNavigationTopBar extends StatelessWidget {
             ),
           ),
           // `gap:9px` between the header's children.
-          const SizedBox(width: DabblerSpacing.space3),
+          SizedBox(
+            width: _drawnTitled
+                ? DabblerSpacing.space3 - _drawnBleed
+                : DabblerSpacing.space3,
+          ),
         ],
         Expanded(
           child:

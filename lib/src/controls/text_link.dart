@@ -116,7 +116,12 @@ class DabblerTextLink extends StatelessWidget {
     this.underline = true,
     this.trailingIcon,
     this.muted = false,
+    this.alignment = Alignment.center,
   });
+
+  /// Where the label sits in the 45 target when it is narrower (KAN-1113):
+  /// a trailing link lines up with the page edge.
+  final AlignmentGeometry alignment;
 
   /// `text-underline-offset: 2px` (`Auth and Onboarding.dc.html:129`) has no
   /// Flutter equivalent; the underline is the text's own decoration.
@@ -237,7 +242,12 @@ class DabblerTextLink extends StatelessWidget {
           minHeight: DabblerSizing.touchTargetMin,
           minWidth: DabblerSizing.touchTargetMin,
         ),
-        child: Align(widthFactor: 1, heightFactor: 1, child: text),
+        child: Align(
+          alignment: alignment,
+          widthFactor: 1,
+          heightFactor: 1,
+          child: text,
+        ),
       );
     }
 

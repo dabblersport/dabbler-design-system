@@ -4,6 +4,7 @@ import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
+import '../tokens/dabbler_home_frame.dart';
 import '../tokens/dabbler_type.dart';
 
 /// CounterLink — a bold figure beside a muted caption (`412 Followers`), as
@@ -20,7 +21,15 @@ class DabblerCounterLink extends StatefulWidget {
     required this.value,
     required this.label,
     this.onTap,
+    this.metrics = DabblerFeedMetrics.touch,
   });
+
+  /// [DabblerFeedMetrics.drawn] sets the caption as the Profiles frame draws
+  /// it (KAN-1113): muted, 5 from a 16/21 figure. The 45 target is unchanged.
+  final DabblerFeedMetrics metrics;
+
+  /// The frame's `gap:5px`.
+  static const double drawnGap = 5;
 
   /// The figure (already formatted).
   final String value;
@@ -43,6 +52,7 @@ class _DabblerCounterLinkState extends State<DabblerCounterLink> {
   Widget build(BuildContext context) {
     final DabblerColors colors = DabblerColors.of(context);
     final TextDirection dir = Directionality.of(context);
+    final bool drawn = widget.metrics == DabblerFeedMetrics.drawn;
     final Widget content = Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -50,19 +60,23 @@ class _DabblerCounterLinkState extends State<DabblerCounterLink> {
       children: <Widget>[
         Text(
           widget.value,
-          style: DabblerType.headline
+          style: (drawn ? DabblerType.body : DabblerType.headline)
               .resolveForDirection(dir)
               .copyWith(
                 color: colors.textPrimary,
                 fontWeight: DabblerType.bold,
               ),
         ),
-        const SizedBox(width: DabblerSpacing.space2),
+        SizedBox(
+          width: drawn ? DabblerCounterLink.drawnGap : DabblerSpacing.space2,
+        ),
         Text(
           widget.label,
           style: DabblerType.footnote
               .resolveForDirection(dir)
-              .copyWith(color: colors.textSecondary),
+              .copyWith(
+                color: drawn ? colors.textTertiary : colors.textSecondary,
+              ),
         ),
       ],
     );
