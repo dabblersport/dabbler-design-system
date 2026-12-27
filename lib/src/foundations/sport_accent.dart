@@ -103,6 +103,11 @@ class DabblerSportAccent {
   /// [tennis].
   static const DabblerSportAccent socialRamp = tennis;
 
+  /// The `active` ramp as an accent — the Partner profile's Classes & courses
+  /// box (`Profiles.dc.html` `partnerBoxes`, `bg: var(--active-p-600)`). The
+  /// same colours as [basketball].
+  static const DabblerSportAccent activeRamp = basketball;
+
   /// The accent for a kebab-case sport [key] (`padel`, `table-tennis`), or
   /// [all] for null, an unknown key, or a sport the frames do not colour.
   static DabblerSportAccent of(String? key) => switch (key) {

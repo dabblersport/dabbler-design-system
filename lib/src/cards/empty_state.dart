@@ -151,6 +151,7 @@ class DabblerEmptyState extends StatelessWidget {
     this.iconColor,
     this.radius,
     this.feed = false,
+    this.snugAction = false,
   }) : tone = DabblerEmptyStateTone.neutral,
        actions = null,
        onRetry = null,
@@ -180,6 +181,7 @@ class DabblerEmptyState extends StatelessWidget {
        iconColor = null,
        radius = null,
        feed = false,
+       snugAction = false,
        iconSize = null,
        onRetry = null,
        retryLabel = null;
@@ -210,6 +212,7 @@ class DabblerEmptyState extends StatelessWidget {
        iconColor = null,
        radius = null,
        feed = false,
+       snugAction = false,
        iconSize = null;
 
   /// The Classes empty answer (`Classes & Courses.dc.html` 1C) on
@@ -234,6 +237,11 @@ class DabblerEmptyState extends StatelessWidget {
   /// The Profiles frames' empty feed tab: [DabblerEmptyStateSize.plain] with
   /// `padding:60px 36px`, 9 between the parts and the 14/19 muted copy.
   final bool feed;
+
+  /// Sets [action] at the column's own [gap], without the extra [actionGap]:
+  /// the new Partner card of `Profiles.dc.html` (KAN-1115), whose action is
+  /// the row of its two starts, Create class and Add venue.
+  final bool snugAction;
 
   /// The empty feed tab's block padding, `60px`.
   static const double feedPaddingBlock = DabblerSpacing.space9 * 2;
@@ -568,7 +576,16 @@ class DabblerEmptyState extends StatelessWidget {
                 tone: DabblerButtonTone.secondary,
                 onPressed: onRetry,
               ));
-    if (act != null) add(act, space: listing ? listingGap : gap + actionGap);
+    if (act != null) {
+      add(
+        act,
+        space: listing
+            ? listingGap
+            : snugAction
+            ? gap
+            : gap + actionGap,
+      );
+    }
 
     return Column(
       mainAxisSize: MainAxisSize.min,

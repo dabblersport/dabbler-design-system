@@ -57,6 +57,7 @@ class DabblerProfileRow extends StatefulWidget {
     this.lead,
     this.leadCaption,
     this.captionFirst = false,
+    this.kind,
     this.tag,
     this.tone = DabblerProfileRowTone.neutral,
     this.onTap,
@@ -79,6 +80,10 @@ class DabblerProfileRow extends StatefulWidget {
 
   /// Draws [leadCaption] above [lead] (the games rows' weekday over day).
   final bool captionFirst;
+
+  /// A small accent pill right after the title, naming the row's kind
+  /// (`Course`) — `Profiles.dc.html` partner frames, `r.kind` (KAN-1115).
+  final String? kind;
 
   /// The trailing tag pill's label.
   final String? tag;
@@ -133,6 +138,12 @@ class DabblerProfileRow extends StatefulWidget {
 
   /// The tag pill's inline padding — `padding: 5px 10px`.
   static const double tagPaddingInline = 10;
+
+  /// The kind pill's block padding — `padding: 2px 8px`.
+  static const double kindPaddingBlock = 2;
+
+  /// The kind pill's inline padding — `padding: 2px 8px`.
+  static const double kindPaddingInline = 8;
 
   /// The lead figure's line height — `20px/24px` (`:216`).
   static const double leadFigureLineHeight = 24;
@@ -300,6 +311,15 @@ class _DabblerProfileRowState extends State<DabblerProfileRow> {
             ),
           );
 
+    final Widget title = Text(
+      widget.title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: DabblerType.subheadline
+          .resolveForDirection(dir)
+          .copyWith(color: ink, fontWeight: DabblerType.semibold),
+    );
+
     final Widget body = Row(
       children: <Widget>[
         if (iconTile != null) ...<Widget>[
@@ -315,14 +335,20 @@ class _DabblerProfileRowState extends State<DabblerProfileRow> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text(
-                widget.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: DabblerType.subheadline
-                    .resolveForDirection(dir)
-                    .copyWith(color: ink, fontWeight: DabblerType.semibold),
-              ),
+              if (widget.kind == null)
+                title
+              else
+                Row(
+                  children: <Widget>[
+                    Flexible(child: title),
+                    const SizedBox(width: DabblerSpacing.space2),
+                    _KindPill(
+                      label: widget.kind!,
+                      colors: colors,
+                      direction: dir,
+                    ),
+                  ],
+                ),
               if (widget.subtitle != null) ...<Widget>[
                 const SizedBox(height: DabblerProfileRow.textGap),
                 Text(
@@ -381,6 +407,7 @@ class _DabblerProfileRowState extends State<DabblerProfileRow> {
         widget.semanticLabel ??
         <String>[
           widget.title,
+          if (widget.kind != null) widget.kind!,
           if (widget.subtitle != null) widget.subtitle!,
           if (widget.tag != null) widget.tag!,
         ].join(', ');
@@ -476,6 +503,45 @@ class _TagPill extends StatelessWidget {
             .resolveForDirection(direction)
             .copyWith(
               color: colors.textSecondary,
+              fontWeight: DabblerType.semibold,
+            ),
+      ),
+    ),
+  );
+}
+
+/// The kind pill after the title: the accent tile's pale ground and ink,
+/// 11/15 600, no hairline (`Profiles.dc.html` partner frames, `r.kind`).
+class _KindPill extends StatelessWidget {
+  const _KindPill({
+    required this.label,
+    required this.colors,
+    required this.direction,
+  });
+
+  final String label;
+  final DabblerColors colors;
+  final TextDirection direction;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: colors.tileAccentTone.surface,
+      borderRadius: DabblerRadius.pillAll,
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        vertical: DabblerProfileRow.kindPaddingBlock,
+        horizontal: DabblerProfileRow.kindPaddingInline,
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        softWrap: false,
+        style: DabblerType.caption2
+            .resolveForDirection(direction)
+            .copyWith(
+              color: colors.tileAccentTone.ink,
               fontWeight: DabblerType.semibold,
             ),
       ),
