@@ -47,10 +47,14 @@ class DabblerPageHeaderButton extends StatelessWidget {
     required this.icon,
     required this.semanticLabel,
     this.onPressed,
+    this.mirrorInRtl = false,
   });
 
   /// The glyph's name — `arrow-circle-left`.
   final String icon;
+
+  /// Flips a directional glyph under right-to-left text.
+  final bool mirrorInRtl;
 
   /// The accessible name.
   final String semanticLabel;
@@ -78,6 +82,7 @@ class DabblerPageHeaderButton extends StatelessWidget {
         icon,
         size: DabblerPageHeader.actionIconSize,
         color: enabled ? colors.textPrimary : colors.textTertiary,
+        mirrorInRtl: mirrorInRtl,
       ),
     );
     return DabblerExpandedHitArea(
@@ -125,7 +130,7 @@ class DabblerPageHeaderButton extends StatelessWidget {
 ///
 /// | Part | Here |
 /// |---|---|
-/// | title, display 28/34 | [DabblerType.title1] |
+/// | title, display 28/34 | [titleStyle], [DabblerType.title1] |
 /// | location row: bold `location` glyph in brand, caption, `arrow-circle-down` | [locationLabel] row; absent when [locationLabel] is null |
 /// | actions, 40 circles in a 1px hairline (42), gap 6 | a [actionDiameter] `--surface-card` circle with a 45 hit-test-only target |
 /// | count badge on an action, 18 brand pill at -3/-3 | [badgeKey], `--color-brand-primary` with on-brand 11 600 |
@@ -150,10 +155,15 @@ class DabblerPageHeader extends StatelessWidget {
     this.actions = const <DabblerPageHeaderAction>[],
     this.safeArea = true,
     this.contentPadding,
+    this.titleStyle = DabblerType.title1,
   });
 
   /// The screen title.
   final String title;
+
+  /// The title's step: `28/34` on the listings, [DabblerType.displayPage]
+  /// (`28/35`) on Classes.
+  final DabblerTypeStyle titleStyle;
 
   /// The current location, already localised. Null hides the row.
   final String? locationLabel;
@@ -203,6 +213,16 @@ class DabblerPageHeader extends StatelessWidget {
         10,
       );
 
+  /// The Classes title row — the header block pads `6 18 0` and the row
+  /// carries `margin-bottom: 10` (`Classes & Courses.dc.html` 1A, 1B).
+  static const EdgeInsetsDirectional classesPadding =
+      EdgeInsetsDirectional.fromSTEB(
+        DabblerSpacing.space6,
+        DabblerSpacing.space2,
+        DabblerSpacing.space6,
+        10,
+      );
+
   /// The badge's minimum width, keeping a single digit round.
   static const double badgeMinWidth = DabblerSizing.iconSm;
 
@@ -224,6 +244,19 @@ class DabblerPageHeader extends StatelessWidget {
   /// The location row's gap — `gap: 4px`.
   static const double locationGap = 4;
 
+  /// The location row's width — `max-width: min(190px, 100%)`.
+  static const double locationMaxWidth = 190;
+
+  /// What the title block keeps before the action row's own 6 gap: the frames
+  /// leave 9 between them (`margin-left: 9px` on Listings,
+  /// `margin-inline-end: 3px` on Classes).
+  static const double titleInset = DabblerSpacing.space1;
+
+  /// Finds the location row in a test.
+  static const Key locationKey = ValueKey<String>(
+    'dabbler-page-header-location',
+  );
+
   /// Finds the count badge in a test.
   static const Key badgeKey = ValueKey<String>('dabbler-page-header-badge');
 
@@ -241,10 +274,10 @@ class DabblerPageHeader extends StatelessWidget {
         Flexible(
           child: DabblerText(
             locationLabel!,
-            // `11/14 500` (`Listings.dc.html:70`) — `.t-tag-tight` at medium.
+            // `11/14 500` in `--muted` (`Listings.dc.html:70`, Classes 1A).
             style: DabblerType.tagTight,
             weight: DabblerTextWeight.medium,
-            tone: DabblerTextTone.secondary,
+            tone: DabblerTextTone.tertiary,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -253,7 +286,7 @@ class DabblerPageHeader extends StatelessWidget {
         DabblerIcon(
           'arrow-circle-down',
           size: DabblerSizing.iconXs,
-          color: colors.textSecondary,
+          color: colors.textTertiary,
         ),
       ],
     );
@@ -278,7 +311,6 @@ class DabblerPageHeader extends StatelessWidget {
 
   Widget _action(BuildContext context, DabblerPageHeaderAction a) {
     final DabblerColors colors = DabblerColors.of(context);
-    final TextDirection direction = Directionality.of(context);
     final bool enabled = a.onPressed != null;
     // `width: 40px; height: 40px` inside a 1px `--outline-card` hairline on
     // `--surface-card`, `--radius-pill` (`Listings.dc.html:77-85`): a 42
@@ -344,7 +376,7 @@ class DabblerPageHeader extends StatelessWidget {
                 '${a.count}',
                 maxLines: 1,
                 style: DabblerType.tag
-                    .resolveForDirection(direction)
+                    .resolveIn(context)
                     .copyWith(color: colors.onBrand),
               ),
             ),
@@ -365,19 +397,31 @@ class DabblerPageHeader extends StatelessWidget {
         spacing: DabblerSpacing.space2,
         children: <Widget>[
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              spacing: DabblerSpacing.space1,
-              children: <Widget>[
-                DabblerText(
-                  title,
-                  style: DabblerType.title1,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (locationLabel != null) _location(context, colors),
-              ],
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(
+                end: actions.isEmpty ? 0 : titleInset,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                spacing: DabblerSpacing.space1,
+                children: <Widget>[
+                  DabblerText(
+                    title,
+                    style: titleStyle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (locationLabel != null)
+                    ConstrainedBox(
+                      key: locationKey,
+                      constraints: const BoxConstraints(
+                        maxWidth: locationMaxWidth,
+                      ),
+                      child: _location(context, colors),
+                    ),
+                ],
+              ),
             ),
           ),
           for (final DabblerPageHeaderAction a in actions) _action(context, a),

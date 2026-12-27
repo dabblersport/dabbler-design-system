@@ -54,6 +54,8 @@ _pinned = <String, (double, double, double, FontWeight, DabblerTypeRole)>{
   'displaySport': (60, 60, 60, FontWeight.w400, DabblerTypeRole.display),
   'displayPhoto': (30, 34, 34, FontWeight.w400, DabblerTypeRole.display),
   'displayNote': (18, 22, 22, FontWeight.w400, DabblerTypeRole.display),
+  'displayPage': (28, 35, 35, FontWeight.w400, DabblerTypeRole.display),
+  'figureRelaxed': (18, 25, 25, FontWeight.w700, DabblerTypeRole.sans),
   'itemTitle': (16, 22, 22, FontWeight.w600, DabblerTypeRole.sans),
   'footnoteCopy': (13, 19, 19, FontWeight.w400, DabblerTypeRole.sans),
 };

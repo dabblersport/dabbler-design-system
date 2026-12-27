@@ -217,7 +217,7 @@ class DabblerText extends StatelessWidget {
   /// Keeps [style]'s Latin size and leading in right-to-left text
   /// ([DabblerTypeStyle.resolveDrawn]), for a frame that writes one inline
   /// size for both scripts. Default false: Arabic takes the ramp's own size
-  /// (Latin less 0.9) and leading.
+  /// (Latin less 0.9) and leading, unless a [DabblerDrawnType] is above.
   final bool drawnSize;
 
   /// The resolved [TextStyle] for [style], [weight] and [tone] in [context].
@@ -231,15 +231,40 @@ class DabblerText extends StatelessWidget {
     DabblerTextTone tone = DabblerTextTone.primary,
     bool drawnSize = false,
   }) {
-    final TextDirection direction =
-        Directionality.maybeOf(context) ?? TextDirection.ltr;
     final Color? color = tone == DabblerTextTone.inherit
         ? DefaultTextStyle.of(context).style.color
         : tone.colorIn(DabblerColors.of(context));
     final TextStyle resolved = drawnSize
-        ? style.resolveDrawn(direction)
-        : style.resolveForDirection(direction);
+        ? style.resolveDrawn(
+            Directionality.maybeOf(context) ?? TextDirection.ltr,
+          )
+        : style.resolveIn(context);
     return resolved.copyWith(color: color, fontWeight: weight?.fontWeight);
+  }
+
+  /// The [Flexible.flex] that makes sibling one-line texts of a [Row] shrink as
+  /// CSS flex items do: each by its own natural width, so none is cut while
+  /// the line has room for all.
+  static int flexOf(
+    BuildContext context,
+    String data, {
+    DabblerTypeStyle style = DabblerType.body,
+    DabblerTextWeight? weight,
+  }) {
+    final TextPainter painter = TextPainter(
+      text: TextSpan(
+        text: DabblerType.toWesternDigits(data),
+        style: DefaultTextStyle.of(
+          context,
+        ).style.merge(resolveStyle(context, style: style, weight: weight)),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final int flex = painter.width.ceil();
+    painter.dispose();
+    return flex < 1 ? 1 : flex;
   }
 
   @override

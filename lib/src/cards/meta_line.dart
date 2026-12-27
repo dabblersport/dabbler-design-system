@@ -92,11 +92,10 @@ class DabblerMetaLine extends StatelessWidget {
     ];
     if (facts.isEmpty) return const SizedBox.shrink();
     final DabblerColors colors = this.colors ?? DabblerColors.of(context);
-    final TextDirection direction = Directionality.of(context);
     final bool compact = size == DabblerMetaLineSize.compact;
     final TextStyle base =
         (compact ? DabblerType.caption1 : DabblerType.footnote)
-            .resolveForDirection(direction)
+            .resolveIn(context)
             .copyWith(color: colors.textSecondary);
     final Color subtle = colors.markSubtle;
     final List<Widget> children = <Widget>[

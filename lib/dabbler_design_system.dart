@@ -51,6 +51,7 @@ library;
 
 export 'src/calendar/calendar.dart';
 export 'src/calendar/calendar_day_cell.dart';
+export 'src/calendar/calendar_weekdays.dart';
 export 'src/calendar/calendar_day_status.dart';
 export 'src/calendar/time_picker.dart';
 export 'src/calendar/calendar_gallery.dart';
@@ -64,6 +65,7 @@ export 'src/cards/card_event_result.dart';
 export 'src/cards/card_event_result_gallery.dart';
 export 'src/cards/card_event_listing.dart';
 export 'src/cards/card_venue.dart';
+export 'src/cards/class_frame.dart';
 export 'src/cards/meta_line.dart';
 export 'src/feedback/listing_skeleton.dart';
 export 'src/cards/card_game.dart';

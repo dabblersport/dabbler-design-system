@@ -20,8 +20,7 @@ import 'calendar.dart';
 /// | today | none | 1.5 brand | 700, `--ink` | brand / success |
 /// | selected | brand | none | 700, on-brand | on-brand / on-brand |
 ///
-/// \* `--subtle` is not allowed as a text colour in this system (D-003(a));
-/// [DabblerColors.textTertiary] (`--muted`) stands in for it.
+/// \* [DabblerColors.markSubtle] — the frame's own colour for a past day.
 ///
 /// ```dart
 /// DabblerCalendar(
@@ -93,18 +92,17 @@ class DabblerCalendarDayCell extends StatelessWidget {
   }) => day.selected
       ? colors.onBrand
       : muted || day.outside
-      ? colors.textTertiary
+      ? colors.markSubtle
       : colors.brandPrimary;
 
   @override
   Widget build(BuildContext context) {
     final DabblerColors colors = DabblerColors.of(context);
-    final TextDirection direction = Directionality.of(context);
     final bool strong = day.selected || day.isToday;
     final Color ink = day.selected
         ? colors.onBrand
         : muted || day.outside
-        ? colors.textTertiary
+        ? colors.markSubtle
         : colors.textPrimary;
     final Color markColor = markColorOf(colors, day, muted: muted);
     return SizedBox(
@@ -133,7 +131,7 @@ class DabblerCalendarDayCell extends StatelessWidget {
                       DabblerType.toWesternDigits('${day.date.day}'),
                       maxLines: 1,
                       style: DabblerType.smallCompact
-                          .resolveForDirection(direction)
+                          .resolveIn(context)
                           .copyWith(
                             color: ink,
                             fontWeight: strong

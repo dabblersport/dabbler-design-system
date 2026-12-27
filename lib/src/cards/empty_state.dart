@@ -370,11 +370,12 @@ class DabblerEmptyState extends StatelessWidget {
           .copyWith(fontWeight: DabblerType.semibold),
   };
 
-  /// [DabblerEmptyStateSize.listing]'s padding — `padding: 36px 24px`.
+  /// [DabblerEmptyStateSize.listing]'s padding — `padding: 36px 24px` inside
+  /// the card's 1px hairline.
   static const EdgeInsetsDirectional listingPadding =
       EdgeInsetsDirectional.symmetric(
-        vertical: DabblerSpacing.space10,
-        horizontal: DabblerSpacing.space8,
+        vertical: DabblerSpacing.space10 + DabblerSizing.borderDefault,
+        horizontal: DabblerSpacing.space8 + DabblerSizing.borderDefault,
       );
 
   /// [DabblerEmptyStateSize.listing]'s gap — `gap: 15px`.
@@ -409,7 +410,7 @@ class DabblerEmptyState extends StatelessWidget {
     final DabblerColors colors = DabblerColors.of(context);
     final TextDirection direction = Directionality.of(context);
     if (actions != null) return _filtered(colors, direction);
-    final Widget content = _content(colors, direction);
+    final Widget content = _content(context, colors, direction);
 
     return switch (size) {
       DabblerEmptyStateSize.plain => Padding(
@@ -496,7 +497,11 @@ class DabblerEmptyState extends StatelessWidget {
 
   /// Well, title, copy and action — identical at both sizes bar the title step
   /// and the copy's measure.
-  Widget _content(DabblerColors colors, TextDirection direction) {
+  Widget _content(
+    BuildContext context,
+    DabblerColors colors,
+    TextDirection direction,
+  ) {
     final bool page = size == DabblerEmptyStateSize.page;
     final bool listing = size == DabblerEmptyStateSize.listing;
     final double step = listing
@@ -525,10 +530,11 @@ class DabblerEmptyState extends StatelessWidget {
         Text(
           title!,
           textAlign: TextAlign.center,
-          style: titleStyleFor(
-            size,
-            direction,
-          ).copyWith(color: colors.textPrimary),
+          style:
+              (listing
+                      ? DabblerType.title3.resolveIn(context)
+                      : titleStyleFor(size, direction))
+                  .copyWith(color: colors.textPrimary),
         ),
       );
     }
@@ -542,11 +548,11 @@ class DabblerEmptyState extends StatelessWidget {
         // plain keeps the footnote in the secondary ink.
         style: listing && plainWell
             ? DabblerType.smallTight
-                  .resolveForDirection(direction)
+                  .resolveIn(context)
                   .copyWith(color: colors.textTertiary)
             : listing
             ? DabblerType.smallRelaxed
-                  .resolveForDirection(direction)
+                  .resolveIn(context)
                   .copyWith(color: colors.textSecondary)
             : size == DabblerEmptyStateSize.plain && !feed
             ? DabblerType.footnote

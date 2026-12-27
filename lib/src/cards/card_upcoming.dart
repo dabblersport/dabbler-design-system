@@ -162,6 +162,13 @@ class DabblerCardUpcoming extends StatelessWidget {
   static const double ringUnitSize = 8;
   static const double ringUnitLeading = 9;
 
+  /// The date-first tile's countdown — a `17/18` number over a `9/11` unit
+  /// (`Listings.dc.html:119-137`, Classes 1A one upcoming).
+  static const double dateValueSize = 17;
+  static const double dateValueLeading = 18;
+  static const double dateUnitSize = 9;
+  static const double dateUnitLeading = 11;
+
   /// A tick's length — `height: 7px`.
   static const double tickLength = 7;
 
@@ -245,7 +252,7 @@ class DabblerCardUpcoming extends StatelessWidget {
             Text(
               DabblerType.toWesternDigits(countdownValue),
               style: DabblerType.displayLabel
-                  .resolveForDirection(Directionality.of(context))
+                  .resolveIn(context)
                   .copyWith(
                     color: ink.textPrimary,
                     height:
@@ -256,7 +263,7 @@ class DabblerCardUpcoming extends StatelessWidget {
             Text(
               DabblerType.toWesternDigits(countdownUnit),
               style: DabblerType.caption2
-                  .resolveForDirection(Directionality.of(context))
+                  .resolveIn(context)
                   .copyWith(
                     color: ink.textTertiary,
                     fontSize: ringUnitSize,
@@ -276,7 +283,7 @@ class DabblerCardUpcoming extends StatelessWidget {
     final Widget heading = Text(
       DabblerType.toWesternDigits(title),
       style: (rail ? DabblerType.smallTight : DabblerType.subheadline)
-          .resolveForDirection(Directionality.of(context))
+          .resolveIn(context)
           .copyWith(color: ink.textPrimary, fontWeight: DabblerType.semibold),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
@@ -310,7 +317,7 @@ class DabblerCardUpcoming extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               // `11/15` — the tag step at regular weight.
               style: DabblerType.tag
-                  .resolveForDirection(Directionality.of(context))
+                  .resolveIn(context)
                   .copyWith(
                     color: ink.textTertiary,
                     fontWeight: DabblerType.regular,
@@ -320,7 +327,7 @@ class DabblerCardUpcoming extends StatelessWidget {
             Text(
               DabblerType.toWesternDigits(when!),
               style: DabblerType.caption1
-                  .resolveForDirection(Directionality.of(context))
+                  .resolveIn(context)
                   .copyWith(color: ink.textTertiary),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -377,7 +384,6 @@ class DabblerCardUpcoming extends StatelessWidget {
 
   Widget _dateFirst(BuildContext context, DabblerColors colors) {
     final DabblerColors ink = inkOf(colors, fillOf(colors, tone));
-    final TextDirection direction = Directionality.of(context);
     final Widget date = DabblerSurface(
       width: dateWidth,
       fill: DabblerSurface.tintedFillOf(ink, ink.brandPrimary),
@@ -387,19 +393,21 @@ class DabblerCardUpcoming extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
+        // `gap: 1px` between the month and the day.
+        spacing: DabblerSizing.borderDefault,
         children: <Widget>[
           Text(
             DabblerType.toWesternDigits(month!),
             maxLines: 1,
             style: DabblerType.tagTight
-                .resolveForDirection(direction)
+                .resolveIn(context)
                 .copyWith(color: ink.brandPrimary),
           ),
           Text(
             DabblerType.toWesternDigits(day!),
             maxLines: 1,
             style: DabblerType.figure
-                .resolveForDirection(direction)
+                .resolveIn(context)
                 .copyWith(color: ink.brandPrimary),
           ),
         ],
@@ -422,22 +430,22 @@ class DabblerCardUpcoming extends StatelessWidget {
             Text(
               DabblerType.toWesternDigits(countdownValue),
               style: DabblerType.displayLabel
-                  .resolveForDirection(Directionality.of(context))
+                  .resolveIn(context)
                   .copyWith(
                     color: ink.textPrimary,
-                    height:
-                        ringValueLeading / DabblerType.displayLabel.fontSize,
+                    fontSize: dateValueSize,
+                    height: dateValueLeading / dateValueSize,
                   ),
               maxLines: 1,
             ),
             Text(
               DabblerType.toWesternDigits(countdownUnit),
               style: DabblerType.caption2
-                  .resolveForDirection(Directionality.of(context))
+                  .resolveIn(context)
                   .copyWith(
                     color: ink.textTertiary,
-                    fontSize: ringUnitSize,
-                    height: ringUnitLeading / ringUnitSize,
+                    fontSize: dateUnitSize,
+                    height: dateUnitLeading / dateUnitSize,
                   ),
               maxLines: 1,
             ),
@@ -476,7 +484,7 @@ class DabblerCardUpcoming extends StatelessWidget {
                   Text(
                     DabblerType.toWesternDigits(title),
                     style: DabblerType.subheadline
-                        .resolveForDirection(Directionality.of(context))
+                        .resolveIn(context)
                         .copyWith(
                           color: ink.textPrimary,
                           fontWeight: DabblerType.semibold,
@@ -488,7 +496,7 @@ class DabblerCardUpcoming extends StatelessWidget {
                     Text(
                       DabblerType.toWesternDigits(line),
                       style: DabblerType.caption1
-                          .resolveForDirection(Directionality.of(context))
+                          .resolveIn(context)
                           .copyWith(color: ink.textTertiary),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

@@ -167,14 +167,13 @@ class DabblerListingTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DabblerColors colors = this.colors ?? DabblerColors.of(context);
-    final TextDirection direction = Directionality.of(context);
     final Color ink = outlined ? colors.textSecondary : inkOf(colors, tone);
     final TextStyle style =
         (outlined
                 ? DabblerType.caption1
-                      .resolveForDirection(direction)
+                      .resolveIn(context)
                       .copyWith(fontWeight: DabblerType.medium)
-                : DabblerType.tag.resolveForDirection(direction))
+                : DabblerType.tag.resolveIn(context))
             .copyWith(color: ink);
     final Widget text = Text(
       DabblerType.toWesternDigits(label),

@@ -790,6 +790,32 @@ abstract final class DabblerType {
     fontWeight: regular,
   );
 
+  /// Page title — 28/35, weight 400, display role. The title of
+  /// `Classes & Courses.dc.html` 1A–1C and of `Empty States.dc.html`
+  /// (`font-size:28px;line-height:35px`); [title1] is the listings' 28/34.
+  static const DabblerTypeStyle displayPage = DabblerTypeStyle(
+    name: 'displayPage',
+    role: DabblerTypeRole.display,
+    fontSize: 28,
+    arabicFontSize: 27.1,
+    latinLeading: 35,
+    arabicLeading: 35,
+    fontWeight: regular,
+  );
+
+  /// Card figure — 18/25, weight 700, sans role. The time of a class card
+  /// (`Classes & Courses.dc.html` 1A, 6A: `font-size:18px;line-height:25px`);
+  /// [figure] is the same size at 22.
+  static const DabblerTypeStyle figureRelaxed = DabblerTypeStyle(
+    name: 'figureRelaxed',
+    role: DabblerTypeRole.sans,
+    fontSize: 18,
+    arabicFontSize: 17.1,
+    latinLeading: 25,
+    arabicLeading: 25,
+    fontWeight: bold,
+  );
+
   /// Card item title — 16/22, weight 600, sans role. `Listings.dc.html` `Play · empty_*` tip cards ("Rules in a minute", KAN-1103).
   static const DabblerTypeStyle itemTitle = DabblerTypeStyle(
     name: 'itemTitle',
@@ -869,6 +895,8 @@ abstract final class DabblerType {
     displaySport,
     displayPhoto,
     displayNote,
+    displayPage,
+    figureRelaxed,
     itemTitle,
     footnoteCopy,
   ];
@@ -1138,6 +1166,36 @@ class DabblerTypeStyle {
     direction,
   ).copyWith(fontSize: fontSize, height: latinLeading / fontSize);
 
+  /// [resolveForDirection], or [resolveDrawn] under a [DabblerDrawnType].
+  TextStyle resolveIn(BuildContext context) {
+    final TextDirection direction =
+        Directionality.maybeOf(context) ?? TextDirection.ltr;
+    return DabblerDrawnType.of(context)
+        ? resolveDrawn(direction)
+        : resolveForDirection(direction);
+  }
+
   @override
   String toString() => 'DabblerTypeStyle($name)';
+}
+
+/// Keeps the ramp's Latin sizes and leading in right-to-left text below it
+/// ([DabblerTypeStyle.resolveDrawn]), for a screen whose frames write one
+/// inline size for both scripts (`Classes & Courses.dc.html`: `16px/22px` in
+/// English and in Arabic). Without it Arabic takes the ramp's own size (Latin
+/// less 0.9) and leading. The face still follows the direction.
+///
+/// It reaches [DabblerText] and the components that resolve their text with
+/// [DabblerTypeStyle.resolveIn]: the listing tag, the tabs, the page header,
+/// the upcoming tile, the meta line, the calendar day and the empty state.
+class DabblerDrawnType extends InheritedWidget {
+  /// Draws the text of [child] at the frame's own sizes.
+  const DabblerDrawnType({super.key, required super.child});
+
+  /// Whether [context] is below a [DabblerDrawnType].
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<DabblerDrawnType>() != null;
+
+  @override
+  bool updateShouldNotify(DabblerDrawnType oldWidget) => false;
 }
