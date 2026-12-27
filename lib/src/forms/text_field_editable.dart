@@ -35,7 +35,7 @@ extension _DabblerTextFieldEditable on _DabblerTextFieldState {
     // `TextField.jsx:105-110` — the input's own type is `.t-body`'s metrics,
     // 16/21, which is exactly [DabblerType.body].
     final TextStyle textStyle = _valueStyle
-        .resolveForDirection(direction)
+        .resolveIn(context)
         .copyWith(color: disabled ? colors.textTertiary : colors.textPrimary);
 
     final bool framed =
@@ -90,6 +90,15 @@ extension _DabblerTextFieldEditable on _DabblerTextFieldState {
                     0,
                     DabblerSpacing.space2,
                     0,
+                  )
+                : direction == TextDirection.rtl && _hasText
+                // The editable keeps its caret's margin (3) at the end of the
+                // line, which is where right-to-left text starts.
+                ? const EdgeInsetsDirectional.fromSTEB(
+                    DabblerTextField.boxedInlinePadding - DabblerSpacing.space1,
+                    DabblerTextField.boxedBlockPadding,
+                    DabblerTextField.boxedInlinePadding,
+                    DabblerTextField.boxedBlockPadding,
                   )
                 : _DabblerTextFieldBoxed.boxedPadding)
           : framed && !showClear && !showLoading
@@ -221,7 +230,7 @@ extension _DabblerTextFieldEditable on _DabblerTextFieldState {
     maxLines: 1,
     softWrap: false,
     style: _valueStyle
-        .resolveForDirection(direction)
+        .resolveIn(context)
         .copyWith(color: disabled ? colors.textTertiary : colors.textSecondary),
   );
 }

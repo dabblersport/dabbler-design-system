@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/expanded_hit_area.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
 import '../tokens/dabbler_colors.dart';
@@ -50,6 +51,7 @@ class DabblerRoundIconButton extends StatelessWidget {
     this.weight = DabblerIconWeight.linear,
     this.mirrorInRtl = false,
     this.color,
+    this.borderOutside = false,
   });
 
   /// The glyph's name in the icon set.
@@ -72,6 +74,12 @@ class DabblerRoundIconButton extends StatelessWidget {
 
   /// Overrides the glyph colour (default [DabblerColors.textPrimary]).
   final Color? color;
+
+  /// Whether the hairline sits outside the 40 or 48 disc, as the frames draw
+  /// it (`width:40px;height:40px;border:1px solid`, content-box): a 42 or 50
+  /// circle that lays out at that size, its 45 target hit-test only. Default
+  /// false keeps the hairline inside the disc and the 45 box in layout.
+  final bool borderOutside;
 
   /// The regular disc — `40`.
   static const double regularSide = 40;
@@ -104,7 +112,8 @@ class DabblerRoundIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final DabblerColors colors = DabblerColors.of(context);
     final bool enabled = onPressed != null;
-    final double side = sideOf(size);
+    final double side =
+        sideOf(size) + (borderOutside ? DabblerSizing.borderDefault * 2 : 0);
     final double target = side < DabblerSizing.touchTargetMin
         ? DabblerSizing.touchTargetMin
         : side;
@@ -131,7 +140,7 @@ class DabblerRoundIconButton extends StatelessWidget {
     if (!enabled) {
       disc = Opacity(opacity: disabledOpacity, child: disc);
     }
-    return Semantics(
+    final Widget button = Semantics(
       button: true,
       enabled: enabled,
       label: semanticLabel,
@@ -157,7 +166,7 @@ class DabblerRoundIconButton extends StatelessWidget {
               onTap: onPressed,
               child: DabblerPressScale.gesture(
                 child: SizedBox.square(
-                  dimension: target,
+                  dimension: borderOutside ? side : target,
                   child: Center(child: disc),
                 ),
               ),
@@ -166,5 +175,8 @@ class DabblerRoundIconButton extends StatelessWidget {
         ),
       ),
     );
+    return borderOutside
+        ? DabblerExpandedHitArea(minimum: Size.square(target), child: button)
+        : button;
   }
 }

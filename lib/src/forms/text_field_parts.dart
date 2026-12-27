@@ -59,7 +59,7 @@ extension _DabblerTextFieldSelect on _DabblerTextFieldState {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: _valueStyle
-                .resolveForDirection(direction)
+                .resolveIn(context)
                 .copyWith(
                   // D-003(a): the unfilled placeholder is text and takes
                   // [DabblerColors.textSecondary]. The disabled value keeps

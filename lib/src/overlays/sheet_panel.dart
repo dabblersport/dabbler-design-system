@@ -165,6 +165,10 @@ class _DabblerSheetState extends State<DabblerSheet> {
     final DabblerColors colors = DabblerColors.of(context);
     final bool reduceMotion = DabblerMotion.reduceMotion(context);
 
+    final BorderSide edge = BorderSide(
+      color: colors.borderDefault,
+      width: DabblerSizing.borderDefault,
+    );
     final Widget body = DecoratedBox(
       decoration: BoxDecoration(
         // `background: var(--surface-card)` (`Sheet.jsx:86`).
@@ -176,14 +180,10 @@ class _DabblerSheetState extends State<DabblerSheet> {
             color: colors.borderDefault,
             width: DabblerSizing.borderDefault,
           ),
-          left: BorderSide(
-            color: colors.borderDefault,
-            width: DabblerSizing.borderDefault,
-          ),
-          right: BorderSide(
-            color: colors.borderDefault,
-            width: DabblerSizing.borderDefault,
-          ),
+          // A compact sheet draws the top edge only (`border-top:1px solid`,
+          // `Classes & Courses.dc.html` 5B, 7C, 7E).
+          left: widget.compactHandle ? BorderSide.none : edge,
+          right: widget.compactHandle ? BorderSide.none : edge,
           bottom: modal
               ? BorderSide.none
               : BorderSide(
@@ -199,8 +199,8 @@ class _DabblerSheetState extends State<DabblerSheet> {
       child: Padding(
         padding: widget.hairlineOutside
             ? EdgeInsetsDirectional.only(
-                start: DabblerSizing.borderDefault,
-                end: DabblerSizing.borderDefault,
+                start: widget.compactHandle ? 0 : DabblerSizing.borderDefault,
+                end: widget.compactHandle ? 0 : DabblerSizing.borderDefault,
                 top: DabblerSizing.borderDefault,
               )
             : EdgeInsets.zero,

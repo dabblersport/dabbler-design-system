@@ -185,7 +185,8 @@ void main() {
         if (dir == TextDirection.ltr) {
           expect(text.left - boxRect.left, 15);
         } else {
-          expect(boxRect.right - text.right, 15);
+          // The editable's own 3 caret margin puts the words at 15.
+          expect(boxRect.right - text.right, 12);
         }
       });
     }

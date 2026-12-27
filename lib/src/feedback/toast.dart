@@ -105,6 +105,7 @@ class DabblerToastSpec {
     this.icon,
     this.gutter,
     this.bottom,
+    this.drawnSize = false,
   });
 
   /// `duration` default `4000`ms (`Toast.prompt.md` props table).
@@ -158,6 +159,10 @@ class DabblerToastSpec {
   /// pinned bottom action bar passes the bar's height plus a gap, so the
   /// toast sits above the bar instead of covering it.
   final double? bottom;
+
+  /// Keeps the 15 size in right-to-left text, on its 23 leading, as
+  /// `Classes & Courses.dc.html` 7D draws it. Default false.
+  final bool drawnSize;
 }
 
 /// One queued toast: a [DabblerToastSpec] plus the identity the controller
@@ -414,6 +419,9 @@ class _DabblerToastProviderState extends State<DabblerToastProvider> {
     super.dispose();
   }
 
+  static Widget _drawn(DabblerToastSpec spec, Widget toast) =>
+      spec.drawnSize ? DabblerDrawnType(key: toast.key, child: toast) : toast;
+
   @override
   Widget build(BuildContext context) {
     final List<DabblerToastEntry> items = _controller.visible;
@@ -463,15 +471,18 @@ class _DabblerToastProviderState extends State<DabblerToastProvider> {
                             // Re-enable hits per toast; the gaps stay inert.
                             IgnorePointer(
                               ignoring: false,
-                              child: DabblerToast(
-                                key: ValueKey<String>(items[i].id),
-                                tone: items[i].spec.tone,
-                                message: items[i].spec.message,
-                                action: items[i].spec.action,
-                                duration: items[i].spec.duration,
-                                icon: items[i].spec.icon,
-                                onDismiss: () =>
-                                    _controller.dismiss(items[i].id),
+                              child: _drawn(
+                                items[i].spec,
+                                DabblerToast(
+                                  key: ValueKey<String>(items[i].id),
+                                  tone: items[i].spec.tone,
+                                  message: items[i].spec.message,
+                                  action: items[i].spec.action,
+                                  duration: items[i].spec.duration,
+                                  icon: items[i].spec.icon,
+                                  onDismiss: () =>
+                                      _controller.dismiss(items[i].id),
+                                ),
                               ),
                             ),
                           ],
@@ -630,6 +641,21 @@ class DabblerToast extends StatefulWidget {
   State<DabblerToast> createState() => _DabblerToastState();
 }
 
+/// 15/20, and in right-to-left text the ramp's 14.1/23 — or, under a
+/// [DabblerDrawnType], 15 on the same 23.
+TextStyle _messageStyle(BuildContext context) {
+  const DabblerTypeStyle type = DabblerType.subheadline;
+  final TextDirection direction = Directionality.of(context);
+  final TextStyle style = type.resolveForDirection(direction);
+  if (direction == TextDirection.ltr || !DabblerDrawnType.of(context)) {
+    return style;
+  }
+  return style.copyWith(
+    fontSize: type.fontSize,
+    height: type.arabicLeading / type.fontSize,
+  );
+}
+
 class _DabblerToastState extends State<DabblerToast>
     with SingleTickerProviderStateMixin {
   Timer? _timer;
@@ -749,7 +775,6 @@ class _DabblerToastState extends State<DabblerToast>
 
     final bool reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    final TextDirection direction = Directionality.of(context);
 
     // `icon !== undefined ? icon : <Icon name={t.icon} type="bold" size={18} />`
     // (`Toast.jsx:104-105`).
@@ -801,9 +826,7 @@ class _DabblerToastState extends State<DabblerToast>
           Expanded(
             child: Text(
               widget.message,
-              style: DabblerType.subheadline
-                  .resolveForDirection(direction)
-                  .copyWith(color: ink),
+              style: _messageStyle(context).copyWith(color: ink),
             ),
           ),
           if (widget.action != null) ...<Widget>[
@@ -865,9 +888,9 @@ class _DabblerToastState extends State<DabblerToast>
   /// 600, the shared focus ring and the shared press scale.
   Widget _buildAction(BuildContext context, {required Color ink}) {
     final DabblerToastAction action = widget.action!;
-    final TextStyle style = DabblerType.subheadline
-        .resolveForDirection(Directionality.of(context))
-        .copyWith(color: ink, fontWeight: DabblerType.semibold);
+    final TextStyle style = _messageStyle(
+      context,
+    ).copyWith(color: ink, fontWeight: DabblerType.semibold);
 
     return Semantics(
       container: true,

@@ -592,6 +592,44 @@ abstract final class DabblerType {
     fontWeight: bold,
   );
 
+  /// Card total — 20/28, weight 700, sans role. The price tiles of
+  /// `Classes & Courses.dc.html` 3A–3C (`font-size:20px;line-height:28px`);
+  /// [figureLarge] is the same size at 26.
+  static const DabblerTypeStyle figureLargeRelaxed = DabblerTypeStyle(
+    name: 'figureLargeRelaxed',
+    role: DabblerTypeRole.sans,
+    fontSize: 20,
+    arabicFontSize: 19.1,
+    latinLeading: 28,
+    arabicLeading: 28,
+    fontWeight: bold,
+  );
+
+  /// Price — 22/30, weight 700, sans role. The price of
+  /// `Classes & Courses.dc.html` 2A–2E (`font-size:22px;line-height:30px`);
+  /// [figureXl] is the same size at 27.
+  static const DabblerTypeStyle figureXlRelaxed = DabblerTypeStyle(
+    name: 'figureXlRelaxed',
+    role: DabblerTypeRole.sans,
+    fontSize: 22,
+    arabicFontSize: 21.1,
+    latinLeading: 30,
+    arabicLeading: 30,
+    fontWeight: bold,
+  );
+
+  /// Queue position — 44/48, weight 400, display role. The "02" tile of
+  /// `Classes & Courses.dc.html` 7B (`font-size:44px;line-height:48px`).
+  static const DabblerTypeStyle displayPosition = DabblerTypeStyle(
+    name: 'displayPosition',
+    role: DabblerTypeRole.display,
+    fontSize: 44,
+    arabicFontSize: 43.1,
+    latinLeading: 48,
+    arabicLeading: 48,
+    fontWeight: regular,
+  );
+
   /// Profile name, long — 19/25, weight 400, display role. `Profiles.dc.html:848-849`: a name of 15 to 20 characters steps down from [title2] (22/28) to this.
   static const DabblerTypeStyle displayNameMid = DabblerTypeStyle(
     name: 'displayNameMid',
@@ -877,7 +915,10 @@ abstract final class DabblerType {
     tagTight,
     figure,
     figureLarge,
+    figureLargeRelaxed,
     figureXl,
+    figureXlRelaxed,
+    displayPosition,
     displayNameMid,
     displayNameSmall,
     captionNotif,

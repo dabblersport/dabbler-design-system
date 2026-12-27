@@ -58,6 +58,8 @@ class DabblerDetailPage extends StatelessWidget {
     this.bottomBar,
     this.banner,
     this.controller,
+    this.sectionSpacing = sectionGap,
+    this.topSpacing = gutter,
   });
 
   /// The full-bleed header.
@@ -74,6 +76,14 @@ class DabblerDetailPage extends StatelessWidget {
 
   /// Drives the scroll; null uses an internal one.
   final ScrollController? controller;
+
+  /// The gap between two sections: [sectionGap], or the 12 of the class and
+  /// course frames (`Classes & Courses.dc.html` 2A, 3A).
+  final double sectionSpacing;
+
+  /// The gap between the header and the first section: [gutter], or 12 on the
+  /// class and course frames.
+  final double topSpacing;
 
   /// The body's side and top padding — [DabblerSpacing.space6] (18).
   static const double gutter = DabblerSpacing.space6;
@@ -94,16 +104,16 @@ class DabblerDetailPage extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: maxContentWidth),
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
+          padding: EdgeInsetsDirectional.fromSTEB(
             gutter,
-            gutter,
+            topSpacing,
             gutter,
             closing,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: sectionGap,
+            spacing: sectionSpacing,
             children: children,
           ),
         ),

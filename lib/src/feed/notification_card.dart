@@ -13,6 +13,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 
 import '../feedback/spinner.dart';
 import '../foundations/icon.dart';
@@ -81,7 +82,7 @@ enum DabblerNotificationTone {
 }
 
 TextStyle _s(BuildContext context, DabblerTypeStyle s, Color c) =>
-    s.resolveForDirection(Directionality.of(context)).copyWith(color: c);
+    s.resolveIn(context).copyWith(color: c);
 
 /// The 40 leading column's 38 icon tile: `--radius-lg`, the tone's ground,
 /// a 20 bold glyph in its ink.
@@ -91,10 +92,21 @@ class DabblerNotificationIconTile extends StatelessWidget {
     super.key,
     required this.icon,
     this.tone = DabblerNotificationTone.brand,
+    this.notice = false,
   });
 
   final String icon;
   final DabblerNotificationTone tone;
+
+  /// The tile of a [DabblerNotificationCard.notice]: 40, the brand tone on
+  /// the brand at 10% over white (`Classes & Courses.dc.html` 5D).
+  final bool notice;
+
+  /// The side of a [notice] tile.
+  static const double noticeSize = DabblerSizing.resultTile;
+
+  /// The brand's share of a [notice] tile's fill.
+  static const double noticeTint = 0.10;
 
   /// `38px`.
   static const double size = 38;
@@ -104,14 +116,17 @@ class DabblerNotificationIconTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DabblerToneColor t = tone.of(DabblerColors.of(context));
+    final DabblerColors colors = DabblerColors.of(context);
+    final DabblerToneColor t = tone.of(colors);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: t.surface,
+        color: notice && tone == DabblerNotificationTone.brand
+            ? Color.lerp(colors.surfaceCard, colors.brandPrimary, noticeTint)
+            : t.surface,
         borderRadius: DabblerRadius.lgAll,
       ),
       child: SizedBox.square(
-        dimension: size,
+        dimension: notice ? noticeSize : size,
         child: Center(
           child: DabblerIcon(
             icon,
@@ -381,6 +396,7 @@ class DabblerNotificationCard extends StatelessWidget {
     this.result,
     this.menu,
     this.semanticLabel,
+    this.notice = false,
   });
 
   /// [DabblerAvatar] (sm), [DabblerNotificationAvatarPair],
@@ -427,6 +443,18 @@ class DabblerNotificationCard extends StatelessWidget {
   /// The row's accessible name (`aria-label`).
   final String? semanticLabel;
 
+  /// The Partner's class notice (`Classes & Courses.dc.html` 5D): a bordered
+  /// `12px 14px` card, the unread one on the brand at 6%, the title 14/19
+  /// semibold over the 12/17 line, the 11/15 time, and no dot or ⋯ button.
+  /// [onMenu] is then a long press, and an accessibility action.
+  final bool notice;
+
+  /// The brand's share of an unread [notice]'s fill.
+  static const double noticeUnreadTint = 0.06;
+
+  /// `gap: 2px` between a [notice]'s title and its line.
+  static const double noticeRowGap = 2;
+
   /// `padding:12px`.
   static const double padding = DabblerSpacing.space4;
 
@@ -464,9 +492,9 @@ class DabblerNotificationCard extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: _s(
             context,
-            DabblerType.smallTight,
-            colors.textPrimary,
-          ).copyWith(fontWeight: DabblerType.medium),
+            notice ? DabblerType.captionNotif : DabblerType.smallTight,
+            notice ? colors.textSecondary : colors.textPrimary,
+          ).copyWith(fontWeight: notice ? null : DabblerType.medium),
         ),
       if (excerpt != null) _Excerpt(excerpt!),
       if (change != null) _Change(change!),
@@ -504,23 +532,44 @@ class DabblerNotificationCard extends StatelessWidget {
     return Semantics(
       container: true,
       label: semanticLabel,
+      customSemanticsActions: notice && onMenu != null
+          ? <CustomSemanticsAction, VoidCallback>{
+              CustomSemanticsAction(label: menuLabel): onMenu!,
+            }
+          : null,
       child: GestureDetector(
         key: const ValueKey<String>('notif-card-open'),
         behavior: HitTestBehavior.opaque,
         onTap: onOpen,
+        onLongPress: notice ? onMenu : null,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: unread ? colors.surfaceCard : null,
+            color: notice
+                ? (unread
+                      ? Color.lerp(
+                          colors.surfaceCard,
+                          colors.brandPrimary,
+                          noticeUnreadTint,
+                        )
+                      : colors.surfaceCard)
+                : unread
+                ? colors.surfaceCard
+                : null,
             borderRadius: DabblerRadius.lgAll,
             border: Border.all(
-              color: unread ? colors.borderDefault : colors.bgTertiary,
+              color: unread || notice
+                  ? colors.borderDefault
+                  : colors.bgTertiary,
               width: DabblerSizing.borderDefault,
             ),
           ),
           child: Padding(
             // CSS border-box: the 1px border sits outside the 12 padding.
-            padding: const EdgeInsets.all(
-              padding + DabblerSizing.borderDefault,
+            padding: EdgeInsets.symmetric(
+              vertical: padding + DabblerSizing.borderDefault,
+              horizontal: notice
+                  ? DabblerSpacing.space5
+                  : padding + DabblerSizing.borderDefault,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -532,7 +581,8 @@ class DabblerNotificationCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       for (int i = 0; i < blocks.length; i++) ...<Widget>[
-                        if (i > 0) const SizedBox(height: rowGap),
+                        if (i > 0)
+                          SizedBox(height: notice ? noticeRowGap : rowGap),
                         blocks[i],
                       ],
                     ],
@@ -563,7 +613,7 @@ class DabblerNotificationCard extends StatelessWidget {
                   text: actor,
                   style: TextStyle(
                     color: colors.textPrimary,
-                    fontWeight: unread
+                    fontWeight: unread && !notice
                         ? DabblerType.bold
                         : DabblerType.semibold,
                   ),
@@ -578,16 +628,20 @@ class DabblerNotificationCard extends StatelessWidget {
           const SizedBox(width: DabblerSpacing.space2),
           // 11px on the 19px line: the caption's 13 line sits 3 lower.
           Padding(
-            padding: const EdgeInsets.only(top: DabblerSpacing.space1),
+            padding: EdgeInsets.only(top: notice ? 2 : DabblerSpacing.space1),
             child: Text(
               DabblerType.toWesternDigits(time!),
               maxLines: 1,
               softWrap: false,
-              style: _s(context, DabblerType.caption2, colors.textTertiary),
+              style: _s(
+                context,
+                notice ? DabblerType.tag : DabblerType.caption2,
+                colors.textTertiary,
+              ).copyWith(fontWeight: DabblerType.regular),
             ),
           ),
         ],
-        if (unread) ...<Widget>[
+        if (unread && !notice) ...<Widget>[
           const SizedBox(width: DabblerSpacing.space2),
           Padding(
             padding: const EdgeInsets.only(top: dotTop),
@@ -601,7 +655,7 @@ class DabblerNotificationCard extends StatelessWidget {
             ),
           ),
         ],
-        if (onMenu != null) ...<Widget>[
+        if (onMenu != null && !notice) ...<Widget>[
           const SizedBox(width: DabblerSpacing.space2),
           Transform.translate(
             offset: Offset(

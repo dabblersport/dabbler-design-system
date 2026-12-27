@@ -353,7 +353,7 @@ class DabblerFieldShell extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (label != null) ...<Widget>[
-          _labelRow(colors, direction),
+          _labelRow(context, colors),
           const SizedBox(height: DabblerSpacing.stackTight),
         ],
         box,
@@ -381,11 +381,11 @@ class DabblerFieldShell extends StatelessWidget {
   }
 
   /// The label, and [labelHint] after it when set.
-  Widget _labelRow(DabblerColors colors, TextDirection direction) {
+  Widget _labelRow(BuildContext context, DabblerColors colors) {
     final Widget text = Text(
       label!,
       style: labelStyle
-          .resolveForDirection(direction)
+          .resolveIn(context)
           .copyWith(
             color: focused ? colors.brandPrimary : colors.textSecondary,
             fontWeight: labelWeight,
@@ -401,7 +401,7 @@ class DabblerFieldShell extends StatelessWidget {
           hint,
           maxLines: 1,
           style: DabblerType.tag
-              .resolveForDirection(direction)
+              .resolveIn(context)
               .copyWith(
                 color: colors.textTertiary,
                 fontWeight: DabblerType.regular,
