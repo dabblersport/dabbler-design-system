@@ -96,6 +96,7 @@ const List<GalleryEntry> galleryEntries = <GalleryEntry>[
   ...ringGalleryEntries,
   ...searchGalleryEntries,
   ...cardEventResultGalleryEntries,
+  ...sportTrackerGalleryEntries,
   ...formExtrasGalleryEntries,
   ...textLinkGalleryEntries,
   ...textGalleryEntries,

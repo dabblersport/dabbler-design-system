@@ -113,6 +113,7 @@ sitting beside it as another entry in `Card`'s own variant list.
 - [CardHouse](components/card-house.md) — a house (a recurring room series) as one row.
 - [CardPricing](components/card-pricing.md) — one subscription plan as a selectable tile.
 - [CardTicket](components/card-ticket.md) — a booking as a ticket, with its own type scale.
+- [SportTracker](components/sport-tracker.md) — the sport profile's cards: title, tier, minutes, efficiency, points, completed matches and recent match.
 - [StatTile](components/stat-tile.md) — the bento stat tile used across the profile screens.
 - [ProfileRow](components/profile-row.md) — the profile list row: lead block, title, sub-line and tag on a card or status tint.
 - [LinkChip](components/link-chip.md) — the small copy-link pill beside a handle.

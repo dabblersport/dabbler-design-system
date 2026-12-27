@@ -19,13 +19,28 @@ enum DabblerTabsLabelFit {
   /// widths and the track scrolls horizontally, with the active segment kept
   /// in view. Both directions; under RTL the scroll starts at the right.
   fit,
+
+  /// The web track (`flex: 1 1 0` segments, `white-space: nowrap`,
+  /// `overflow-x: auto`), as `Sport Profile v2.dc.html` draws it: labels keep
+  /// their size, a segment is never narrower than its label and padding, the
+  /// room left over is shared evenly, and the track scrolls when the segments
+  /// do not fit.
+  scroll,
 }
 
 /// The resolved layout of a [DabblerTabsLabelFit.fit] strip.
 @immutable
 class DabblerTabsFitResult {
   /// Creates a result.
-  const DabblerTabsFitResult({required this.scale, required this.scroll});
+  const DabblerTabsFitResult({
+    required this.scale,
+    required this.scroll,
+    this.widths,
+  });
+
+  /// Each segment's width under [DabblerTabsLabelFit.scroll]; null when the
+  /// segments share the track evenly or keep their natural width.
+  final List<double>? widths;
 
   /// The factor applied to the label's font size (1 = no change).
   final double scale;
@@ -84,4 +99,64 @@ DabblerTabsFitResult dabblerTabsFit({
     return DabblerTabsFitResult(scale: scale, scroll: false);
   }
   return DabblerTabsFitResult(scale: floor, scroll: true);
+}
+
+/// Works out [DabblerTabsLabelFit.scroll] for [labels] in a track of [width]:
+/// CSS's `flex: 1 1 0` with an automatic minimum. Icons and badges are not
+/// measured, as in [dabblerTabsFit].
+DabblerTabsFitResult dabblerTabsScroll({
+  required List<String> labels,
+  required double width,
+  required TextDirection direction,
+  required TextScaler textScaler,
+}) {
+  if (labels.isEmpty || !width.isFinite) {
+    return const DabblerTabsFitResult(scale: 1, scroll: false);
+  }
+  final TextStyle style = DabblerType.subheadline
+      .resolveForDirection(direction)
+      .copyWith(fontWeight: DabblerType.medium);
+  final List<double> natural = <double>[
+    for (final String label in labels)
+      (() {
+        final TextPainter painter = TextPainter(
+          text: TextSpan(text: label, style: style),
+          textDirection: direction,
+          textScaler: textScaler,
+          maxLines: 1,
+        )..layout();
+        final double w = painter.width.ceilToDouble();
+        painter.dispose();
+        return w + 2 * DabblerSpacing.space5;
+      })(),
+  ];
+  double room = width - (labels.length + 1) * DabblerSpacing.space1;
+  if (natural.fold<double>(0, (double a, double b) => a + b) > room) {
+    return const DabblerTabsFitResult(scale: 1, scroll: true);
+  }
+  // A segment wider than its even share keeps its own width; the rest share
+  // what is left, until every remaining one fits its share.
+  final List<double?> fixed = List<double?>.filled(labels.length, null);
+  int open = labels.length;
+  bool changed = true;
+  while (changed && open > 0) {
+    changed = false;
+    final double share = room / open;
+    for (int i = 0; i < natural.length; i++) {
+      if (fixed[i] == null && natural[i] > share) {
+        fixed[i] = natural[i];
+        room -= natural[i];
+        open--;
+        changed = true;
+        break;
+      }
+    }
+  }
+  return DabblerTabsFitResult(
+    scale: 1,
+    scroll: false,
+    widths: <double>[
+      for (final double? w in fixed) w ?? (open == 0 ? 0 : room / open),
+    ],
+  );
 }

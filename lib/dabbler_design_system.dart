@@ -96,6 +96,8 @@ export 'src/cards/mutuals_card.dart';
 export 'src/cards/panel_card.dart';
 export 'src/cards/panel_cards_gallery.dart';
 export 'src/cards/room_cards_gallery.dart';
+export 'src/cards/sport_tracker.dart';
+export 'src/cards/sport_tracker_gallery.dart';
 export 'src/cards/stat_tile.dart';
 export 'src/cards/profile_row.dart';
 export 'src/cards/profile_row_gallery.dart';

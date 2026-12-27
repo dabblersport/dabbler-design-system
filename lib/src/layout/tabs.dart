@@ -208,12 +208,20 @@ class DabblerTabs extends StatefulWidget {
     this.padding = EdgeInsets.zero,
     this.mutedInactive = false,
     this.strongLabels = false,
+    this.roomyTrack = false,
   });
+
+  /// Draws the segmented pills at the full 45 in a 51 track, as the design
+  /// export renders them (`Sport Profile v2.dc.html`: `min-height:45px` tabs
+  /// inside `--space-1` of padding), instead of 39 in 45. Segmented only;
+  /// default false keeps every other strip as it was.
+  final bool roomyTrack;
 
   /// Draws the inactive labels in [DabblerColors.textTertiary] (`--muted`)
   /// rather than [DabblerColors.textSecondary]: the Classes listing rail
   /// (`Classes & Courses.dc.html` 1A–1C, `color:var(--muted)`). Default
-  /// false keeps every other strip as it was.
+  /// false keeps every other strip as it was. On a segmented strip it needs
+  /// [roomyTrack], the design's own segmented look.
   final bool mutedInactive;
 
   /// The `feed` strip with the Profiles frame's label weights (KAN-1113):
@@ -230,7 +238,8 @@ class DabblerTabs extends StatefulWidget {
   /// What a [DabblerTabsVariant.segmented] strip does with labels too long
   /// for their segment. The default, [DabblerTabsLabelFit.ellipsis], is the
   /// previous behaviour; [DabblerTabsLabelFit.fit] never truncates (scale
-  /// down to a [DabblerType.footnote] floor, then scroll). Ignored by the
+  /// down to a [DabblerType.footnote] floor, then scroll) and
+  /// [DabblerTabsLabelFit.scroll] keeps the size and scrolls. Ignored by the
   /// underline variant.
   final DabblerTabsLabelFit labelFit;
 
@@ -333,7 +342,11 @@ class _DabblerTabsState extends State<DabblerTabs> {
   /// set by the [LayoutBuilder] in [build] before the tabs are built.
   double _fitScale = 1;
   bool _fitScroll = false;
-  bool get _fitting => _segmented && widget.labelFit == DabblerTabsLabelFit.fit;
+  bool get _fitting =>
+      _segmented && widget.labelFit != DabblerTabsLabelFit.ellipsis;
+
+  /// [DabblerTabsLabelFit.scroll]'s segment widths, set with [_fitScale].
+  List<double>? _fitWidths;
 
   @override
   void initState() {
@@ -560,11 +573,21 @@ class _DabblerTabsState extends State<DabblerTabs> {
     if (!_fitting) {
       _fitScale = 1;
       _fitScroll = false;
+      _fitWidths = null;
       return _strip(context, colors, direction, active);
     }
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final DabblerTabsFitResult fit = dabblerTabsFit(
+        final DabblerTabsFitResult Function({
+          required List<String> labels,
+          required double width,
+          required TextDirection direction,
+          required TextScaler textScaler,
+        })
+        resolve = widget.labelFit == DabblerTabsLabelFit.scroll
+            ? dabblerTabsScroll
+            : dabblerTabsFit;
+        final DabblerTabsFitResult fit = resolve(
           labels: <String>[
             for (final DabblerTabItem item in widget.items) item.label,
           ],
@@ -574,6 +597,7 @@ class _DabblerTabsState extends State<DabblerTabs> {
         );
         _fitScale = fit.scale;
         _fitScroll = fit.scroll;
+        _fitWidths = fit.widths;
         return _strip(context, colors, direction, active);
       },
     );
@@ -650,9 +674,12 @@ class _DabblerTabsState extends State<DabblerTabs> {
   /// that clears 45×45.
   Widget _segmentedTrack(DabblerColors colors, Widget strip) {
     return Container(
-      height: DabblerSizing.touchTargetMin,
-      padding: const EdgeInsetsDirectional.symmetric(
+      height: widget.roomyTrack
+          ? DabblerSizing.touchTargetMin + DabblerSpacing.space2
+          : DabblerSizing.touchTargetMin,
+      padding: EdgeInsetsDirectional.symmetric(
         horizontal: DabblerSpacing.space1,
+        vertical: widget.roomyTrack ? DabblerSpacing.space1 : 0,
       ),
       decoration: BoxDecoration(
         color: colors.surfaceSunken,
@@ -766,7 +793,11 @@ class _DabblerTabsState extends State<DabblerTabs> {
     final Color foreground = _cardThumb
         ? (active ? colors.textPrimary : colors.textTertiary)
         : _segmented
-        ? (active ? colors.onBrand : colors.textSecondary)
+        ? (active
+              ? colors.onBrand
+              : widget.mutedInactive && widget.roomyTrack
+              ? colors.textTertiary
+              : colors.textSecondary)
         : (active
               ? colors.textPrimary
               : widget.mutedInactive
@@ -817,7 +848,9 @@ class _DabblerTabsState extends State<DabblerTabs> {
             duration: duration,
             curve: DabblerMotion.easeOut,
             // 45 − `--space-2` = 39: the source's own tab height.
-            height: DabblerSizing.touchTargetMin - DabblerSpacing.space2,
+            height: widget.roomyTrack
+                ? DabblerSizing.touchTargetMin
+                : DabblerSizing.touchTargetMin - DabblerSpacing.space2,
             padding: const EdgeInsetsDirectional.symmetric(
               horizontal: DabblerSpacing.space5,
             ),
@@ -908,6 +941,10 @@ class _DabblerTabsState extends State<DabblerTabs> {
     );
 
     if (_fullWidth) {
+      final List<double>? widths = _fitWidths;
+      if (widths != null) {
+        return SizedBox(width: widths[index], child: tab);
+      }
       return Expanded(child: tab);
     }
     // Feed: the tab lays out at the frame's 33 and the 45 target is a
