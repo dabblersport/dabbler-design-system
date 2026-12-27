@@ -117,7 +117,7 @@ class DabblerCardGame extends StatelessWidget {
   final Widget? action;
 
   /// What sits beside [action] at the end — social counts. Null leaves the
-  /// action full width.
+  /// action full width; with no [action] the counts stand at the start.
   final Widget? trailing;
 
   /// Makes the whole card tappable.
@@ -220,7 +220,14 @@ class DabblerCardGame extends StatelessWidget {
     final Widget? when = _when();
     final Widget? place = _place();
     final Widget? actionRow = action == null
-        ? null
+        // A past game has nothing to join: the counts stand alone at the
+        // start (Games history, KAN-1117).
+        ? trailing == null
+              ? null
+              : Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: trailing,
+                )
         : trailing == null
         ? action
         : DabblerListingActionRow(action: action!, trailing: trailing!);

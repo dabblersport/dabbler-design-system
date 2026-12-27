@@ -1,6 +1,8 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../feedback/ring.dart';
+import '../surfaces/listing_tag.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_palette.dart';
@@ -51,6 +53,7 @@ enum DabblerCardUpcomingTone {
 /// | title 14/19 600, one line | `:152` | `.t-subheadline` semibold |
 /// | date line 11/15 muted | `:153` | [when] |
 /// | pin, place, dot, distance | `:153-160` | [place] and [distance] |
+/// | Hosting / Booked tag | `Classes & Courses.dc.html` 1A | [tag] |
 ///
 /// ## RTL
 ///
@@ -74,6 +77,7 @@ class DabblerCardUpcoming extends StatelessWidget {
     this.rail = false,
     this.month,
     this.day,
+    this.tag,
   });
 
   /// The game's title.
@@ -126,6 +130,18 @@ class DabblerCardUpcoming extends StatelessWidget {
   /// See [month].
   final String? day;
 
+  /// The viewer's part in the event, a `DabblerListingTag` ("Hosting",
+  /// "Booked"): beside the title on the rail tile, under the "venue · time"
+  /// line on the date-first tile (`Classes & Courses.dc.html` 1A, KAN-1116).
+  /// It is drawn in the tile's own inks ([inkOf]). Null draws no tag.
+  final DabblerListingTag? tag;
+
+  /// Title to [tag] on the rail tile — `gap: 9px`.
+  static const double tagGap = DabblerSpacing.space3;
+
+  /// The [tag]'s `margin-top: 3px` on the date-first tile.
+  static const double tagTop = DabblerSpacing.space1;
+
   /// The date-first tile's ring — `width: 56px`.
   static const double dateRingDiameter = 56;
 
@@ -134,6 +150,17 @@ class DabblerCardUpcoming extends StatelessWidget {
 
   /// The ring's diameter — `width: 62px; height: 62px`.
   static const double ringDiameter = 62;
+
+  /// The ticks start 29 from the centre of the 62 ring and 26 from the 56
+  /// one's (`margin-top: -29px`, `-26px`): 2 inside the box.
+  static const double ringInset = 2;
+
+  /// The countdown number's leading — `18/19`.
+  static const double ringValueLeading = 19;
+
+  /// The countdown unit — `8/9`, `--muted`.
+  static const double ringUnitSize = 8;
+  static const double ringUnitLeading = 9;
 
   /// A tick's length — `height: 7px`.
   static const double tickLength = 7;
@@ -160,6 +187,15 @@ class DabblerCardUpcoming extends StatelessWidget {
         )!,
         DabblerCardUpcomingTone.info => DabblerColors.tileInfo.surface,
         DabblerCardUpcomingTone.accent => DabblerColors.tileAccent.surface,
+      };
+
+  /// The filled ticks' colour on [tone]: the tile's own ink —
+  /// `--color-status-warning-strong`, `--tile-info-ink`, `--tile-accent-ink`.
+  static Color ringInkOf(DabblerColors ink, DabblerCardUpcomingTone tone) =>
+      switch (tone) {
+        DabblerCardUpcomingTone.amber => ink.warning.strong,
+        DabblerCardUpcomingTone.info => DabblerColors.tileInfo.ink,
+        DabblerCardUpcomingTone.accent => DabblerColors.tileAccent.ink,
       };
 
   /// The three tile fills are fixed pastels in both brightnesses, so
@@ -190,9 +226,10 @@ class DabblerCardUpcoming extends StatelessWidget {
   Widget build(BuildContext context) {
     final DabblerColors colors = DabblerColors.of(context);
     final DabblerColors ink = inkOf(colors, fillOf(colors, tone));
-    final Widget ring = DabblerRing.ticks(
+    final Widget ticks = DabblerRing.ticks(
       fraction: fraction,
-      diameter: ringDiameter,
+      diameter: ringDiameter - 2 * ringInset,
+      color: ringInkOf(ink, tone),
       count: rail ? ringTicks : singleRingTicks,
       tickLength: tickLength,
       track: DabblerRingTrack.faint,
@@ -209,37 +246,62 @@ class DabblerCardUpcoming extends StatelessWidget {
               DabblerType.toWesternDigits(countdownValue),
               style: DabblerType.displayLabel
                   .resolveForDirection(Directionality.of(context))
-                  .copyWith(color: ink.textPrimary),
+                  .copyWith(
+                    color: ink.textPrimary,
+                    height:
+                        ringValueLeading / DabblerType.displayLabel.fontSize,
+                  ),
               maxLines: 1,
             ),
             Text(
               DabblerType.toWesternDigits(countdownUnit),
               style: DabblerType.caption2
                   .resolveForDirection(Directionality.of(context))
-                  .copyWith(color: ink.textSecondary),
+                  .copyWith(
+                    color: ink.textTertiary,
+                    fontSize: ringUnitSize,
+                    height: ringUnitLeading / ringUnitSize,
+                  ),
               maxLines: 1,
             ),
           ],
         ),
       ),
     );
+    final Widget ring = Padding(
+      padding: const EdgeInsets.all(ringInset),
+      child: ticks,
+    );
     final bool hasPlace = place != null || distance != null;
+    final Widget heading = Text(
+      DabblerType.toWesternDigits(title),
+      style: (rail ? DabblerType.smallTight : DabblerType.subheadline)
+          .resolveForDirection(Directionality.of(context))
+          .copyWith(color: ink.textPrimary, fontWeight: DabblerType.semibold),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
     Widget column() => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: rail ? DabblerSizing.borderDefault : DabblerSpacing.space1,
       children: <Widget>[
-        Text(
-          DabblerType.toWesternDigits(title),
-          style: (rail ? DabblerType.smallTight : DabblerType.subheadline)
-              .resolveForDirection(Directionality.of(context))
-              .copyWith(
-                color: ink.textPrimary,
-                fontWeight: DabblerType.semibold,
-              ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        if (tag == null)
+          heading
+        else
+          LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints c) => Row(
+              mainAxisSize: c.hasBoundedWidth
+                  ? MainAxisSize.max
+                  : MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              spacing: tagGap,
+              children: <Widget>[
+                if (c.hasBoundedWidth) Flexible(child: heading) else heading,
+                _tagged(ink),
+              ],
+            ),
+          ),
         if (when != null)
           if (rail)
             Text(
@@ -250,7 +312,7 @@ class DabblerCardUpcoming extends StatelessWidget {
               style: DabblerType.tag
                   .resolveForDirection(Directionality.of(context))
                   .copyWith(
-                    color: ink.textSecondary,
+                    color: ink.textTertiary,
                     fontWeight: DabblerType.regular,
                   ),
             )
@@ -259,7 +321,7 @@ class DabblerCardUpcoming extends StatelessWidget {
               DabblerType.toWesternDigits(when!),
               style: DabblerType.caption1
                   .resolveForDirection(Directionality.of(context))
-                  .copyWith(color: ink.textSecondary),
+                  .copyWith(color: ink.textTertiary),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -290,13 +352,28 @@ class DabblerCardUpcoming extends StatelessWidget {
             spacing: rail ? DabblerSpacing.space3 : DabblerSpacing.space4,
             children: <Widget>[
               ring,
-              if (bounded) Expanded(child: column()) else column(),
+              if (bounded)
+                Expanded(child: column())
+              else if (tag == null)
+                column()
+              else
+                // The tag sits at the inline end of the widest line.
+                _WidestLine(child: column()),
             ],
           );
         },
       ),
     );
   }
+
+  /// The [tag] in the tile's light inks: its fill is light in dark mode too.
+  Widget _tagged(DabblerColors ink) => DabblerListingTag(
+    key: tag!.key,
+    label: tag!.label,
+    tone: tag!.tone,
+    icon: tag!.icon,
+    colors: ink,
+  );
 
   Widget _dateFirst(BuildContext context, DabblerColors colors) {
     final DabblerColors ink = inkOf(colors, fillOf(colors, tone));
@@ -309,6 +386,7 @@ class DabblerCardUpcoming extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: DabblerSpacing.space2),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           Text(
             DabblerType.toWesternDigits(month!),
@@ -327,9 +405,10 @@ class DabblerCardUpcoming extends StatelessWidget {
         ],
       ),
     );
-    final Widget ring = DabblerRing.ticks(
+    final Widget ticks = DabblerRing.ticks(
       fraction: fraction,
-      diameter: dateRingDiameter,
+      diameter: dateRingDiameter - 2 * ringInset,
+      color: ringInkOf(ink, tone),
       count: singleRingTicks,
       tickLength: tickLength,
       track: DabblerRingTrack.faint,
@@ -344,19 +423,31 @@ class DabblerCardUpcoming extends StatelessWidget {
               DabblerType.toWesternDigits(countdownValue),
               style: DabblerType.displayLabel
                   .resolveForDirection(Directionality.of(context))
-                  .copyWith(color: ink.textPrimary),
+                  .copyWith(
+                    color: ink.textPrimary,
+                    height:
+                        ringValueLeading / DabblerType.displayLabel.fontSize,
+                  ),
               maxLines: 1,
             ),
             Text(
               DabblerType.toWesternDigits(countdownUnit),
               style: DabblerType.caption2
                   .resolveForDirection(Directionality.of(context))
-                  .copyWith(color: ink.textSecondary),
+                  .copyWith(
+                    color: ink.textTertiary,
+                    fontSize: ringUnitSize,
+                    height: ringUnitLeading / ringUnitSize,
+                  ),
               maxLines: 1,
             ),
           ],
         ),
       ),
+    );
+    final Widget ring = Padding(
+      padding: const EdgeInsets.all(ringInset),
+      child: ticks,
     );
     final String line = <String>[?place, ?when].join(' · ');
     return DabblerCard(
@@ -378,8 +469,9 @@ class DabblerCardUpcoming extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
-                // `gap: 2px` — the nearest grid step, 3.
-                spacing: DabblerSpacing.space1,
+                // `gap: 2px` — the nearest grid step, 3; the tagged tile, whose
+                // height three rows add up to, keeps the frame's 2.
+                spacing: tag == null ? DabblerSpacing.space1 : 2,
                 children: <Widget>[
                   Text(
                     DabblerType.toWesternDigits(title),
@@ -397,17 +489,51 @@ class DabblerCardUpcoming extends StatelessWidget {
                       DabblerType.toWesternDigits(line),
                       style: DabblerType.caption1
                           .resolveForDirection(Directionality.of(context))
-                          .copyWith(color: ink.textSecondary),
+                          .copyWith(color: ink.textTertiary),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                    ),
+                  if (tag != null)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(top: tagTop),
+                      child: _tagged(ink),
                     ),
                 ],
               ),
             ),
-            Center(child: ring),
+            // `align-items: stretch` leaves the fixed-height ring at the top
+            // of the taller tagged tile.
+            Align(
+              alignment: tag == null ? Alignment.center : Alignment.topCenter,
+              widthFactor: 1,
+              child: ring,
+            ),
           ],
         ),
       ),
     );
+  }
+}
+
+/// Lays its child out at its natural width, then again at exactly that width,
+/// so a row in it can fill the widest line. [IntrinsicWidth] cannot: the lines
+/// hold [LayoutBuilder]s, which have no intrinsic size.
+class _WidestLine extends SingleChildRenderObjectWidget {
+  const _WidestLine({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderWidestLine();
+}
+
+class _RenderWidestLine extends RenderProxyBox {
+  @override
+  void performLayout() {
+    final RenderBox line = child!;
+    line.layout(constraints, parentUsesSize: true);
+    line.layout(
+      constraints.tighten(width: line.size.width),
+      parentUsesSize: true,
+    );
+    size = line.size;
   }
 }

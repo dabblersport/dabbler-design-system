@@ -260,6 +260,13 @@ class DabblerColors extends ThemeExtension<DabblerColors> {
   /// [bgPrimary], 10.37:1 on [surfaceCard].
   final Color textSecondary;
 
+  /// `--subtle` for marks that carry no words: a place line's pin and dots,
+  /// the bar of something that is over (`Listings.dc.html`, KAN-1117). Never
+  /// text (D-003). The dark ramp has no such step, so it takes
+  /// [textTertiary] there.
+  Color get markSubtle =>
+      brightness == Brightness.dark ? textTertiary : DabblerPalette.subtle;
+
   /// `--color-text-tertiary` — de-emphasis for **large text, icons and
   /// inactive controls only. Never body text and never a placeholder.**
   ///

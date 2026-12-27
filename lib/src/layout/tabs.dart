@@ -628,6 +628,10 @@ class _DabblerTabsState extends State<DabblerTabs> {
       crossAxisAlignment: CrossAxisAlignment.center,
       spacing: _segmented
           ? DabblerSpacing.space1
+          // Full-width listing tabs share the row with no gap: `flex:1` each
+          // (`Classes & Courses.dc.html` 6A, KAN-1116).
+          : widget.variant == DabblerTabsVariant.listing && _fullWidth
+          ? 0
           : (_compact ? DabblerSpacing.space7 : DabblerSpacing.space5),
       children: tabs,
     );

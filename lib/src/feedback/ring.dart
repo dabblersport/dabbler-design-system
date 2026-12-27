@@ -146,6 +146,7 @@ class DabblerRing extends StatelessWidget {
     this.mirrorInRtl = false,
     this.semanticLabel,
     this.semanticValue,
+    this.color,
     this.child,
   }) : assert(count > 0, 'a tick ring needs at least one tick'),
        assert(diameter > 0, 'diameter must be positive'),
@@ -171,6 +172,7 @@ class DabblerRing extends StatelessWidget {
   }) : assert(diameter > 0, 'diameter must be positive'),
        assert(strokeWidth > 0, 'strokeWidth must be positive'),
        _style = _RingStyle.arc,
+       color = null,
        count = 0,
        tickLength = 0,
        indeterminate = false,
@@ -193,6 +195,7 @@ class DabblerRing extends StatelessWidget {
     this.child,
   }) : assert(diameter > 0, 'diameter must be positive'),
        _style = _RingStyle.progress,
+       color = null,
        fraction = value ?? 0,
        indeterminate = value == null,
        strokeWidth = DabblerSpinner.strokeWidth,
@@ -241,6 +244,10 @@ class DabblerRing extends StatelessWidget {
   /// other two forms, which are always [DabblerColors.brandPrimary].
   final DabblerRingTone tone;
 
+  /// The filled ticks' colour in place of the brand — a tile's own ink
+  /// (`Classes & Courses.dc.html` 1A, KAN-1116). Ticks form only.
+  final Color? color;
+
   final _RingStyle _style;
 
   /// The design's tick width — `width: 2px`. Not a token; see the class doc.
@@ -286,7 +293,7 @@ class DabblerRing extends StatelessWidget {
         count: count,
         tickLength: tickLength,
         strokeWidth: strokeWidth,
-        fill: colors.brandPrimary,
+        fill: color ?? colors.brandPrimary,
         trackColor: track == DabblerRingTrack.faint
             ? colors.bgTertiary
             : colors.borderDefault,
@@ -580,7 +587,9 @@ class _ProgressRingPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = stroke
-        ..color = color.withValues(alpha: color.a * DabblerSpinner.trackOpacity),
+        ..color = color.withValues(
+          alpha: color.a * DabblerSpinner.trackOpacity,
+        ),
     );
     // A round cap would draw a dot at 0.
     if (fraction <= 0) return;

@@ -201,6 +201,7 @@ class DabblerCardEventPlayers extends StatelessWidget {
     DabblerProgressBarTone.error ||
     DabblerProgressBarTone.errorStrong => colors.error.strong,
     DabblerProgressBarTone.info => colors.info.strong,
+    DabblerProgressBarTone.neutral => colors.textTertiary,
     DabblerProgressBarTone.brand ||
     DabblerProgressBarTone.onBrand => colors.brandPrimary,
   };
@@ -301,7 +302,7 @@ class DabblerCardEventPrice extends StatelessWidget {
                 style: DabblerType.tag
                     .resolveForDirection(direction)
                     .copyWith(
-                      color: colors.textSecondary,
+                      color: colors.textTertiary,
                       fontWeight: DabblerType.regular,
                     ),
               ),

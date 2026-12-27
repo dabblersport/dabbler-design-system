@@ -78,6 +78,9 @@ class DabblerMetaLine extends StatelessWidget {
   /// The glyph — `size="14"`.
   static const double iconSize = 14;
 
+  /// The most of the line the facts after the first may take together.
+  static const double laterShare = 0.6;
+
   /// The separator dot — `width: 3px; height: 3px; border-radius: 9999px`.
   static const double dotSize = DabblerSpacing.space1;
 
@@ -95,9 +98,9 @@ class DabblerMetaLine extends StatelessWidget {
         (compact ? DabblerType.caption1 : DabblerType.footnote)
             .resolveForDirection(direction)
             .copyWith(color: colors.textSecondary);
+    final Color subtle = colors.markSubtle;
     final List<Widget> children = <Widget>[
-      if (icon != null)
-        DabblerIcon(icon!, size: iconSize, color: colors.textTertiary),
+      if (icon != null) DabblerIcon(icon!, size: iconSize, color: subtle),
     ];
     for (int i = 0; i < facts.length; i++) {
       if (i > 0) {
@@ -105,10 +108,7 @@ class DabblerMetaLine extends StatelessWidget {
           SizedBox.square(
             dimension: dotSize,
             child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.textTertiary,
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: subtle, shape: BoxShape.circle),
             ),
           ),
         );
@@ -119,13 +119,20 @@ class DabblerMetaLine extends StatelessWidget {
         maxLines: 1,
         softWrap: false,
         overflow: TextOverflow.ellipsis,
-        style: strong ? base.copyWith(fontWeight: DabblerType.medium) : base,
+        style: strong
+            ? base.copyWith(fontWeight: DabblerType.medium)
+            // What follows the place is `--muted` beside it.
+            : i > 0
+            ? base.copyWith(color: colors.textTertiary)
+            : base,
       );
-      // Every fact may give way (the place name first, being widest) so a
-      // large text scale ellipsises instead of overflowing; at 1x they all
-      // keep their natural width, as `white-space: nowrap` does.
+      // The place name gives way first; the others only past [laterShare], so
+      // a large text scale ellipsises instead of overflowing. At 1x the short
+      // facts keep their natural width, as `white-space: nowrap` does.
       children.add(_Fact(child: text));
     }
+    final Widget firstFact = children.firstWhere((Widget w) => w is _Fact);
+    final int count = facts.length;
     return Semantics(
       container: true,
       label: facts.join(', '),
@@ -141,7 +148,18 @@ class DabblerMetaLine extends StatelessWidget {
                 // Under an unbounded width (a rail card hugging its content)
                 // nothing can flex; the facts lay out at their natural width.
                 if (w is _Fact)
-                  c.hasBoundedWidth ? Flexible(child: w.child) : w.child
+                  !c.hasBoundedWidth
+                      ? w.child
+                      : w == firstFact
+                      ? Flexible(child: w.child)
+                      // The short facts keep their width, up to a share that
+                      // leaves the place some of the line.
+                      : ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: c.maxWidth * laterShare / (count - 1),
+                          ),
+                          child: w.child,
+                        )
                 else
                   w,
             ],

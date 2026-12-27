@@ -124,7 +124,12 @@ class DabblerFeedAction extends StatelessWidget {
     this.onLongPress,
     this.semanticLabel,
     this.metrics = DabblerFeedMetrics.touch,
+    this.countWeight,
   });
+
+  /// The count's weight; null keeps the caption's own. The game card draws it
+  /// at `600` (`Listings.dc.html`, KAN-1117).
+  final FontWeight? countWeight;
 
   /// [DabblerFeedMetrics.drawn] lays the action out at its drawing — the glyph
   /// and count only, 20 high in the post row — and keeps the 45px target as a
@@ -182,7 +187,7 @@ class DabblerFeedAction extends StatelessWidget {
             maxLines: 1,
             style: DabblerType.caption1
                 .resolveForDirection(dir)
-                .copyWith(color: ink),
+                .copyWith(color: ink, fontWeight: countWeight),
           ),
         ],
       ],

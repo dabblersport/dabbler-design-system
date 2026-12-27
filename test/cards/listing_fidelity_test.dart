@@ -488,7 +488,8 @@ void main() {
       );
       expect(card.radius, DabblerRadius.lg);
       expect(card.variant, DabblerCardVariant.outlined);
-      expect(tester.getSize(find.byType(DabblerRing)).width, 62);
+      // The ticks' outer ends are 29 from the centre of the 62 box.
+      expect(tester.getSize(find.byType(DabblerRing)).width, 58);
       final Text n = tester.widget<Text>(find.text('19'));
       expect(n.style!.fontSize, 18);
     });
@@ -543,7 +544,8 @@ void main() {
           ),
         );
         expect(tester.takeException(), isNull);
-        expect(tester.getSize(find.byType(DabblerRing)).width, 56);
+        // The ticks' outer ends are 26 from the centre of the 56 box.
+        expect(tester.getSize(find.byType(DabblerRing)).width, 52);
         final double month = tester.getCenter(find.text('SEP')).dx;
         final double ring = tester.getCenter(find.byType(DabblerRing)).dx;
         expect(d == TextDirection.ltr ? month < ring : month > ring, isTrue);

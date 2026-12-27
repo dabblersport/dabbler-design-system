@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import '../gallery/gallery_entry.dart';
 import '../gallery/gallery_specimen.dart';
+import '../surfaces/listing_tag.dart';
 import 'card_upcoming.dart';
 
 /// CardUpcoming specimens.
@@ -50,6 +51,43 @@ Widget _tiles(BuildContext context) => const GalleryStack(
           countdownUnit: 'days',
           when: 'Sep 3 · 6:00 PM · 90 min',
           place: 'Zayed Sports City',
+        ),
+      ),
+    ),
+    GallerySpecimen(
+      label: 'rail with a tag',
+      child: DabblerCardUpcoming(
+        rail: true,
+        title: 'Junior Football Skills',
+        fraction: 0.89,
+        countdownValue: '8',
+        countdownUnit: 'hours',
+        when: 'Jan 5 · 6:00 PM · 60 min',
+        place: 'Al Quoz Pitch 3',
+        distance: '4.2 km',
+        tag: DabblerListingTag(
+          label: 'Hosting',
+          tone: DabblerListingTagTone.brandTint,
+        ),
+      ),
+    ),
+    GallerySpecimen(
+      label: 'date first with a tag',
+      child: SizedBox(
+        width: 357,
+        child: DabblerCardUpcoming(
+          month: 'JAN',
+          day: '5',
+          title: 'Junior Football Skills',
+          fraction: 0.89,
+          countdownValue: '8',
+          countdownUnit: 'hours',
+          when: '6:00 PM',
+          place: 'Al Quoz Pitch 3',
+          tag: DabblerListingTag(
+            label: 'Booked',
+            tone: DabblerListingTagTone.success,
+          ),
         ),
       ),
     ),

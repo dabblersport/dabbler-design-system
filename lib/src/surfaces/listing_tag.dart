@@ -38,6 +38,11 @@ enum DabblerListingTagTone {
   /// `--tile-accent-surface` fill, `--tile-accent-ink` ink — the Course tag
   /// of the Classes & Courses frames 1A, 2A and 3A.
   tileAccent,
+
+  /// `--surface-card` fill inside a 1px `--outline-card` hairline, `--ink-soft`
+  /// ink, at the filled tags' size — the level tag of the Classes & Courses
+  /// frames 1A and 6A (KAN-1116).
+  outline,
 }
 
 /// ListingTag — the small pill a listing card labels itself with: sport,
@@ -75,13 +80,19 @@ class DabblerListingTag extends StatelessWidget {
     required this.label,
     this.tone = DabblerListingTagTone.info,
     this.icon,
+    this.colors,
   }) : outlined = false;
 
   /// The venue card's outlined sport chip.
   const DabblerListingTag.outlined({super.key, required this.label})
     : tone = DabblerListingTagTone.neutral,
       icon = null,
+      colors = null,
       outlined = true;
+
+  /// The colours to draw in; null reads the ambient [DabblerColors]. A tile
+  /// with a fixed light fill (the upcoming card) passes its light inks.
+  final DabblerColors? colors;
 
   /// The words on the tag, already localised.
   final String label;
@@ -135,6 +146,7 @@ class DabblerListingTag extends StatelessWidget {
         )!,
         DabblerListingTagTone.solid => colors.brandPrimary,
         DabblerListingTagTone.tileAccent => colors.tileAccentTone.surface,
+        DabblerListingTagTone.outline => colors.surfaceCard,
       };
 
   /// The ink for [tone].
@@ -146,14 +158,15 @@ class DabblerListingTag extends StatelessWidget {
         DabblerListingTagTone.error => colors.error.strong,
         DabblerListingTagTone.brand ||
         DabblerListingTagTone.brandTint => colors.brandPrimary,
-        DabblerListingTagTone.neutral => colors.textSecondary,
+        DabblerListingTagTone.neutral ||
+        DabblerListingTagTone.outline => colors.textSecondary,
         DabblerListingTagTone.solid => colors.onBrand,
         DabblerListingTagTone.tileAccent => colors.tileAccentInk,
       };
 
   @override
   Widget build(BuildContext context) {
-    final DabblerColors colors = DabblerColors.of(context);
+    final DabblerColors colors = this.colors ?? DabblerColors.of(context);
     final TextDirection direction = Directionality.of(context);
     final Color ink = outlined ? colors.textSecondary : inkOf(colors, tone);
     final TextStyle style =
@@ -174,7 +187,8 @@ class DabblerListingTag extends StatelessWidget {
       decoration: BoxDecoration(
         color: outlined ? colors.surfaceCard : fillOf(colors, tone),
         borderRadius: DabblerRadius.pillAll,
-        border: outlined
+        // The outline tone's `box-shadow: inset` line takes no room.
+        border: outlined || tone == DabblerListingTagTone.outline
             ? Border.all(
                 color: colors.borderDefault,
                 width: DabblerSizing.borderDefault,

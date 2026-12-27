@@ -50,6 +50,10 @@ enum DabblerProgressBarTone {
   /// [DabblerStatusColor.base] of `info`.
   info,
 
+  /// `--subtle`: a bar that is over, its caption in `--muted` — the past
+  /// games of Games history (`Listings.dc.html`, KAN-1117).
+  neutral,
+
   /// For a bar sitting **on a brand-filled surface** (DSG-NEW-002, the
   /// Notifications waitlist card). Fill is [DabblerColors.onBrand]; the track
   /// is that same role at [DabblerProgressBar.onBrandTrackOpacity] instead of
@@ -214,6 +218,7 @@ class DabblerProgressBar extends StatefulWidget {
         DabblerProgressBarTone.error => colors.error.base,
         DabblerProgressBarTone.errorStrong => colors.error.strong,
         DabblerProgressBarTone.info => colors.info.base,
+        DabblerProgressBarTone.neutral => colors.markSubtle,
         DabblerProgressBarTone.onBrand => colors.onBrand,
       };
 
