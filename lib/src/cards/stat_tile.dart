@@ -804,7 +804,10 @@ class DabblerStatGrid extends StatelessWidget {
         return SizedBox(
           width: box.maxWidth,
           height: height,
+          // A fractional cell can end a hair past the grid, and the default
+          // clip then cuts the selected tile's ring at the edges.
           child: Stack(
+            clipBehavior: Clip.none,
             children: <Widget>[
               for (int i = 0; i < children.length; i++)
                 PositionedDirectional(

@@ -166,4 +166,42 @@ void main() {
       const Size.square(40),
     );
   });
+
+  testWidgets('the grid never cuts the ring of a selected tile, at any phone '
+      'width', (tester) async {
+    for (double width = 300; width < 440; width += 0.7) {
+      await tester.pumpWidget(
+        host(
+          const DabblerStatGrid(
+            children: <DabblerStatTile>[
+              DabblerStatTile(
+                value: '21',
+                label: 'All',
+                size: DabblerStatTileSize.hero,
+                span: 4,
+                rows: 2,
+                selected: true,
+              ),
+              DabblerStatTile(value: '14', label: 'A', span: 2),
+              DabblerStatTile(value: '16', label: 'B', span: 2),
+            ],
+          ),
+          width: width,
+        ),
+      );
+      final RenderStack grid = tester
+          .renderObjectList<RenderStack>(
+            find.descendant(
+              of: find.byType(DabblerStatGrid),
+              matching: find.byType(Stack),
+            ),
+          )
+          .first;
+      expect(
+        grid.describeApproximatePaintClip(grid.firstChild!),
+        isNull,
+        reason: 'width $width',
+      );
+    }
+  });
 }
