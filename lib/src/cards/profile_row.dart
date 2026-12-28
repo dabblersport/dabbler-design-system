@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' show Colors;
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../forms/input_row.dart' show DabblerChevron;
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
 import '../tokens/dabbler_colors.dart';
@@ -63,6 +64,8 @@ class DabblerProfileRow extends StatefulWidget {
     this.onTap,
     this.semanticLabel,
     this.icon,
+    this.picture,
+    this.chevron = false,
     this.selected = false,
   });
 
@@ -101,6 +104,15 @@ class DabblerProfileRow extends StatefulWidget {
   /// switch-profile sheet's persona rows (`Profiles.dc.html:296-298`).
   final String? icon;
 
+  /// A picture in [icon]'s tile, drawn at [pictureSize] and taking its place —
+  /// the Sport profiles sheet's sport artwork (`Profiles.dc.html`
+  /// `f.sportRows`, KAN-1119). Its text lines sit [pictureTextGap] apart,
+  /// the second in `--muted`.
+  final Widget? picture;
+
+  /// Ends the row with the circled chevron, mirrored in RTL.
+  final bool chevron;
+
   /// The chosen row: a brand fill and brand border, on-brand ink, a bold
   /// `tick-circle` at the end and the icon tile on a translucent on-brand
   /// ground (`Profiles.dc.html:679-689`). Neutral-toned rows only.
@@ -111,6 +123,12 @@ class DabblerProfileRow extends StatefulWidget {
 
   /// The icon glyph's size inside the tile — `21`.
   static const double iconGlyphSize = 21;
+
+  /// The picture's size inside the tile — `24`.
+  static const double pictureSize = 24;
+
+  /// The gap between the lines beside a [picture] — `gap: 3`.
+  static const double pictureTextGap = DabblerSpacing.space1;
 
   /// The selected row's tick glyph size — `20`.
   static const double tickGlyphSize = 20;
@@ -282,9 +300,12 @@ class _DabblerProfileRowState extends State<DabblerProfileRow> {
     final Color ink = on ? colors.onBrand : colors.textPrimary;
     final Color subInk = on
         ? colors.onBrand.withValues(alpha: DabblerProfileRow.selectedSubAlpha)
+        : widget.picture != null
+        ? colors.textTertiary
         : colors.textSecondary;
     final String? glyph = widget.icon;
-    final Widget? iconTile = glyph == null
+    final Widget? picture = widget.picture;
+    final Widget? iconTile = glyph == null && picture == null
         ? null
         : SizedBox.square(
             dimension: DabblerProfileRow.iconTileSide,
@@ -302,11 +323,16 @@ class _DabblerProfileRowState extends State<DabblerProfileRow> {
                 ),
               ),
               child: Center(
-                child: DabblerIcon(
-                  glyph,
-                  size: DabblerProfileRow.iconGlyphSize,
-                  color: on ? colors.onBrand : colors.brandPrimary,
-                ),
+                child: picture != null
+                    ? SizedBox.square(
+                        dimension: DabblerProfileRow.pictureSize,
+                        child: picture,
+                      )
+                    : DabblerIcon(
+                        glyph!,
+                        size: DabblerProfileRow.iconGlyphSize,
+                        color: on ? colors.onBrand : colors.brandPrimary,
+                      ),
               ),
             ),
           );
@@ -350,7 +376,11 @@ class _DabblerProfileRowState extends State<DabblerProfileRow> {
                   ],
                 ),
               if (widget.subtitle != null) ...<Widget>[
-                const SizedBox(height: DabblerProfileRow.textGap),
+                SizedBox(
+                  height: picture != null
+                      ? DabblerProfileRow.pictureTextGap
+                      : DabblerProfileRow.textGap,
+                ),
                 Text(
                   widget.subtitle!,
                   maxLines: 1,
@@ -377,6 +407,12 @@ class _DabblerProfileRowState extends State<DabblerProfileRow> {
         if (widget.tag != null) ...<Widget>[
           const SizedBox(width: DabblerSpacing.space4),
           _TagPill(label: widget.tag!, colors: colors, direction: dir),
+        ],
+        if (widget.chevron) ...<Widget>[
+          const SizedBox(width: DabblerSpacing.space4),
+          ExcludeSemantics(
+            child: DabblerChevron(circled: true, color: colors.markSubtle),
+          ),
         ],
       ],
     );

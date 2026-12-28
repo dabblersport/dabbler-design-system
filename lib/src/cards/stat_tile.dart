@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
 import '../foundations/sport_accent.dart';
+import '../forms/input_row.dart' show DabblerChevron;
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
 import '../tokens/dabbler_colors.dart';
@@ -154,6 +155,7 @@ class DabblerStatTile extends StatefulWidget {
     this.onTap,
     this.link = false,
     this.trailing,
+    this.chevron = false,
     this.semanticLabel,
     this.icon,
     this.fitValue = false,
@@ -228,6 +230,15 @@ class DabblerStatTile extends StatefulWidget {
 
   /// Pinned to the inline-end top corner — usually a chevron.
   final Widget? trailing;
+
+  /// Draws the circled chevron of a tile that opens something in [trailing]'s
+  /// corner, mirrored in RTL (`Profiles.dc.html` `openTile`, KAN-1119): 18 in
+  /// `--subtle` on a big tile, 14 in the tile's ink on a small or narrow one.
+  /// [trailing] wins over it. False, the default, draws nothing.
+  final bool chevron;
+
+  /// The small tile's chevron size — `size: 14`.
+  static const double smallChevronSize = 14;
 
   /// A glyph above the value — `Details.dc.html:96-99` draws an 18px linear
   /// icon in the tile's ink over the figure. Typically a [DabblerIcon] at
@@ -510,14 +521,27 @@ class _DabblerStatTileState extends State<DabblerStatTile> {
       ],
     );
 
+    final bool big = widget.effectiveRows == 2 && widget.effectiveSpan > 2;
     final bool selected = widget.selected ?? false;
-    final Widget? trailing = selected
+    final Widget? corner = selected
         ? const DabblerIcon(
             'tick-circle',
             weight: DabblerIconWeight.bold,
             size: DabblerSizing.iconSm,
           )
-        : widget.trailing;
+        : widget.trailing ??
+              (!widget.chevron
+                  ? null
+                  : DabblerIcon(
+                      direction == TextDirection.rtl
+                          ? DabblerChevron.circledBackwardIconName
+                          : DabblerChevron.circledForwardIconName,
+                      size: big
+                          ? DabblerChevron.size
+                          : DabblerStatTile.smallChevronSize,
+                      color: big ? DabblerColors.of(context).markSubtle : fg,
+                    ));
+
     final Widget box = LayoutBuilder(
       builder: (BuildContext context, BoxConstraints box) {
         final ({double width, double height, double right, double top}) a =
@@ -582,7 +606,7 @@ class _DabblerStatTileState extends State<DabblerStatTile> {
                     child: text,
                   ),
                 ),
-                if (trailing != null)
+                if (corner != null)
                   PositionedDirectional(
                     top: inset,
                     end: inset,
@@ -592,7 +616,7 @@ class _DabblerStatTileState extends State<DabblerStatTile> {
                           opacity: 0.72,
                           child: IconTheme.merge(
                             data: IconThemeData(color: fg),
-                            child: trailing,
+                            child: corner,
                           ),
                         ),
                       ),
