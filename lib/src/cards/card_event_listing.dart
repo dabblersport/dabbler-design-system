@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../controls/button.dart';
 import '../feedback/progress_bar.dart';
+import '../surfaces/listing_tag.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
@@ -166,6 +167,7 @@ class DabblerCardEventPlayers extends StatelessWidget {
     required this.joined,
     required this.capacity,
     this.note,
+    this.tag,
     this.tone = DabblerProgressBarTone.brand,
   });
 
@@ -181,6 +183,10 @@ class DabblerCardEventPlayers extends StatelessWidget {
 
   /// The status line under the bar — `1 spot left · almost full`.
   final String? note;
+
+  /// A status tag under the bar, at the start: a past game's "Played"
+  /// (Games history, KAN-1119).
+  final DabblerListingTag? tag;
 
   /// The bar's fill tone, and the note's ink: brand ink for
   /// [DabblerProgressBarTone.brand], the status `strong` role otherwise. The
@@ -209,10 +215,9 @@ class DabblerCardEventPlayers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DabblerColors colors = DabblerColors.of(context);
-    final TextDirection direction = Directionality.of(context);
     return Semantics(
       container: true,
-      label: <String>[label, ?note].join(', '),
+      label: <String>[label, ?tag?.label, ?note].join(', '),
       child: ExcludeSemantics(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -226,11 +231,13 @@ class DabblerCardEventPlayers extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               // `13/17, 600, --ink` — `.t-footnote-tight`.
               style: DabblerType.footnoteTight
-                  .resolveForDirection(direction)
+                  .resolveIn(context)
                   .copyWith(color: colors.textPrimary),
             ),
             // `height: 6`, pill — the bar's `md` track.
             DabblerProgressBar(value: fraction, tone: tone),
+            if (tag != null)
+              Align(alignment: AlignmentDirectional.centerStart, child: tag),
             if (note != null)
               Text(
                 note!,
@@ -238,7 +245,7 @@ class DabblerCardEventPlayers extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 // `11/15, 600` — the tag step.
                 style: DabblerType.tag
-                    .resolveForDirection(direction)
+                    .resolveIn(context)
                     .copyWith(color: noteColorFor(colors, tone)),
               ),
           ],
@@ -275,7 +282,6 @@ class DabblerCardEventPrice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DabblerColors colors = DabblerColors.of(context);
-    final TextDirection direction = Directionality.of(context);
     return Semantics(
       container: true,
       label: <String>[price, ?note].join(', '),
@@ -289,7 +295,7 @@ class DabblerCardEventPrice extends StatelessWidget {
               maxLines: 1,
               // `22/27, 700` — the figure-XL step.
               style: DabblerType.figureXl
-                  .resolveForDirection(direction)
+                  .resolveIn(context)
                   .copyWith(
                     color: free ? colors.success.strong : colors.textPrimary,
                   ),
@@ -300,7 +306,7 @@ class DabblerCardEventPrice extends StatelessWidget {
                 maxLines: 1,
                 // `11/15, --muted` — the tag step at regular weight.
                 style: DabblerType.tag
-                    .resolveForDirection(direction)
+                    .resolveIn(context)
                     .copyWith(
                       color: colors.textTertiary,
                       fontWeight: DabblerType.regular,

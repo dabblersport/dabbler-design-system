@@ -130,40 +130,6 @@ void main() {
         ),
       );
     });
-
-    testWidgets('naturalLine makes the tab rail shorter (${dir.name})', (
-      tester,
-    ) async {
-      Future<double> height(bool natural) async {
-        await tester.pumpWidget(
-          host(
-            DabblerDrawnType(
-              child: DabblerTabs(
-                variant: DabblerTabsVariant.listing,
-                naturalLine: natural,
-                items: const <DabblerTabItem>[
-                  DabblerTabItem(id: 'a', label: 'Hosted'),
-                  DabblerTabItem(id: 'b', label: 'Attended'),
-                ],
-                value: 'a',
-                onChanged: (_) {},
-              ),
-            ),
-            direction: dir,
-          ),
-        );
-        return tester.getSize(find.text('Hosted')).height;
-      }
-
-      expect(await height(false), moreOrLessEquals(20, epsilon: 0.01));
-      expect(
-        await height(true),
-        moreOrLessEquals(
-          rtl ? DabblerTabs.naturalArabic : DabblerTabs.naturalLatin,
-          epsilon: 0.01,
-        ),
-      );
-    });
   }
 
   testWidgets('the listing empty card is 174 high: 36 inside its hairline', (

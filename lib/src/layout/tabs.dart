@@ -209,19 +209,7 @@ class DabblerTabs extends StatefulWidget {
     this.mutedInactive = false,
     this.strongLabels = false,
     this.roomyTrack = false,
-    this.naturalLine = false,
   });
-
-  /// Listing labels at `line-height: normal` instead of `15/20` — the Classes
-  /// history tabs (`Classes & Courses.dc.html` 6A): the face's own line, 17 in
-  /// Glory and 21 in Meral Sans.
-  final bool naturalLine;
-
-  /// Glory's natural line at 15.
-  static const double naturalLatin = 17;
-
-  /// Meral Sans's natural line at 15.
-  static const double naturalArabic = 21;
 
   /// Draws the segmented pills at the full 45 in a 51 track, as the design
   /// export renders them (`Sport Profile v2.dc.html`: `min-height:45px` tabs
@@ -831,12 +819,6 @@ class _DabblerTabsState extends State<DabblerTabs> {
               : DabblerType.regular,
           fontSize: _fitting && _baseLabelSize(direction) != null
               ? _baseLabelSize(direction)! * _fitScale
-              : null,
-          height: widget.naturalLine
-              ? (direction == TextDirection.rtl
-                        ? DabblerTabs.naturalArabic
-                        : DabblerTabs.naturalLatin) /
-                    DabblerType.subheadline.resolveIn(context).fontSize!
               : null,
         );
 

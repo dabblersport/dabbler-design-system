@@ -66,6 +66,7 @@ class DabblerFocusRing extends StatefulWidget {
     this.width = ringWidth,
     this.offset = ringOffset,
   }) : _selfDriven = true,
+       color = null,
        visible = false;
 
   /// Paints the ring when [visible]; tracks nothing.
@@ -77,6 +78,7 @@ class DabblerFocusRing extends StatefulWidget {
     this.enabled = true,
     this.width = ringWidth,
     this.offset = ringOffset,
+    this.color,
   }) : _selfDriven = false,
        focusNode = null,
        autofocus = false,
@@ -127,6 +129,10 @@ class DabblerFocusRing extends StatefulWidget {
   /// Ring gap. Defaults to the token; leave it alone.
   final double offset;
 
+  /// The ring's colour when it marks something other than focus (a selected
+  /// stat tile's `--ink`). Null, the default, is [DabblerColors.focusRing].
+  final Color? color;
+
   final bool _selfDriven;
 
   @override
@@ -172,7 +178,7 @@ class _DabblerFocusRingState extends State<DabblerFocusRing> {
       // it draws outside the child's bounds and is never clipped to them.
       foregroundPainter: _showRing(focused)
           ? _FocusRingPainter(
-              color: DabblerColors.of(context).focusRing,
+              color: widget.color ?? DabblerColors.of(context).focusRing,
               borderRadius: widget.borderRadius.resolve(
                 Directionality.maybeOf(context),
               ),

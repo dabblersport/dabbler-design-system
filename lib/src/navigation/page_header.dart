@@ -48,6 +48,7 @@ class DabblerPageHeaderButton extends StatelessWidget {
     required this.semanticLabel,
     this.onPressed,
     this.mirrorInRtl = false,
+    this.diameter = DabblerPageHeader.actionDiameter,
   });
 
   /// The glyph's name — `arrow-circle-left`.
@@ -59,6 +60,14 @@ class DabblerPageHeaderButton extends StatelessWidget {
   /// The accessible name.
   final String semanticLabel;
 
+  /// The circle, hairline included: [DabblerPageHeader.actionDiameter], or
+  /// [borderBoxDiameter] where the frame draws a real `<button>`.
+  final double diameter;
+
+  /// `width:40px;height:40px` with the 1px hairline inside it, the browser's
+  /// own sizing of a `<button>` (the histories' clear button, KAN-1119).
+  static const double borderBoxDiameter = 40;
+
   /// Tapped. Null draws it disabled.
   final VoidCallback? onPressed;
 
@@ -67,8 +76,8 @@ class DabblerPageHeaderButton extends StatelessWidget {
     final DabblerColors colors = DabblerColors.of(context);
     final bool enabled = onPressed != null;
     final Widget circle = Container(
-      width: DabblerPageHeader.actionDiameter,
-      height: DabblerPageHeader.actionDiameter,
+      width: diameter,
+      height: diameter,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: colors.surfaceCard,

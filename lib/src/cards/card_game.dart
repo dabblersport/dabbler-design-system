@@ -6,6 +6,7 @@ import '../foundations/sport_accent.dart';
 import '../foundations/text.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
+import '../tokens/dabbler_home_frame.dart';
 import '../tokens/dabbler_type.dart';
 import 'card.dart';
 import 'card_event_listing.dart';
@@ -84,7 +85,14 @@ class DabblerCardGame extends StatelessWidget {
     this.enabled = true,
     this.semanticLabel,
     this.accent,
+    this.metrics = DabblerFeedMetrics.touch,
   });
+
+  /// [DabblerFeedMetrics.drawn] parts the title from its tags by the frame's
+  /// 7 and the day from the time by its 1 (Games history, KAN-1119).
+  final DabblerFeedMetrics metrics;
+
+  bool get _drawn => metrics == DabblerFeedMetrics.drawn;
 
   /// The game's title. Two lines, then an ellipsis.
   final String title;
@@ -146,7 +154,8 @@ class DabblerCardGame extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
-      spacing: DabblerSpacing.space2,
+      spacing:
+          DabblerSpacing.space2 + (_drawn ? DabblerSizing.borderDefault : 0),
       children: <Widget>[
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -194,6 +203,7 @@ class DabblerCardGame extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisSize: MainAxisSize.min,
+      spacing: _drawn ? DabblerSizing.borderDefault : 0,
       children: <Widget>[
         if (dayLabel != null)
           DabblerText(

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../foundations/icon.dart';
 import '../foundations/sport_accent.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
@@ -159,7 +160,14 @@ class DabblerStatTile extends StatefulWidget {
     this.minValueScale = DabblerStatTileValue.defaultMinScale,
     this.accent,
     this.metrics = DabblerFeedMetrics.touch,
+    this.selected,
   });
+
+  /// For a tile that chooses something (a history filter, KAN-1119): true
+  /// draws the frame's 2px `--ink` ring, 2px clear of the tile, and a bold
+  /// tick in the [trailing] corner; true and false are both announced. Null,
+  /// the default, is a tile that cannot be selected.
+  final bool? selected;
 
   /// [DabblerFeedMetrics.drawn] sets the content inside the hairline, as CSS
   /// does, and parts its lines by 1 (KAN-1113).
@@ -484,7 +492,7 @@ class _DabblerStatTileState extends State<DabblerStatTile> {
                       color: DabblerStatTile.subFor(colors, widget.tone),
                     )
               : DabblerType.footnote
-                    .resolveForDirection(direction)
+                    .resolveIn(context)
                     .copyWith(
                       color: fg,
                       fontWeight: DabblerStatTile.labelWeight,
@@ -502,7 +510,15 @@ class _DabblerStatTileState extends State<DabblerStatTile> {
       ],
     );
 
-    final Widget tile = LayoutBuilder(
+    final bool selected = widget.selected ?? false;
+    final Widget? trailing = selected
+        ? const DabblerIcon(
+            'tick-circle',
+            weight: DabblerIconWeight.bold,
+            size: DabblerSizing.iconSm,
+          )
+        : widget.trailing;
+    final Widget box = LayoutBuilder(
       builder: (BuildContext context, BoxConstraints box) {
         final ({double width, double height, double right, double top}) a =
             DabblerStatTile.artBoxFor(size);
@@ -566,7 +582,7 @@ class _DabblerStatTileState extends State<DabblerStatTile> {
                     child: text,
                   ),
                 ),
-                if (widget.trailing != null)
+                if (trailing != null)
                   PositionedDirectional(
                     top: inset,
                     end: inset,
@@ -576,7 +592,7 @@ class _DabblerStatTileState extends State<DabblerStatTile> {
                           opacity: 0.72,
                           child: IconTheme.merge(
                             data: IconThemeData(color: fg),
-                            child: widget.trailing!,
+                            child: trailing,
                           ),
                         ),
                       ),
@@ -587,6 +603,13 @@ class _DabblerStatTileState extends State<DabblerStatTile> {
           ),
         );
       },
+    );
+
+    final Widget tile = DabblerFocusRing.visible(
+      visible: selected,
+      color: colors.textPrimary,
+      borderRadius: size.radius,
+      child: box,
     );
 
     final String name =
@@ -600,6 +623,7 @@ class _DabblerStatTileState extends State<DabblerStatTile> {
     if (!_interactive) {
       return Semantics(
         container: true,
+        selected: widget.selected,
         label: name,
         child: ExcludeSemantics(child: tile),
       );
@@ -608,6 +632,7 @@ class _DabblerStatTileState extends State<DabblerStatTile> {
     return Semantics(
       button: !widget.link,
       link: widget.link,
+      selected: widget.selected,
       label: name,
       onTap: widget.onTap,
       child: ExcludeSemantics(
