@@ -9,6 +9,7 @@ import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
 import 'chip.dart';
 import 'text_link.dart';
+import 'rail_arrows.dart';
 
 /// One applied filter in a [DabblerFilterRail].
 @immutable
@@ -121,26 +122,28 @@ class DabblerFilterRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    final Widget rail = SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: padding,
-      child: Row(
-        spacing: DabblerSpacing.space2,
-        children: <Widget>[
-          for (final DabblerFilterRailItem item in items)
-            _AppliedPill(item: item),
-          if (onClearAll != null)
-            DabblerTextLink(
-              key: clearAllKey,
-              label: clearAllLabel,
-              underline: false,
-              muted: true,
-              style: DabblerType.footnote
-                  .resolveForDirection(Directionality.of(context))
-                  .copyWith(fontWeight: DabblerType.semibold),
-              onPressed: onClearAll,
-            ),
-        ],
+    final Widget rail = DabblerRailArrows(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: padding,
+        child: Row(
+          spacing: DabblerSpacing.space2,
+          children: <Widget>[
+            for (final DabblerFilterRailItem item in items)
+              _AppliedPill(item: item),
+            if (onClearAll != null)
+              DabblerTextLink(
+                key: clearAllKey,
+                label: clearAllLabel,
+                underline: false,
+                muted: true,
+                style: DabblerType.footnote
+                    .resolveForDirection(Directionality.of(context))
+                    .copyWith(fontWeight: DabblerType.semibold),
+                onPressed: onClearAll,
+              ),
+          ],
+        ),
       ),
     );
     final VoidCallback? tap = onTap;

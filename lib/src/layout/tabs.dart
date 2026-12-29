@@ -10,6 +10,7 @@ import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_home_frame.dart';
 import '../tokens/dabbler_type.dart';
 import 'tabs_label_fit.dart';
+import '../controls/rail_arrows.dart';
 
 export 'tabs_label_fit.dart';
 
@@ -692,10 +693,12 @@ class _DabblerTabsState extends State<DabblerTabs> {
       // [DabblerTabsLabelFit.fit]'s last resort: the segments keep their
       // natural width and the track scrolls rather than truncating.
       child: _fitScroll
-          ? SingleChildScrollView(
-              controller: _scroll,
-              scrollDirection: Axis.horizontal,
-              child: strip,
+          ? DabblerRailArrows(
+              child: SingleChildScrollView(
+                controller: _scroll,
+                scrollDirection: Axis.horizontal,
+                child: strip,
+              ),
             )
           : strip,
     );
@@ -739,12 +742,14 @@ class _DabblerTabsState extends State<DabblerTabs> {
     );
 
     if (_scrollable) {
-      content = SingleChildScrollView(
-        controller: _scroll,
-        scrollDirection: Axis.horizontal,
-        padding: widget.padding,
-        // The source hides the scrollbar (`scrollbarWidth: 'none'`).
-        child: content,
+      content = DabblerRailArrows(
+        child: SingleChildScrollView(
+          controller: _scroll,
+          scrollDirection: Axis.horizontal,
+          padding: widget.padding,
+          // The source hides the scrollbar (`scrollbarWidth: 'none'`).
+          child: content,
+        ),
       );
     } else if (widget.padding != EdgeInsets.zero) {
       content = Padding(padding: widget.padding, child: content);

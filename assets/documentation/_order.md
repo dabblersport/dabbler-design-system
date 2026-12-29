@@ -67,6 +67,9 @@ The first thing on most screens, and the reason it comes first here.
 - [TopBar](components/top-bar.md) — the app's identity row: wordmark, trailing actions, account
   avatar.
 - [BottomBar](components/bottom-bar.md) — the primary destination switcher, plus the create action.
+- [SideNavigation](components/side-navigation.md) — the same destinations at the side of a window wider
+  than a phone.
+- [PageLayout](components/page-layout.md) — the eight page types, laid out for the window's size.
 - [TabBar](components/tab-bar.md) — the four-slot icon bar for top-level sections.
 - [Tabs](components/tabs.md) — switching between peer views of one screen.
 - [TabPager](components/tab-pager.md) — tabs over swipeable pages that keep their scroll

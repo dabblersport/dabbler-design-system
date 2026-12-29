@@ -49,6 +49,7 @@ above the middle. Badge: `bgPrimary` with `textPrimary`, `caption1` at 600. Titl
 ## Change log
 
 - KAN-1103 — adds this component, from the Listings empty tabs.
+- KAN-1127 — keeps its shape when it is wider than a phone.
 
 ## Source
 

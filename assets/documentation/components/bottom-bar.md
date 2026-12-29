@@ -129,6 +129,8 @@ action: the same size and shadow as `Fab` — see *Change log*.
   its create menu all stay as built; no change from the greeting-stack question that touched TopBar.
 - D-031 (cxo) — the detached create action's shadow inherits
   Fab's existing flatness exception rather than needing one of its own.
+- KAN-1127 — the bar is for a phone; a wider window has SideNavigation, which shares its items and
+  create menu.
 - KAN-412 W1 — per-destination unread dot and count badge (`unread`, `count`, `badgeLabel`).
   Placement and the ring are this system's: the readable designs draw no bar indicator (the Home
   Feed file is truncated), so the offsets are not transcribed.

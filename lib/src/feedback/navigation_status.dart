@@ -226,6 +226,7 @@ class DabblerNavigationStatus extends StatefulWidget {
     this.suspended = false,
     this.phase,
     this.bar = const DabblerNavigationBottomBar(),
+    this.showBar = true,
     this.safeArea = true,
     this.dismissSemanticLabel =
         DabblerNavigationFeedback.defaultDismissSemanticLabel,
@@ -249,6 +250,9 @@ class DabblerNavigationStatus extends StatefulWidget {
 
   /// The real bottom navigation, rendered verbatim beneath.
   final DabblerNavigationBottomBar bar;
+
+  /// See [DabblerActionArea.showBar].
+  final bool showBar;
 
   /// Passed to [DabblerActionArea.safeArea].
   final bool safeArea;
@@ -640,6 +644,7 @@ class _DabblerNavigationStatusState extends State<DabblerNavigationStatus> {
 
     return DabblerActionArea(
       bar: widget.bar,
+      showBar: widget.showBar,
       phase: phase,
       fit: _fitOf(content),
       surface: paint.surface,

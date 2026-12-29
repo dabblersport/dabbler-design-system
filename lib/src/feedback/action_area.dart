@@ -121,6 +121,7 @@ class DabblerActionArea extends StatefulWidget {
   const DabblerActionArea({
     super.key,
     this.bar = const DabblerNavigationBottomBar(),
+    this.showBar = true,
     this.phase = DabblerActionAreaPhase.idle,
     this.fit = DabblerActionAreaFit.row,
     this.surface,
@@ -141,6 +142,11 @@ class DabblerActionArea extends StatefulWidget {
   /// The real bottom navigation. Rendered verbatim; its own safe-area inset is
   /// removed in favour of [safeArea].
   final DabblerNavigationBottomBar bar;
+
+  /// Whether [bar] is drawn. False where the window has the side navigation
+  /// instead: the area then takes no room while idle, and the surface grows from
+  /// the middle.
+  final bool showBar;
 
   /// Which state the surface is in. The caller drives it.
   final DabblerActionAreaPhase phase;
@@ -324,7 +330,7 @@ class _DabblerActionAreaState extends State<DabblerActionArea>
     final TextDirection ambient = Directionality.of(context);
     // The surface sits over the action, so it follows the bar's layout
     // direction — pinned LTR when the bar does not mirror.
-    final TextDirection layout = widget.bar.mirrorInRtl
+    final TextDirection layout = !widget.showBar || widget.bar.mirrorInRtl
         ? ambient
         : TextDirection.ltr;
     final bool idle = widget.phase == DabblerActionAreaPhase.idle;
@@ -343,11 +349,14 @@ class _DabblerActionAreaState extends State<DabblerActionArea>
     final Widget bar = MediaQuery.removePadding(
       context: context,
       removeBottom: true,
-      child: widget.bar,
+      child: widget.showBar ? widget.bar : const SizedBox.shrink(),
     );
 
     final Widget area = Stack(
-      alignment: layout == TextDirection.ltr
+      alignment: !widget.showBar
+          // With no action to grow from, the surface grows from the middle.
+          ? Alignment.bottomCenter
+          : layout == TextDirection.ltr
           ? Alignment.bottomRight
           : Alignment.bottomLeft,
       children: <Widget>[
@@ -370,15 +379,19 @@ class _DabblerActionAreaState extends State<DabblerActionArea>
           animation: _growth,
           builder: (BuildContext context, Widget? _) {
             final bool visible = !idle || _growth.value > 0;
-            return AnimatedOpacity(
-              opacity: visible ? 1 : 0,
-              duration: DabblerMotion.base,
-              curve: DabblerMotion.easeOut,
-              child: IgnorePointer(
-                ignoring: !visible,
-                child: ExcludeSemantics(
-                  excluding: idle,
-                  child: _surface(_growth.value, layout, paint),
+            // With no bar an idle area takes no room at all.
+            return Offstage(
+              offstage: !widget.showBar && !visible,
+              child: AnimatedOpacity(
+                opacity: visible ? 1 : 0,
+                duration: DabblerMotion.base,
+                curve: DabblerMotion.easeOut,
+                child: IgnorePointer(
+                  ignoring: !visible,
+                  child: ExcludeSemantics(
+                    excluding: idle,
+                    child: _surface(_growth.value, layout, paint),
+                  ),
                 ),
               ),
             );
@@ -431,9 +444,7 @@ class _DabblerActionAreaState extends State<DabblerActionArea>
               ),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  minHeight: content
-                      ? 0
-                      : size - border * 2,
+                  minHeight: content ? 0 : size - border * 2,
                 ),
                 child: Row(
                   crossAxisAlignment: content

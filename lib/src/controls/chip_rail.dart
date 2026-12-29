@@ -5,6 +5,7 @@ import '../foundations/sport_accent.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import 'chip.dart';
+import 'rail_arrows.dart';
 
 /// One chip in a [DabblerChipRail].
 @immutable
@@ -347,6 +348,6 @@ class DabblerChipRailState extends State<DabblerChipRail> {
         ),
       );
     }
-    return rail;
+    return DabblerRailArrows(child: rail);
   }
 }

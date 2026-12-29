@@ -8,6 +8,7 @@ import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
 import 'card.dart';
+import '../controls/rail_arrows.dart';
 
 /// One card of a [DabblerTipRail].
 @immutable
@@ -134,18 +135,22 @@ class _DabblerTipRailState extends State<DabblerTipRail> {
             scrollbars: false,
             dragDevices: PointerDeviceKind.values.toSet(),
           ),
-          child: SingleChildScrollView(
-            controller: _scroll,
-            scrollDirection: Axis.horizontal,
-            physics: const _SnapPhysics(step: _step),
-            padding: EdgeInsetsDirectional.symmetric(horizontal: widget.gutter),
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: DabblerTipRail.gap,
-                children: <Widget>[
-                  for (final DabblerTip t in widget.tips) _TipCard(tip: t),
-                ],
+          child: DabblerRailArrows(
+            child: SingleChildScrollView(
+              controller: _scroll,
+              scrollDirection: Axis.horizontal,
+              physics: const _SnapPhysics(step: _step),
+              padding: EdgeInsetsDirectional.symmetric(
+                horizontal: widget.gutter,
+              ),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: DabblerTipRail.gap,
+                  children: <Widget>[
+                    for (final DabblerTip t in widget.tips) _TipCard(tip: t),
+                  ],
+                ),
               ),
             ),
           ),

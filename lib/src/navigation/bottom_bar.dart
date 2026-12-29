@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
 import '../controls/fab.dart';
@@ -13,6 +12,7 @@ import '../tokens/dabbler_palette.dart';
 import '../tokens/dabbler_dark_provisional.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
+import 'create_menu.dart';
 
 part 'bottom_bar_badge.dart';
 part 'bottom_bar_fit.dart';
@@ -525,7 +525,13 @@ class _DabblerNavigationBottomBarState
       spacing: DabblerSpacing.space4,
       children: <Widget>[
         if (open)
-          Expanded(child: _menu(colors))
+          Expanded(
+            child: DabblerNavigationCreateMenu(
+              items: widget.createItems,
+              onCreate: _create,
+              textDirection: Directionality.of(context),
+            ),
+          )
         else
           Flexible(child: _pill(colors)),
         _action(colors, open: open),
@@ -866,173 +872,4 @@ class _DabblerNavigationBottomBarState
     size: DabblerNavigationBottomBar.glyph26,
     color: colors.onBrand,
   );
-
-  /// The create menu: a card of tiles that replaces the pill **in flow**.
-  ///
-  /// `padding: 12` (`--space-4`), `gap: 8` (off-grid, transcribed),
-  /// `borderRadius: var(--radius-xxl)` (`NavigationBottomBar.jsx:84-100`).
-  Widget _menu(DabblerColors colors) {
-    final List<DabblerNavigationCreateItem> tiles = widget.createItems;
-    final int columns = tiles.length < DabblerNavigationBottomBar.createColumns
-        ? (tiles.isEmpty ? 1 : tiles.length)
-        : DabblerNavigationBottomBar.createColumns;
-
-    final List<Widget> rows = <Widget>[
-      for (int start = 0; start < tiles.length; start += columns)
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: DabblerNavigationBottomBar.createGridGap,
-          children: <Widget>[
-            for (int i = start; i < start + columns; i++)
-              Expanded(
-                child: i < tiles.length
-                    ? _tile(colors, tiles[i])
-                    // The last row of a wrapped grid keeps its columns, so the
-                    // tiles in it stay the width of the ones above.
-                    : const SizedBox.shrink(),
-              ),
-          ],
-        ),
-    ];
-
-    final Duration duration = DabblerMotion.reduceMotion(context)
-        ? Duration.zero
-        : DabblerMotion.slow;
-
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      role: SemanticsRole.menu,
-      child: TweenAnimationBuilder<double>(
-        // `opacity 0 → 1`, `scale .92 → 1` on the frame after mount
-        // (`NavigationBottomBar.jsx:53-59, 96-98`). The source's 160/180ms sit
-        // between the tokens; `--motion-slow` (200) is the enter duration the
-        // system uses for a panel.
-        key: ValueKey<int>(tiles.length),
-        tween: Tween<double>(begin: 0, end: 1),
-        duration: duration,
-        curve: DabblerMotion.easeOut,
-        builder: (BuildContext context, double t, Widget? child) => Opacity(
-          opacity: t,
-          // On the first frame `t` is 0, and an [Opacity] of 0 drops its
-          // subtree from the semantics tree. The menu publishes
-          // [SemanticsRole.menu], which asserts *"a menu cannot be empty"* —
-          // so the enter animation's own first frame tripped it. The tiles are
-          // a real menu throughout the fade; keep them announced.
-          alwaysIncludeSemantics: true,
-          child: Transform.scale(
-            scale: 0.92 + 0.08 * t,
-            // `transformOrigin: bottom left|right` — the inline end, bottom.
-            alignment: AlignmentDirectional.bottomEnd.resolve(
-              Directionality.of(context),
-            ),
-            child: child,
-          ),
-        ),
-        child: Container(
-          padding: const EdgeInsetsDirectional.all(DabblerSpacing.space4),
-          decoration: BoxDecoration(
-            color: colors.surfaceCard,
-            borderRadius: DabblerRadius.xxlAll,
-            // `DECISIONS.md` **D-031**: the create menu joins Dialog in
-            // carrying `--elevation-2`, the system's one legal shadow, which
-            // the ruling scopes to transient overlays rather than to Dialog
-            // alone. The source draws a shadow here
-            // (`NavigationBottomBar.jsx:93`) and the previous cut dropped it
-            // on a blanket flatness reading.
-            //
-            // [DabblerElevation]'s own doc still says *"Dialog (DS-702)
-            // only"*. That is now stale; the tokens file is not this ticket's
-            // to edit, so it is reported rather than changed here.
-            boxShadow: DabblerElevation.dialogFor(colors.brightness),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: DabblerNavigationBottomBar.createGridGap,
-            children: rows,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _tile(DabblerColors colors, DabblerNavigationCreateItem tile) {
-    final Widget body = Column(
-      mainAxisSize: MainAxisSize.min,
-      // `gap: 7` — transcribed literally, see [createTileGap].
-      spacing: DabblerNavigationBottomBar.createTileGap,
-      children: <Widget>[
-        Container(
-          height: DabblerNavigationBottomBar.createTileHeight,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            // `--neutral-200` is `--surface-sunken` (`tokens/colors.css:34`)
-            // by default; per-tile tone per DSG-NEW-001.
-            color: dabblerNavigationIconPlateFor(tile.iconTone, colors),
-            borderRadius: DabblerRadius.xlAll,
-          ),
-          child: DabblerIcon(
-            tile.icon,
-            // `size={26}` (`NavigationBottomBar.jsx:116`) — off-ramp,
-            // transcribed.
-            size: DabblerNavigationBottomBar.glyph26,
-            color: dabblerNavigationIconInkFor(tile.iconTone, colors),
-          ),
-        ),
-        Text(
-          tile.label,
-          textAlign: TextAlign.center,
-          textDirection: Directionality.of(context),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          // `fontSize: 12.5, fontWeight: 500, color: var(--text-body)`
-          // (`NavigationBottomBar.jsx:119-124`).
-          //
-          // `--text-body` is referenced exactly once in the whole design source
-          // and declared nowhere in `tokens/`; **`DECISIONS.md` D-007(1)** rules
-          // it a defect rather than a missing token. The rendered specimen
-          // paints it as ordinary body ink on the card, so it resolves to
-          // [DabblerColors.textPrimary] here.
-          //
-          // The previous cut instead mirrored the *destination* label —
-          // subheadline (15) at `--brand-primary` — which draws the tiles'
-          // captions half again too large and purple against a white card. The
-          // drawing wins: 12.5 / medium / body ink.
-          style: DabblerType.caption1
-              .resolveForDirection(Directionality.of(context))
-              .copyWith(
-                fontSize: DabblerNavigationBottomBar.createLabelSize,
-                height: 1.25,
-                color: colors.textPrimary,
-                fontWeight: DabblerType.medium,
-              ),
-        ),
-      ],
-    );
-
-    return Semantics(
-      container: true,
-      button: true,
-      // `role="menuitem"` (`NavigationBottomBar.jsx:101`). Also a framework
-      // requirement, not just a transcription: a node carrying
-      // [SemanticsRole.menu] asserts *"a menu cannot be empty"* unless its
-      // children carry [SemanticsRole.menuItem]. The menu published the role
-      // and the tiles did not, so opening the create menu tripped the
-      // assertion — invisible until the gallery gained a specimen that opens
-      // it.
-      role: SemanticsRole.menuItem,
-      label: tile.label,
-      onTap: () => _create(tile.id),
-      child: ExcludeSemantics(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => _create(tile.id),
-          child: DabblerFocusRing(
-            borderRadius: DabblerRadius.xlAll,
-            child: DabblerPressScale.gesture(child: body),
-          ),
-        ),
-      ),
-    );
-  }
 }

@@ -6,6 +6,7 @@ import '../tokens/dabbler_dark_provisional.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_palette.dart';
 import '../tokens/dabbler_type.dart';
+import '../layout/window_size.dart';
 
 /// PhotoHero — one rounded photograph carrying a badge and a display title.
 ///
@@ -18,6 +19,10 @@ import '../tokens/dabbler_type.dart';
 ///
 /// 190 is a minimum: a title that needs more room (a large text scale) makes
 /// the card taller instead of being cut.
+///
+/// 190 is the phone frame's. On a wider window the picture keeps the frame's
+/// shape ([frameWidth] x [height]) at whatever width it is given, so it is
+/// never cropped into a strip.
 ///
 /// It is a picture with words, not a control: nothing in it can be tapped,
 /// and it is read as one node, the badge then the title.
@@ -34,6 +39,9 @@ class DabblerPhotoHero extends StatelessWidget {
 
   /// `height:190px`.
   static const double height = 190;
+
+  /// The frame's picture width: 393 less its two 18 gutters.
+  static const double frameWidth = 357;
 
   /// `left:16px; right:16px`.
   static const double inset = 16;
@@ -85,7 +93,16 @@ class DabblerPhotoHero extends StatelessWidget {
   final String? badgeIcon;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => DabblerWindowSize.of(context).isPhone
+      ? _hero(context, height)
+      : LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints box) => _hero(
+            context,
+            box.hasBoundedWidth ? box.maxWidth * height / frameWidth : height,
+          ),
+        );
+
+  Widget _hero(BuildContext context, double minHeight) {
     final DabblerColors colors = DabblerColors.of(context);
     final TextDirection direction = Directionality.of(context);
     return Semantics(
@@ -102,7 +119,7 @@ class DabblerPhotoHero extends StatelessWidget {
                 child: DecoratedBox(decoration: BoxDecoration(gradient: shade)),
               ),
               ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: height),
+                constraints: BoxConstraints(minHeight: minHeight),
                 child: Align(
                   alignment: AlignmentDirectional.bottomStart,
                   heightFactor: 1,
