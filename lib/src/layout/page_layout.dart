@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import 'app_frame.dart';
 import 'form_panel.dart';
@@ -118,6 +119,9 @@ class DabblerPageLayout extends StatelessWidget {
   /// [detail] null means nothing is open: the list shows alone under wide, and
   /// [emptyDetail], which says so, stands beside it on wide. The list keeps its
   /// scroll while an item covers it.
+  ///
+  /// [bare] is for panes that are pages themselves, each with its own header
+  /// and safe area: the layout then adds only the page ground around them.
   const DabblerPageLayout.listAndDetail({
     super.key,
     required Widget list,
@@ -126,9 +130,11 @@ class DabblerPageLayout extends StatelessWidget {
     this.topBar,
     this.bottomBar,
     this.resizeForKeyboard = true,
+    bool bare = false,
   }) : type = DabblerPageType.listAndDetail,
        phoneWidth = double.infinity,
-       _bare = false,
+       _bare = bare,
+       assert(!bare || (topBar == null && bottomBar == null)),
        child = emptyDetail,
        side = null,
        _list = list,
@@ -221,16 +227,23 @@ class DabblerPageLayout extends StatelessWidget {
       showSide: two || (listed && _detail == null),
       showMain: two || !listed || _detail != null,
       main: listed ? (_detail ?? _emptyDetail!) : child,
+      apart: type.fillsWide,
     );
 
     if (_bare) {
-      return DabblerWheelArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: width),
-            child: panes,
-          ),
+      final Widget centred = Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: width),
+          child: panes,
         ),
+      );
+      return DabblerWheelArea(
+        child: listed
+            ? ColoredBox(
+                color: DabblerColors.of(context).bgPrimary,
+                child: centred,
+              )
+            : centred,
       );
     }
     return DabblerWheelArea(
@@ -255,6 +268,7 @@ class _Panes extends StatelessWidget {
     required this.showSide,
     required this.showMain,
     required this.main,
+    required this.apart,
   });
 
   final Widget? side;
@@ -263,6 +277,14 @@ class _Panes extends StatelessWidget {
   final bool showSide;
   final bool showMain;
   final Widget main;
+
+  /// Whether each pane stands on its own: Tab finishes one before it goes to
+  /// the other, and the wheel over a pane's header scrolls that pane.
+  final bool apart;
+
+  Widget _pane(Widget child) => apart
+      ? FocusTraversalGroup(child: DabblerWheelArea(child: child))
+      : child;
 
   static const Key _mainKey = ValueKey<String>('dabbler-page/main');
   static const Key _sideKey = ValueKey<String>('dabbler-page/side');
@@ -273,7 +295,7 @@ class _Panes extends StatelessWidget {
     final Widget column = Expanded(
       key: _mainKey,
       flex: showMain ? 1 : 0,
-      child: showMain ? main : const SizedBox.shrink(),
+      child: showMain ? _pane(main) : const SizedBox.shrink(),
     );
     final List<Widget> pane = <Widget>[
       if (side != null)
@@ -288,7 +310,7 @@ class _Panes extends StatelessWidget {
             maintainState: true,
             child: SizedBox(
               width: showSide && !both ? null : sideWidth,
-              child: side,
+              child: _pane(side!),
             ),
           ),
         ),

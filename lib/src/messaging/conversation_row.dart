@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../foundations/icon.dart';
 import '../foundations/sports.dart';
 import '../interaction/focus_ring.dart';
+import '../layout/window_size.dart';
 import '../surfaces/badge.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -93,6 +94,7 @@ class DabblerConversationRow extends StatefulWidget {
     this.onTap,
     this.semanticLabel,
     this.unreadLabel = 'unread',
+    this.selected = false,
   });
 
   /// What the conversation is.
@@ -152,6 +154,10 @@ class DabblerConversationRow extends StatefulWidget {
   /// The word after the unread count in the accessible name.
   final String unreadLabel;
 
+  /// Whether this conversation is the open one, beside the list on a wide
+  /// window.
+  final bool selected;
+
   /// Avatar size — `size={48}`.
   static const double avatarSize = 48;
 
@@ -166,6 +172,9 @@ class DabblerConversationRow extends StatefulWidget {
 
   /// Inline padding — `--space-6`.
   static const double paddingInline = DabblerSpacing.space6;
+
+  /// How much of the pressed ground shows under a mouse, off a phone.
+  static const double hoverAlpha = 0.5;
 
   /// Block padding — `--space-4`.
   static const double paddingBlock = DabblerSpacing.space4;
@@ -203,6 +212,7 @@ class DabblerConversationRow extends StatefulWidget {
 class _DabblerConversationRowState extends State<DabblerConversationRow> {
   bool _pressed = false;
   bool _focused = false;
+  bool _hovered = false;
 
   void _setPressed(bool v) {
     if (_pressed != v) setState(() => _pressed = v);
@@ -351,9 +361,13 @@ class _DabblerConversationRowState extends State<DabblerConversationRow> {
         vertical: DabblerConversationRow.paddingBlock,
       ),
       decoration: BoxDecoration(
-        color: _pressed
-            ? colors.surfaceSunken
-            : colors.surfaceSunken.withValues(alpha: 0),
+        color: colors.surfaceSunken.withValues(
+          alpha: _pressed || w.selected
+              ? 1
+              : _hovered && !DabblerWindowSize.of(context).isPhone
+              ? DabblerConversationRow.hoverAlpha
+              : 0,
+        ),
         border: w.divider
             ? Border(
                 bottom: BorderSide(
@@ -398,6 +412,7 @@ class _DabblerConversationRowState extends State<DabblerConversationRow> {
     }
     return Semantics(
       button: true,
+      selected: w.selected ? true : null,
       label: w.semanticLabel ?? w.composedLabel(),
       onTap: w.onTap,
       child: ExcludeSemantics(
@@ -411,14 +426,28 @@ class _DabblerConversationRowState extends State<DabblerConversationRow> {
                 return null;
               },
             ),
+            // What Enter sends in a browser.
+            ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+              onInvoke: (ButtonActivateIntent intent) {
+                w.onTap!();
+                return null;
+              },
+            ),
           },
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: w.onTap,
-            onTapDown: (TapDownDetails _) => _setPressed(true),
-            onTapUp: (TapUpDetails _) => _setPressed(false),
-            onTapCancel: () => _setPressed(false),
-            child: DabblerFocusRing.visible(visible: _focused, child: content),
+          child: MouseRegion(
+            onEnter: (_) => setState(() => _hovered = true),
+            onExit: (_) => setState(() => _hovered = false),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: w.onTap,
+              onTapDown: (TapDownDetails _) => _setPressed(true),
+              onTapUp: (TapUpDetails _) => _setPressed(false),
+              onTapCancel: () => _setPressed(false),
+              child: DabblerFocusRing.visible(
+                visible: _focused,
+                child: content,
+              ),
+            ),
           ),
         ),
       ),

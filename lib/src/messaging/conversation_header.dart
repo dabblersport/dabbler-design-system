@@ -78,6 +78,7 @@ class DabblerConversationHeader extends StatelessWidget {
     this.subtitleTone = DabblerConversationSubtitleTone.muted,
     this.typing,
     this.online = false,
+    this.showBack = true,
   });
 
   /// The bar height including the hairline — `height: 52`.
@@ -110,6 +111,10 @@ class DabblerConversationHeader extends StatelessWidget {
 
   /// Back. Null leaves the target inert.
   final VoidCallback? onBack;
+
+  /// Whether the back target is drawn. Off beside the conversation list on a
+  /// wide window, where there is nothing to go back to.
+  final bool showBack;
 
   /// Opens conversation details. Null leaves the identity inert.
   final VoidCallback? onTitlePress;
@@ -270,8 +275,10 @@ class DabblerConversationHeader extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
-          _iconTarget(colors, backIconFor(dir), backLabel, onBack),
-          const SizedBox(width: DabblerSpacing.space1),
+          if (showBack) ...<Widget>[
+            _iconTarget(colors, backIconFor(dir), backLabel, onBack),
+            const SizedBox(width: DabblerSpacing.space1),
+          ],
           Expanded(child: identity),
           const SizedBox(width: DabblerSpacing.space1),
           _iconTarget(colors, overflowIcon, overflowLabel, onOverflow),
