@@ -23,6 +23,36 @@ class _DabblerSheetState extends State<DabblerSheet> {
   double _drag = 0;
   bool _dragging = false;
 
+  // Where a menu's opener was, and the window it was in.
+  final Rect? _anchor = DabblerPressTracker.last;
+  Size? _anchorWindow;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _anchorWindow ??= MediaQuery.sizeOf(context);
+  }
+
+  _SheetPlace _placeIn(Size window) {
+    if (widget.presentation == DabblerSheetPresentation.inline ||
+        DabblerWindowSize.fromSize(window).isPhone) {
+      return const _SheetPlace(phone: true, width: DabblerSheet.maxPanelWidth);
+    }
+    final Rect? anchor =
+        widget.wide == DabblerSheetWide.menu && window == _anchorWindow
+        ? _anchor
+        : null;
+    return _SheetPlace(
+      phone: false,
+      anchor: anchor,
+      width: anchor != null
+          ? DabblerSheet.menuPanelWidth
+          : widget.wide == DabblerSheetWide.form
+          ? DabblerSheet.formPanelWidth
+          : DabblerSheet.maxPanelWidth,
+    );
+  }
+
   static List<double> _sorted(List<double> detents) {
     final List<double> copy = detents.isEmpty
         ? <double>[0.5]
@@ -101,37 +131,39 @@ class _DabblerSheetState extends State<DabblerSheet> {
   Widget build(BuildContext context) {
     final bool modal = widget.presentation == DabblerSheetPresentation.modal;
     if (!modal) {
-      return _panel(context, modal: false, height: null);
+      return _panel(
+        context,
+        modal: false,
+        height: null,
+        place: _placeIn(Size.zero),
+      );
     }
 
     final Size viewport = MediaQuery.sizeOf(context);
+    final _SheetPlace place = _placeIn(viewport);
+    final double cap = place.phone
+        ? DabblerSheet.maxHeightFraction
+        : DabblerSheet.widePanelMaxFraction;
     final double fraction = _stops[math.min(_index, _stops.length - 1)];
     // Content-sized: no fixed height, only a cap (`max-height`, not `height`).
     final double? height = _contentSized
         ? null
-        : math.min(
-            viewport.height * fraction,
-            viewport.height * DabblerSheet.maxHeightFraction,
-          );
+        : math.min(viewport.height * fraction, viewport.height * cap);
     final double? maxHeight = _contentSized
         ? dabblerSheetContentMaxHeight(
             viewport.height,
-            widget.contentMaxFraction,
+            math.min(widget.contentMaxFraction, cap),
           )
         : null;
 
     final bool reduceMotion = DabblerMotion.reduceMotion(context);
-    final Widget panel = AnimatedSlide(
-      offset: widget.open ? Offset.zero : const Offset(0, 1),
-      duration: reduceMotion ? Duration.zero : DabblerMotion.slow,
-      curve: DabblerMotion.easeOut,
-      child: _panel(
-        context,
-        modal: true,
-        height: height,
-        maxHeight: maxHeight,
-        viewportHeight: viewport.height,
-      ),
+    final Widget body = _panel(
+      context,
+      modal: true,
+      height: height,
+      maxHeight: maxHeight,
+      viewportHeight: viewport.height,
+      place: place,
     );
 
     return CallbackShortcuts(
@@ -140,17 +172,36 @@ class _DabblerSheetState extends State<DabblerSheet> {
       },
       child: FocusScope(
         autofocus: true,
-        child: DabblerScrim(
-          visible: widget.open,
-          onDismiss: _canDismiss ? _close : null,
-          dismissLabel: widget.scrimLabel,
-          // The wash leaves over the same time as the panel slide (KAN-619).
-          fadeDuration: DabblerMotion.slow,
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: IgnorePointer(ignoring: !widget.open, child: panel),
-          ),
-        ),
+        child: place.floats
+            ? _WideSheet(
+                place: place,
+                open: widget.open,
+                onDismiss: _canDismiss ? _close : null,
+                dismissLabel: widget.scrimLabel,
+                panel: body,
+              )
+            : DabblerScrim(
+                visible: widget.open,
+                onDismiss: _canDismiss ? _close : null,
+                dismissLabel: widget.scrimLabel,
+                // The wash leaves over the same time as the panel slide
+                // (KAN-619).
+                fadeDuration: DabblerMotion.slow,
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: IgnorePointer(
+                    ignoring: !widget.open,
+                    child: AnimatedSlide(
+                      offset: widget.open ? Offset.zero : const Offset(0, 1),
+                      duration: reduceMotion
+                          ? Duration.zero
+                          : DabblerMotion.slow,
+                      curve: DabblerMotion.easeOut,
+                      child: body,
+                    ),
+                  ),
+                ),
+              ),
       ),
     );
   }
@@ -159,9 +210,13 @@ class _DabblerSheetState extends State<DabblerSheet> {
     BuildContext context, {
     required bool modal,
     required double? height,
+    required _SheetPlace place,
     double? maxHeight,
     double viewportHeight = 0,
   }) {
+    // A sheet on the bottom edge: round on top, open below, with its grab bar.
+    final bool docked = modal && place.phone;
+    final bool handle = widget.dragHandle && place.phone;
     final DabblerColors colors = DabblerColors.of(context);
     final bool reduceMotion = DabblerMotion.reduceMotion(context);
 
@@ -182,9 +237,9 @@ class _DabblerSheetState extends State<DabblerSheet> {
           ),
           // A compact sheet draws the top edge only (`border-top:1px solid`,
           // `Classes & Courses.dc.html` 5B, 7C, 7E).
-          left: widget.compactHandle ? BorderSide.none : edge,
-          right: widget.compactHandle ? BorderSide.none : edge,
-          bottom: modal
+          left: widget.compactHandle && place.phone ? BorderSide.none : edge,
+          right: widget.compactHandle && place.phone ? BorderSide.none : edge,
+          bottom: docked
               ? BorderSide.none
               : BorderSide(
                   color: colors.borderDefault,
@@ -192,12 +247,14 @@ class _DabblerSheetState extends State<DabblerSheet> {
                 ),
         ),
         // Top corners only when modal (`Sheet.jsx:89`).
-        borderRadius: modal
+        borderRadius: docked
             ? BorderRadius.vertical(top: Radius.circular(_modalRadius))
             : DabblerRadius.xlAll,
       ),
       child: Padding(
-        padding: widget.hairlineOutside
+        padding: widget.hairlineOutside && place.floats
+            ? const EdgeInsets.all(DabblerSizing.borderDefault)
+            : widget.hairlineOutside
             ? EdgeInsetsDirectional.only(
                 start: widget.compactHandle ? 0 : DabblerSizing.borderDefault,
                 end: widget.compactHandle ? 0 : DabblerSizing.borderDefault,
@@ -208,16 +265,18 @@ class _DabblerSheetState extends State<DabblerSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            _header(context, colors, viewportHeight),
+            _header(context, colors, viewportHeight, place),
             Flexible(
               child: SingleChildScrollView(
                 padding: EdgeInsetsDirectional.fromSTEB(
                   DabblerSpacing.space6,
-                  widget.dragHandle || _hasTitle ? 0 : DabblerSpacing.space6,
+                  handle || _hasTitle || (place.floats && _hasHeaderRow(place))
+                      ? 0
+                      : DabblerSpacing.space6,
                   DabblerSpacing.space6,
                   // A compact sheet's `padding-bottom:34px` is the frame's
                   // home-indicator inset: the device's, never under 18.
-                  widget.compactHandle
+                  widget.compactHandle && place.phone
                       ? math.max(
                           DabblerSpacing.space6,
                           MediaQuery.paddingOf(context).bottom,
@@ -227,7 +286,7 @@ class _DabblerSheetState extends State<DabblerSheet> {
                 child: widget.child ?? const SizedBox.shrink(),
               ),
             ),
-            if (widget.footer != null) _footerBar(context, colors),
+            if (widget.footer != null) _footerBar(context, colors, place),
           ],
         ),
       ),
@@ -236,14 +295,14 @@ class _DabblerSheetState extends State<DabblerSheet> {
     final Widget sized = ConstrainedBox(
       key: _panelKey,
       constraints: BoxConstraints(
-        maxWidth: DabblerSheet.maxPanelWidth,
+        maxWidth: place.width,
         maxHeight: maxHeight ?? double.infinity,
       ),
       child: height == null ? body : SizedBox(height: height, child: body),
     );
 
     final Widget clipped = ClipRRect(
-      borderRadius: modal
+      borderRadius: docked
           ? BorderRadius.vertical(top: Radius.circular(_modalRadius))
           : DabblerRadius.xlAll,
       child: sized,
@@ -276,30 +335,15 @@ class _DabblerSheetState extends State<DabblerSheet> {
   double get _modalRadius =>
       widget.compactHandle ? DabblerSheet.compactRadius : DabblerRadius.xl;
 
-  /// The grab bar. It carries no semantics: it is a pointer affordance, and
-  /// the named, focusable route out is the close button.
-  Widget _bar(DabblerColors colors, {required bool compact}) =>
-      ExcludeSemantics(
-        child: Container(
-          width: compact
-              ? DabblerSheet.compactHandleWidth
-              : DabblerSheet.handleWidth,
-          height: DabblerSheet.handleHeight,
-          decoration: BoxDecoration(
-            color: colors.borderStrong,
-            borderRadius: DabblerRadius.pillAll,
-          ),
-        ),
-      );
-
   Widget _header(
     BuildContext context,
     DabblerColors colors,
     double viewportHeight,
+    _SheetPlace place,
   ) {
     final List<Widget> rows = <Widget>[];
 
-    if (widget.dragHandle) {
+    if (widget.dragHandle && place.phone) {
       rows.add(
         GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -330,16 +374,16 @@ class _DabblerSheetState extends State<DabblerSheet> {
       );
     }
 
-    final Widget? close = _canDismiss && widget.showCloseButton
+    final Widget? close = _showsClose(place)
         ? _closeButton(context, colors)
         : null;
 
-    if (_hasTitle || widget.headerAction != null || close != null) {
+    if (_hasHeaderRow(place)) {
       final Widget header = Padding(
         // `padding: 0 var(--space-6) var(--space-4)` (`Sheet.jsx:108`).
-        padding: const EdgeInsetsDirectional.fromSTEB(
+        padding: EdgeInsetsDirectional.fromSTEB(
           DabblerSpacing.space6,
-          0,
+          place.phone ? 0 : DabblerSpacing.space6,
           DabblerSpacing.space6,
           DabblerSpacing.space4,
         ),
@@ -384,6 +428,20 @@ class _DabblerSheetState extends State<DabblerSheet> {
       widget.titleSpan != null ||
       widget.titleWidget != null;
 
+  /// Whether the row of title, header action and close button is drawn.
+  bool _hasHeaderRow(_SheetPlace place) =>
+      _hasTitle || widget.headerAction != null || _showsClose(place);
+
+  /// Without its grab bar a dialog needs a visible way out: the close button
+  /// is drawn even when [DabblerSheet.showCloseButton] is off, unless the
+  /// header already has an action there (the composers' Cancel). A menu beside
+  /// its button has none.
+  bool _showsClose(_SheetPlace place) =>
+      _canDismiss &&
+      place.anchor == null &&
+      (widget.showCloseButton ||
+          (place.floats && widget.dragHandle && widget.headerAction == null));
+
   /// The route's accessible name: [DabblerSheet.title], else the plain text
   /// of [DabblerSheet.titleSpan].
   String? get _semanticTitle => widget.title ?? widget.titleSpan?.toPlainText();
@@ -410,68 +468,5 @@ class _DabblerSheetState extends State<DabblerSheet> {
       return box is RenderBox && box.hasSize ? box.size.height : 0;
     }
     return viewportHeight * _stops[math.min(_index, _stops.length - 1)];
-  }
-
-  Widget _closeButton(BuildContext context, DabblerColors colors) {
-    return Semantics(
-      button: true,
-      label: widget.closeLabel,
-      child: DabblerFocusRing(
-        borderRadius: DabblerRadius.pillAll,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: _close,
-          child: DabblerPressScale.gesture(
-            child: SizedBox(
-              // ≥44×44: the source's own `--touch-target-min` is 45.
-              width: DabblerSizing.touchTargetMin,
-              height: DabblerSizing.touchTargetMin,
-              child: Center(
-                // KAN-265: the ✕ was two hand-drawn strokes while the icon
-                // package was still a `cto` hand-off. DS-300 (KAN-235) landed
-                // `iconsax_flutter` (T-083), so the real glyph is drawn here
-                // and the stand-in painter is gone rather than kept as a
-                // fallback. `close-square` is not in
-                // [DabblerIconRegistry.vocabulary], which is documentation and
-                // a test fixture rather than a gate — `resolve` never consults
-                // it — so no registry change is needed.
-                child: DabblerIcon(
-                  'close-square',
-                  size: DabblerSizing.iconSm,
-                  color: colors.textSecondary,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _footerBar(BuildContext context, DabblerColors colors) {
-    final double safeBottom = MediaQuery.viewPaddingOf(context).bottom;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        // `border-block-start: 1px solid var(--faint)` (`Sheet.jsx:121`).
-        border: Border(
-          top: BorderSide(
-            color: colors.bgTertiary,
-            width: DabblerSizing.borderDefault,
-          ),
-        ),
-      ),
-      child: Padding(
-        // `var(--space-4) var(--space-6)`, with the bottom at
-        // `calc(var(--space-6) + env(safe-area-inset-bottom))`
-        // (`Sheet.jsx:119-120`).
-        padding: EdgeInsetsDirectional.fromSTEB(
-          DabblerSpacing.space6,
-          DabblerSpacing.space4,
-          DabblerSpacing.space6,
-          DabblerSpacing.space6 + safeBottom,
-        ),
-        child: widget.footer,
-      ),
-    );
   }
 }

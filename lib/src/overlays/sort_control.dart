@@ -135,6 +135,7 @@ class DabblerSortControl<T> extends StatelessWidget {
   Future<void> _open(BuildContext context) async {
     final T? picked = await showDabblerSheet<T>(
       context: context,
+      wide: DabblerSheetWide.menu,
       title: sheetTitle ?? label,
       detent: DabblerSheetDetent.content,
       builder: (BuildContext sheetContext) => DabblerMenuList(

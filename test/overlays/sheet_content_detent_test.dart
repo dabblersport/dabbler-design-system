@@ -8,7 +8,8 @@ import '../support/png_harness.dart';
 
 /// KAN-412 W1 gap 8 — DabblerSheetDetent.content.
 
-const Size _viewport = Size(800, 600);
+// Under 600 wide: the bottom sheet (Web layout 3 made it a dialog above).
+const Size _viewport = Size(560, 600);
 
 final DabblerColors _colors = DabblerColors.resolve(
   theme: DabblerTheme.main,

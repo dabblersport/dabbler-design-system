@@ -46,6 +46,7 @@ class DabblerSheetRoute<T> extends PopupRoute<T> {
     this.showCloseButton = true,
     this.headerDivider = false,
     this.compactHandle = false,
+    this.wide = DabblerSheetWide.dialog,
     super.settings,
   });
 
@@ -69,6 +70,9 @@ class DabblerSheetRoute<T> extends PopupRoute<T> {
 
   /// See [DabblerSheet.compactHandle].
   final bool compactHandle;
+
+  /// See [DabblerSheet.wide].
+  final DabblerSheetWide wide;
 
   /// Builds the scrolling body.
   final WidgetBuilder builder;
@@ -146,6 +150,7 @@ class DabblerSheetRoute<T> extends PopupRoute<T> {
       showCloseButton: showCloseButton,
       headerDivider: headerDivider,
       compactHandle: compactHandle,
+      wide: wide,
       child: builder(context),
     );
   }
@@ -159,6 +164,15 @@ class DabblerSheetRoute<T> extends PopupRoute<T> {
   ) {
     if (DabblerMotion.reduceMotion(context)) {
       return child;
+    }
+    if (!DabblerWindowSize.of(context).isPhone) {
+      return FadeTransition(
+        opacity: CurvedAnimation(
+          parent: animation,
+          curve: DabblerMotion.easeOut,
+        ),
+        child: child,
+      );
     }
     return SlideTransition(
       position: Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero)
@@ -207,6 +221,7 @@ Future<T?> showDabblerSheet<T>({
   bool showCloseButton = true,
   bool headerDivider = false,
   bool compactHandle = false,
+  DabblerSheetWide wide = DabblerSheetWide.dialog,
 }) {
   return Navigator.of(context, rootNavigator: true).push<T>(
     DabblerSheetRoute<T>(
@@ -229,6 +244,7 @@ Future<T?> showDabblerSheet<T>({
       showCloseButton: showCloseButton,
       headerDivider: headerDivider,
       compactHandle: compactHandle,
+      wide: wide,
     ),
   );
 }

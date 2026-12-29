@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../tokens/dabbler_geometry.dart';
 import 'app_frame.dart';
+import 'form_panel.dart';
 import 'page.dart';
 import 'wheel_area.dart';
 import 'window_size.dart';
@@ -20,7 +21,8 @@ enum DabblerPageType {
   /// under it, and on wide a card that stays in view in place of the bar.
   details(column: 640, side: 360),
 
-  /// Create, edit, report, support: a panel in the centre.
+  /// Create, edit, report, support: a panel in the centre
+  /// ([DabblerFormPanel]).
   form(column: 560),
 
   /// Messages, notifications, settings: the list or the open item, and on wide
@@ -189,6 +191,19 @@ class DabblerPageLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DabblerWindowSize size = DabblerWindowSize.of(context);
+    if (type == DabblerPageType.form) {
+      return DabblerFormPanel(
+        child: _bare
+            ? child
+            : DabblerPage(
+                topBar: topBar,
+                bottomBar: bottomBar,
+                resizeForKeyboard: resizeForKeyboard,
+                maxContentWidth: size.isPhone ? phoneWidth : double.infinity,
+                body: child,
+              ),
+      );
+    }
     final bool listed = _list != null;
     final bool two = showsSide(context, type) && (listed || side != null);
     final double width = size.isPhone

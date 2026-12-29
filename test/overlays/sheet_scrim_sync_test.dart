@@ -13,7 +13,7 @@ final ValueNotifier<bool> _open = ValueNotifier<bool>(true);
 Widget _host({required bool open}) {
   _open.value = open;
   return MediaQuery(
-    data: const MediaQueryData(size: Size(800, 600)),
+    data: const MediaQueryData(size: Size(560, 600)),
     child: Directionality(
       textDirection: TextDirection.ltr,
       child: Theme(
@@ -133,7 +133,7 @@ void main() {
   testWidgets('a bare DabblerScrim keeps DabblerMotion.base', (tester) async {
     await tester.pumpWidget(
       MediaQuery(
-        data: const MediaQueryData(size: Size(800, 600)),
+        data: const MediaQueryData(size: Size(560, 600)),
         child: Directionality(
           textDirection: TextDirection.ltr,
           child: Theme(

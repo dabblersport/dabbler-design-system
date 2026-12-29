@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
+import '../layout/content_area.dart';
 import '../tokens/dabbler_motion.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -311,8 +312,9 @@ abstract final class DabblerToasts {
 /// (12) gutter up to 420, sitting [DabblerSpacing.space4] above
 /// [MediaQueryData.padding]'s bottom inset — the source's
 /// `bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px))` — so it
-/// clears the home indicator. Toasts stack with a [DabblerSpacing.space3] (9)
-/// gap, newest at the bottom.
+/// clears the home indicator. Beside a side navigation it is centred on the
+/// content, not the window ([DabblerContentArea]). Toasts stack with a
+/// [DabblerSpacing.space3] (9) gap, newest at the bottom.
 ///
 /// Layering is the [Stack] this widget owns, which is the Flutter equivalent
 /// of the source's `--z-toast`: no descendant ever sets its own.
@@ -450,43 +452,45 @@ class _DabblerToastProviderState extends State<DabblerToastProvider> {
                       DabblerSpacing.space4 +
                           MediaQuery.paddingOf(context).bottom,
                 ),
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: newest?.gutter ?? DabblerSpacing.space4,
-                    ),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: _DabblerToastMetrics.maxWidth,
+                child: DabblerOverContent(
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: newest?.gutter ?? DabblerSpacing.space4,
                       ),
-                      child: Column(
-                        key: DabblerToastProvider.viewportKey,
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          for (int i = 0; i < items.length; i++) ...<Widget>[
-                            if (i > 0)
-                              const SizedBox(height: DabblerSpacing.space3),
-                            // Re-enable hits per toast; the gaps stay inert.
-                            IgnorePointer(
-                              ignoring: false,
-                              child: _drawn(
-                                items[i].spec,
-                                DabblerToast(
-                                  key: ValueKey<String>(items[i].id),
-                                  tone: items[i].spec.tone,
-                                  message: items[i].spec.message,
-                                  action: items[i].spec.action,
-                                  duration: items[i].spec.duration,
-                                  icon: items[i].spec.icon,
-                                  onDismiss: () =>
-                                      _controller.dismiss(items[i].id),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: _DabblerToastMetrics.maxWidth,
+                        ),
+                        child: Column(
+                          key: DabblerToastProvider.viewportKey,
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            for (int i = 0; i < items.length; i++) ...<Widget>[
+                              if (i > 0)
+                                const SizedBox(height: DabblerSpacing.space3),
+                              // Re-enable hits per toast; the gaps stay inert.
+                              IgnorePointer(
+                                ignoring: false,
+                                child: _drawn(
+                                  items[i].spec,
+                                  DabblerToast(
+                                    key: ValueKey<String>(items[i].id),
+                                    tone: items[i].spec.tone,
+                                    message: items[i].spec.message,
+                                    action: items[i].spec.action,
+                                    duration: items[i].spec.duration,
+                                    icon: items[i].spec.icon,
+                                    onDismiss: () =>
+                                        _controller.dismiss(items[i].id),
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ),

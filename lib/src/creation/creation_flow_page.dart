@@ -11,6 +11,7 @@ import '../navigation/step_progress.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
+import '../layout/window_size.dart';
 import 'creation_style.dart';
 
 /// Which control the creation header's round button is.
@@ -37,6 +38,9 @@ enum DabblerCreationNavKind {
 /// On a device the top band starts at the larger of the system top inset and
 /// the frame's 50, plus 10, and the footer sits on the larger of the system
 /// bottom inset and the frame's 34.
+///
+/// On a medium or wide window the page stands in a form's panel
+/// (`DabblerFormPanel`), so both ends are [gutter] instead.
 ///
 /// ## Colour
 ///
@@ -245,8 +249,14 @@ class DabblerCreationFlowPage extends StatelessWidget {
   Widget _page(BuildContext context, double height) {
     final DabblerCreationStyle style = DabblerCreationStyle.forTheme(theme);
     final EdgeInsets inset = MediaQuery.paddingOf(context);
-    final double top = math.max(inset.top, frameStatusBar) + headerTop;
-    final double bottom = math.max(inset.bottom, frameHomeIndicator);
+    // In the panel of a medium or wide window there is no phone frame to clear.
+    final bool phone = DabblerWindowSize.of(context).isPhone;
+    final double top = phone
+        ? math.max(inset.top, frameStatusBar) + headerTop
+        : gutter;
+    final double bottom = phone
+        ? math.max(inset.bottom, frameHomeIndicator)
+        : gutter;
     // The keyboard covers the bottom inset, so the two never add up; the gap
     // grows in with the keyboard, so the footer does not jump.
     final double keyboard = MediaQuery.viewInsetsOf(context).bottom;

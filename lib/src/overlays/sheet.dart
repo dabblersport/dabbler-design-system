@@ -21,15 +21,19 @@ import 'package:flutter/services.dart';
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
+import '../interaction/press_tracker.dart';
+import '../layout/window_size.dart';
 import '../tokens/dabbler_motion.dart';
 import '../interaction/scrim.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
 
+part 'sheet_chrome.dart';
 part 'sheet_detent.dart';
 part 'sheet_panel.dart';
 part 'sheet_route.dart';
+part 'sheet_wide.dart';
 
 /// How a [DabblerSheet] presents itself, transcribed from the source's
 /// `presentation` prop (`components/overlays/Sheet.d.ts:21`, unverified: file not mirrored).
@@ -119,6 +123,7 @@ class DabblerSheet extends StatefulWidget {
     this.showCloseButton = true,
     this.headerDivider = false,
     this.compactHandle = false,
+    this.wide = DabblerSheetWide.dialog,
   });
 
   /// The default cap of a [DabblerSheetDetent.content] sheet: 0.8 of the
@@ -152,6 +157,16 @@ class DabblerSheet extends StatefulWidget {
 
   /// `max-width: 520` (`Sheet.jsx:83`). Full width below it, centred above.
   static const double maxPanelWidth = 520;
+
+  /// The panel of a [DabblerSheetWide.form], as wide as a form page.
+  static const double formPanelWidth = 560;
+
+  /// The panel of a [DabblerSheetWide.menu]: a calendar fits it.
+  static const double menuPanelWidth = 360;
+
+  /// The tallest a panel gets on a medium or wide window, whatever
+  /// [contentMaxFraction] or [detents] say.
+  static const double widePanelMaxFraction = 0.8;
 
   /// `max-height: 96dvh` (`Sheet.jsx:85`), as a fraction.
   static const double maxHeightFraction = 0.96;
@@ -292,6 +307,11 @@ class DabblerSheet extends StatefulWidget {
   /// the bar in a 44 touch row. Default false keeps every other sheet as it
   /// was. Needs [dragHandle].
   final bool compactHandle;
+
+  /// What the sheet is on a medium or wide window (Web layout 3). The panel
+  /// then has four round corners, fades in, and draws no grab bar; Escape, a
+  /// press outside and the close button close it as they do on a phone.
+  final DabblerSheetWide wide;
 
   @override
   State<DabblerSheet> createState() => _DabblerSheetState();

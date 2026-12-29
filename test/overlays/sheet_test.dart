@@ -9,7 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// The viewport every test measures against, so a detent fraction is
 /// arithmetic rather than a guess.
-const Size _viewport = Size(800, 600);
+// Under 600 wide: the bottom sheet (Web layout 3 made it a dialog above).
+const Size _viewport = Size(560, 600);
 
 DabblerColors _colours({Brightness brightness = Brightness.light}) =>
     DabblerColors.resolve(theme: DabblerTheme.main, brightness: brightness);
