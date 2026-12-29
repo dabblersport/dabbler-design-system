@@ -4,13 +4,16 @@ library;
 import 'package:flutter/widgets.dart';
 
 import '../cards/card.dart';
+import '../controls/button.dart';
 import '../controls/rail_arrows.dart';
 import '../foundations/text.dart';
 import '../gallery/gallery_entry.dart';
 import '../gallery/gallery_specimen.dart';
+import '../navigation/action_bar.dart';
 import '../navigation/bottom_bar.dart';
 import '../navigation/side_navigation.dart';
 import '../tokens/dabbler_geometry.dart';
+import 'action_card.dart';
 import 'app_frame.dart';
 import 'card_grid.dart';
 import 'page_layout.dart';
@@ -34,6 +37,16 @@ const List<GalleryEntry> pageLayoutGalleryEntries = <GalleryEntry>[
     title: 'PageLayout — a list of cards at the three sizes',
     description: 'One, two and three cards a row; the navigation follows.',
     builder: _sizes,
+  ),
+  GalleryEntry(
+    id: 'page-layout/action-card',
+    page: 'components/page-layout',
+    group: GalleryPurpose.navigation,
+    title: 'PageLayout — the action card of a details page',
+    description:
+        'The action bar as it stands beside the content on a wide window: the '
+        'price, the facts and the action.',
+    builder: _actionCard,
   ),
   GalleryEntry(
     id: 'page-layout/rail-arrows',
@@ -71,6 +84,29 @@ Widget _sizes(BuildContext context) => GalleryStack(
         child: _Window(size: size, child: _page(DabblerPageType.cards)),
       ),
   ],
+);
+
+Widget _actionCard(BuildContext context) => GallerySpecimen(
+  label: 'action bar in a card',
+  child: DabblerCard(
+    width: DabblerPageType.details.side,
+    child: DabblerActionCardScope(
+      facts: const <DabblerDetailFact>[
+        DabblerDetailFact(icon: 'calendar', text: 'Tue 6 Jan · 7:00 PM'),
+        DabblerDetailFact(icon: 'location', text: 'Al Quoz Pitch 3'),
+      ],
+      child: DabblerActionBar(
+        price: 'AED 40',
+        caption: 'per player',
+        primary: DabblerButton(
+          label: 'Join game',
+          size: DabblerButtonSize.full,
+          fullWidth: true,
+          onPressed: () {},
+        ),
+      ),
+    ),
+  ),
 );
 
 Widget _arrows(BuildContext context) => GallerySpecimen(

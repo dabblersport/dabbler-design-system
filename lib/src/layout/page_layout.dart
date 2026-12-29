@@ -81,6 +81,7 @@ class DabblerPageLayout extends StatelessWidget {
     this.topBar,
     this.bottomBar,
     this.resizeForKeyboard = true,
+    this.phoneWidth = double.infinity,
   }) : _bare = false,
        _list = null,
        _detail = null,
@@ -97,6 +98,7 @@ class DabblerPageLayout extends StatelessWidget {
     required this.child,
     this.side,
   }) : _bare = true,
+       phoneWidth = double.infinity,
        topBar = null,
        bottomBar = null,
        resizeForKeyboard = true,
@@ -122,6 +124,7 @@ class DabblerPageLayout extends StatelessWidget {
     this.bottomBar,
     this.resizeForKeyboard = true,
   }) : type = DabblerPageType.listAndDetail,
+       phoneWidth = double.infinity,
        _bare = false,
        child = emptyDetail,
        side = null,
@@ -148,6 +151,10 @@ class DabblerPageLayout extends StatelessWidget {
 
   /// See [DabblerPage.resizeForKeyboard].
   final bool resizeForKeyboard;
+
+  /// The widest the page gets in the phone layout, for a page whose phone
+  /// design is capped there (`DabblerPage.readableWidth`).
+  final double phoneWidth;
 
   final bool _bare;
   final Widget? _list;
@@ -183,7 +190,9 @@ class DabblerPageLayout extends StatelessWidget {
     final DabblerWindowSize size = DabblerWindowSize.of(context);
     final bool listed = _list != null;
     final bool two = showsSide(context, type) && (listed || side != null);
-    final double width = contentWidthOf(size, type, hasSide: two);
+    final double width = size.isPhone
+        ? phoneWidth
+        : contentWidthOf(size, type, hasSide: two);
 
     final Widget panes = _Panes(
       sideWidth: type.side ?? 0,

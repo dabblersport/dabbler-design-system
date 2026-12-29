@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import '../layout/action_card.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
@@ -44,6 +45,10 @@ import '../tokens/dabbler_type.dart';
 /// As a `DabblerPage.bottomBar`: the page shrinks the body above it. The bar
 /// pads its own bottom edge by the larger of [bottomInset] (24, the design's
 /// value) and the device's home-indicator inset.
+///
+/// On a wide window `DabblerDetailPage` puts the same bar in the card beside the
+/// content (`DabblerActionCardScope`): the price, the card's facts, then
+/// [primary] over [secondary] at the card's width, with no hairline.
 ///
 /// ## Type
 ///
@@ -104,6 +109,13 @@ class DabblerActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (DabblerActionCardScope.holds(context)) {
+      return DabblerActionCardBody(
+        price: price,
+        caption: caption,
+        actions: <Widget>[?primary, ?secondary],
+      );
+    }
     final DabblerColors colors = DabblerColors.of(context);
     final TextDirection direction = Directionality.of(context);
     final double safeBottom = MediaQuery.paddingOf(context).bottom;

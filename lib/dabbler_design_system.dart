@@ -260,6 +260,7 @@ export 'src/layout/tabs_label_fit.dart';
 export 'src/layout/tabs_gallery.dart';
 export 'src/layout/page.dart';
 export 'src/layout/detail_header.dart';
+export 'src/layout/action_card.dart';
 export 'src/layout/detail_page.dart';
 export 'src/layout/artwork_hero_page.dart';
 export 'src/layout/detail_gallery.dart';

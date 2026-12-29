@@ -260,6 +260,106 @@ void main() {
     }
   });
 
+  group('DabblerDetailPage', () {
+    const Key action = ValueKey<String>('action');
+    Widget page({bool bar = true}) => DabblerDetailPage(
+      header: const SizedBox(key: _side, height: 100),
+      cardFacts: const <DabblerDetailFact>[
+        DabblerDetailFact(icon: 'clock', text: '7 PM'),
+      ],
+      bottomBar: bar
+          ? const DabblerActionBar(
+              price: 'AED 40',
+              primary: SizedBox(key: action, height: 45),
+            )
+          : null,
+      children: const <Widget>[SizedBox(key: _main, height: 3000)],
+    );
+
+    testWidgets('bar, a bar as wide as the column, then the card', (
+      WidgetTester t,
+    ) async {
+      await _pump(t, _phone, page());
+      expect(t.getRect(find.byType(DabblerActionBar)).bottom, 844);
+      expect(find.text('7 PM'), findsNothing);
+
+      await _pump(t, _medium, page());
+      final Rect bar = t.getRect(find.byType(DabblerActionBar));
+      expect((bar.width, bar.center.dx, bar.bottom), (640, 384, 1024));
+      expect(t.getSize(find.byKey(_side)).width, 640);
+      expect(find.text('7 PM'), findsNothing);
+
+      await t.drag(find.byType(CustomScrollView), const Offset(0, -300));
+      await t.pumpAndSettle();
+      final double scrolled = t.getTopLeft(find.byKey(_main)).dy;
+      t.view.physicalSize = _wide;
+      await t.pumpAndSettle();
+      expect(find.text('AED 40'), findsOneWidget);
+      expect(find.text('7 PM'), findsOneWidget);
+      expect(t.getSize(find.byType(CustomScrollView)).width, 640);
+      expect(t.getSize(find.byType(DabblerCard)).width, 360);
+      // The resize kept the scroll, and the card stays while the page moves.
+      expect(t.getTopLeft(find.byKey(_main)).dy, scrolled);
+      final Rect card = t.getRect(find.byType(DabblerCard));
+      expect(card.contains(t.getCenter(find.byKey(action))), isTrue);
+      await t.drag(find.byType(CustomScrollView), const Offset(0, -300));
+      await t.pumpAndSettle();
+      expect(t.getRect(find.byType(DabblerCard)), card);
+    });
+
+    testWidgets('no action: no card, and the column is centred', (
+      WidgetTester t,
+    ) async {
+      await _pump(t, _wide, page(bar: false));
+      expect(find.byType(DabblerCard), findsNothing);
+      final Rect r = t.getRect(find.byKey(_side));
+      expect((r.width, r.center.dx), (640, 720));
+    });
+  });
+
+  testWidgets('the tab underline follows a resize', (WidgetTester t) async {
+    await _pump(
+      t,
+      _phone,
+      Column(
+        children: <Widget>[
+          DabblerTabs(
+            variant: DabblerTabsVariant.listing,
+            fullWidth: true,
+            value: 'b',
+            onChanged: (_) {},
+            items: const <DabblerTabItem>[
+              DabblerTabItem(id: 'a', label: 'Hosting'),
+              DabblerTabItem(id: 'b', label: 'Booked'),
+            ],
+          ),
+        ],
+      ),
+    );
+    await t.pumpAndSettle();
+    double start() => t
+        .widget<AnimatedPositionedDirectional>(
+          find.byType(AnimatedPositionedDirectional),
+        )
+        .start!;
+    final double before = start();
+    t.view.physicalSize = _medium;
+    await t.pumpAndSettle();
+    expect(start(), greaterThan(before + 100));
+  });
+
+  testWidgets('a phone page keeps its own cap', (WidgetTester t) async {
+    const Widget page = DabblerPageLayout(
+      type: DabblerPageType.details,
+      phoneWidth: 480,
+      child: SizedBox.expand(key: _main),
+    );
+    await _pump(t, const Size(590, 844), page);
+    expect(t.getSize(find.byKey(_main)).width, 480);
+    await _pump(t, _medium, page);
+    expect(t.getSize(find.byKey(_main)).width, 640);
+  });
+
   group('DabblerPageLayout', () {
     // Type, medium column, wide column, wide pane (null: no second pane).
     for (final (DabblerPageType type, double medium, double wide, double? side)

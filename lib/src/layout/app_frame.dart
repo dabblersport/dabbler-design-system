@@ -16,6 +16,7 @@ class DabblerAppFrame extends StatelessWidget {
     super.key,
     required this.navigation,
     required this.child,
+    this.pushed = false,
   });
 
   /// The side navigation, drawn on a medium and a wide window only.
@@ -23,6 +24,12 @@ class DabblerAppFrame extends StatelessWidget {
 
   /// The page.
   final Widget child;
+
+  /// Whether this frames a page pushed over the frame of the main navigation:
+  /// [child] then carries the page's own transition. The page beneath shows
+  /// through while it moves, and it never slides over the [navigation], which
+  /// stands exactly over the one beneath.
+  final bool pushed;
 
   /// The widest a page's content gets on a wide window.
   static const double maxContentWidth = 1120;
@@ -35,7 +42,9 @@ class DabblerAppFrame extends StatelessWidget {
     final bool phone = DabblerWindowSize.of(context).isPhone;
     final bool rtl = Directionality.of(context) == TextDirection.rtl;
     return ColoredBox(
-      color: DabblerColors.of(context).bgPrimary,
+      color: DabblerColors.of(
+        context,
+      ).bgPrimary.withValues(alpha: pushed ? 0 : 1),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -50,12 +59,15 @@ class DabblerAppFrame extends StatelessWidget {
           Expanded(
             key: const ValueKey<String>('dabbler-app-frame/page'),
             child: FocusTraversalGroup(
-              child: MediaQuery.removePadding(
-                context: context,
-                // The navigation stands in that side's inset and pads it.
-                removeLeft: !phone && !rtl,
-                removeRight: !phone && rtl,
-                child: child,
+              child: ClipRect(
+                clipBehavior: pushed && !phone ? Clip.hardEdge : Clip.none,
+                child: MediaQuery.removePadding(
+                  context: context,
+                  // The navigation stands in that side's inset and pads it.
+                  removeLeft: !phone && !rtl,
+                  removeRight: !phone && rtl,
+                  child: child,
+                ),
               ),
             ),
           ),

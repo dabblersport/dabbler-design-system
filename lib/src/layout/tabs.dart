@@ -557,7 +557,9 @@ class _DabblerTabsState extends State<DabblerTabs> {
     final int active = _activeIndex;
 
     // Re-measure whenever the active tab or the available width changes. The
-    // width check is what catches a resize with no state change at all.
+    // width check is what catches a resize with no state change at all, and
+    // reading the window's size is what gets this built on one (KAN-1129).
+    MediaQuery.maybeSizeOf(context);
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       if (!mounted) {
         return;
