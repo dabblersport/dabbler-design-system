@@ -28,6 +28,15 @@ import 'package:flutter_test/flutter_test.dart';
 /// with the reason it stays internal. Mirrored by the "what is deliberately
 /// NOT exported" section of `lib/dabbler_design_system.dart`.
 const Map<String, String> deliberatelyInternal = <String, String>{
+  'DabblerWheelArea':
+      'KAN-1128 — DabblerAppFrame and DabblerPageLayout hold it, so the wheel '
+      'is solved once; a screen that added its own would scroll twice.',
+  'DabblerEdgeFade':
+      'KAN-1128 — the fade DabblerRailArrows draws under its arrows. No '
+      'consumer needs it alone.',
+  'DabblerCardMediaColumn':
+      'KAN-1128 — how DabblerCard stacks its media over its body. Internal to '
+      'the card.',
   'DabblerFieldShell':
       'DS-600 AC1 — the paint layer the form fields compose internally. No '
       'public component API mentions it, so no consumer needs it.',

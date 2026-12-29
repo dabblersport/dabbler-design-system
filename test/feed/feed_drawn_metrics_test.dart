@@ -156,6 +156,10 @@ void main() {
       testWidgets('hero 210, actions 18 high 15 apart, pill 21 high', (
         WidgetTester tester,
       ) async {
+        tester.view
+          ..physicalSize = const Size(390, 844)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
         await tester.pumpWidget(
           threadHost(card(DabblerFeedMetrics.drawn), direction: dir),
         );

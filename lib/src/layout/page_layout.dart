@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../tokens/dabbler_geometry.dart';
 import 'app_frame.dart';
 import 'page.dart';
+import 'wheel_area.dart';
 import 'window_size.dart';
 
 /// The eight kinds of page (Web layout 1, `WEB-LAYOUT.md` §3). Every page is
@@ -208,19 +209,23 @@ class DabblerPageLayout extends StatelessWidget {
     );
 
     if (_bare) {
-      return Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: width),
-          child: panes,
+      return DabblerWheelArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: width),
+            child: panes,
+          ),
         ),
       );
     }
-    return DabblerPage(
-      topBar: topBar,
-      bottomBar: type == DabblerPageType.details && two ? null : bottomBar,
-      resizeForKeyboard: resizeForKeyboard,
-      maxContentWidth: width,
-      body: panes,
+    return DabblerWheelArea(
+      child: DabblerPage(
+        topBar: topBar,
+        bottomBar: type == DabblerPageType.details && two ? null : bottomBar,
+        resizeForKeyboard: resizeForKeyboard,
+        maxContentWidth: width,
+        body: panes,
+      ),
     );
   }
 }

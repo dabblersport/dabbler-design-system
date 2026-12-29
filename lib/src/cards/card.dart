@@ -6,6 +6,7 @@ import '../surfaces/surface.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_motion.dart';
+import 'card_media_column.dart';
 
 /// The five shells the design source draws its nine content-specific cards on.
 ///
@@ -412,11 +413,7 @@ class DabblerCard extends StatelessWidget {
     if (media == null) return body;
     if (body == null) return media;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[media!, body],
-    );
+    return DabblerCardMediaColumn(media: media!, body: body);
   }
 }
 

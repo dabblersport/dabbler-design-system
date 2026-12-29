@@ -258,20 +258,29 @@ class DabblerCardGame extends StatelessWidget {
       onTap: onTap,
       enabled: enabled,
       semanticLabel: semanticLabel ?? <String>[title, ?timeLabel].join(', '),
+      // Beside a taller card, the counts, price and button stay at the bottom.
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         spacing: DabblerCardEventListing.sectionGap,
         children: <Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: DabblerSpacing.space4,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            spacing: DabblerCardEventListing.sectionGap,
             children: <Widget>[
-              Expanded(child: _titleRow(context, colors)),
-              ?when,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: DabblerSpacing.space4,
+                children: <Widget>[
+                  Expanded(child: _titleRow(context, colors)),
+                  ?when,
+                ],
+              ),
+              ?place,
             ],
           ),
-          ?place,
           ?lower,
         ],
       ),

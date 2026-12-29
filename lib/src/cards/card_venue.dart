@@ -374,26 +374,35 @@ class DabblerCardVenue extends StatelessWidget {
                 child: SizedBox.expand(child: cover),
               ),
             ),
+      // Beside a taller card, the price row stays at the bottom.
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: DabblerSpacing.stackDefault,
         children: <Widget>[
-          head,
-          if (sports.isNotEmpty)
-            Wrap(
-              spacing: DabblerSpacing.space2,
-              runSpacing: DabblerSpacing.space2,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: sports,
-            ),
-          if (facilities.isNotEmpty)
-            Wrap(
-              spacing: DabblerSpacing.space5,
-              runSpacing: DabblerSpacing.space2,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: facilities,
-            ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: DabblerSpacing.stackDefault,
+            children: <Widget>[
+              head,
+              if (sports.isNotEmpty)
+                Wrap(
+                  spacing: DabblerSpacing.space2,
+                  runSpacing: DabblerSpacing.space2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: sports,
+                ),
+              if (facilities.isNotEmpty)
+                Wrap(
+                  spacing: DabblerSpacing.space5,
+                  runSpacing: DabblerSpacing.space2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: facilities,
+                ),
+            ],
+          ),
           ?priceRow,
         ],
       ),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -6,6 +8,7 @@ import '../foundations/icon.dart';
 import '../interaction/pointer_target.dart';
 import '../overlays/tooltip.dart';
 import '../tokens/dabbler_colors.dart';
+import '../tokens/dabbler_dark_provisional.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_home_frame.dart';
 import '../tokens/dabbler_motion.dart';
@@ -97,6 +100,24 @@ class DabblerSideNavigation extends StatefulWidget {
 
   /// The brand panel's corner: concentric with the chips inside it.
   static const double panelRadius = DabblerSizing.navItem / 2 + panelPadding;
+
+  /// An unselected destination's ink on the brand panel: the bottom bar's own
+  /// tone, unless it would leave the name under 4.5:1 (a light Play or Classes
+  /// tab, and every dark theme). Then white, or the near-black.
+  static Color inkOnPanel(DabblerColors colors) =>
+      <Color>[
+        colors.borderDefault,
+        colors.onBrand,
+        DabblerProvisionalDark.artworkShade,
+      ].firstWhere(
+        (Color c) => _contrast(c, colors.brandPrimary) >= 4.5,
+        orElse: () => colors.onBrand,
+      );
+
+  static double _contrast(Color a, Color b) {
+    final double x = a.computeLuminance(), y = b.computeLuminance();
+    return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
+  }
 
   /// The create action, for tests.
   static const Key actionKey = ValueKey<String>('dabbler-side-nav-action');
@@ -310,8 +331,9 @@ class _DabblerSideNavigationState extends State<DabblerSideNavigation> {
 
   Widget _item(DabblerColors colors, DabblerNavigationItem item, FocusNode n) {
     final bool active = item.id == widget.active;
-    // The bar's two inks: the brand on the chip, the outline tone on the brand.
-    final Color ink = active ? colors.brandPrimary : colors.borderDefault;
+    // The bar's two inks: the brand on the chip, a readable one on the brand.
+    final Color onPanel = DabblerSideNavigation.inkOnPanel(colors);
+    final Color ink = active ? colors.brandPrimary : onPanel;
     final Widget glyph = DabblerNavigationItemBadge.wrap(
       item: item,
       colors: colors,
@@ -335,6 +357,7 @@ class _DabblerSideNavigationState extends State<DabblerSideNavigation> {
         child: ExcludeSemantics(
           child: DabblerPointerTarget(
             focusNode: n,
+            ringColor: onPanel,
             onTap: select,
             borderRadius: DabblerRadius.pillAll,
             builder: (BuildContext context, bool hovered) => AnimatedContainer(

@@ -4,6 +4,7 @@ import '../foundations/icon.dart';
 import '../surfaces/badge.dart';
 import '../tokens/dabbler_colors.dart';
 import '../interaction/expanded_hit_area.dart';
+import '../layout/window_size.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_home_frame.dart';
 import '../tokens/dabbler_type.dart';
@@ -149,6 +150,12 @@ class DabblerNewsCard extends StatelessWidget {
   /// Media height — `height:210px` (`:409`).
   static const double mediaHeight = 210;
 
+  /// The media's shape on a medium or wide window: the phone frame's, 210 high
+  /// in a 390 window less its two gutters, so a wide card never crops the
+  /// picture into a strip.
+  static const double mediaAspect =
+      (390 - DabblerSpacing.space6 * 2) / mediaHeight;
+
   /// Action glyph side — `size="18"` (`:416`), `iconSm`.
   static const double actionGlyphSize = DabblerSizing.iconSm;
 
@@ -164,33 +171,32 @@ class DabblerNewsCard extends StatelessWidget {
     final TextDirection dir = Directionality.of(context);
     TextStyle t(DabblerTypeStyle s) => s.resolveForDirection(dir);
 
+    final Widget media = Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        ColoredBox(color: colors.surfaceSunken),
+        ?this.media,
+        if (sportLabel != null && _drawn)
+          Positioned(
+            top: DabblerSpacing.space4,
+            left: DabblerSpacing.space4,
+            child: IgnorePointer(
+              child: DabblerBadge(label: sportLabel!, metrics: metrics),
+            ),
+          )
+        else if (sportLabel != null)
+          PositionedDirectional(
+            top: DabblerSpacing.space4,
+            start: DabblerSpacing.space4,
+            child: IgnorePointer(child: DabblerBadge(label: sportLabel!)),
+          ),
+      ],
+    );
     final Widget mediaBlock = ClipRRect(
       borderRadius: DabblerRadius.xlAll,
-      child: SizedBox(
-        height: mediaHeight,
-        width: double.infinity,
-        child: Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            ColoredBox(color: colors.surfaceSunken),
-            ?media,
-            if (sportLabel != null && _drawn)
-              Positioned(
-                top: DabblerSpacing.space4,
-                left: DabblerSpacing.space4,
-                child: IgnorePointer(
-                  child: DabblerBadge(label: sportLabel!, metrics: metrics),
-                ),
-              )
-            else if (sportLabel != null)
-              PositionedDirectional(
-                top: DabblerSpacing.space4,
-                start: DabblerSpacing.space4,
-                child: IgnorePointer(child: DabblerBadge(label: sportLabel!)),
-              ),
-          ],
-        ),
-      ),
+      child: DabblerWindowSize.of(context).isPhone
+          ? SizedBox(height: mediaHeight, width: double.infinity, child: media)
+          : AspectRatio(aspectRatio: mediaAspect, child: media),
     );
 
     final Widget actions = Row(

@@ -1,11 +1,14 @@
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/material.dart' show MaterialLocalizations;
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../layout/window_size.dart';
 import '../navigation/page_dots.dart';
 import '../surfaces/surface.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
+import '../tokens/dabbler_motion.dart';
 import '../tokens/dabbler_type.dart';
 import 'card.dart';
 import '../controls/rail_arrows.dart';
@@ -45,6 +48,9 @@ class DabblerTip {
 ///
 /// A swipe settles on a card. The dots follow it; at the end of the rail,
 /// where the last card cannot reach the start edge, the last dot is lit.
+///
+/// On a medium or wide window the cards share the column between the gutters,
+/// so every card in view is whole, with an arrow on each side of the dots.
 class DabblerTipRail extends StatefulWidget {
   /// A rail.
   const DabblerTipRail({
@@ -88,10 +94,14 @@ class DabblerTipRail extends StatefulWidget {
 }
 
 class _DabblerTipRailState extends State<DabblerTipRail> {
-  static const double _step = DabblerTipRail.cardWidth + DabblerTipRail.gap;
-
   final ScrollController _scroll = ScrollController();
+
+  /// Keeps the row's place when the window crosses the phone's width.
+  final GlobalKey _row = GlobalKey();
+  double _card = DabblerTipRail.cardWidth;
   int _index = 0;
+
+  double get _step => _card + DabblerTipRail.gap;
 
   @override
   void initState() {
@@ -120,48 +130,143 @@ class _DabblerTipRailState extends State<DabblerTipRail> {
     if (i != _index) setState(() => _index = i);
   }
 
+  /// Takes [width] as the cards' own, with the card in view still in view.
+  void _fit(double width) {
+    if ((width - _card).abs() < 0.01) return;
+    final int at = _index;
+    _card = width;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final ScrollPosition p = _scroll.position;
+      p.jumpTo((at * _step).clamp(p.minScrollExtent, p.maxScrollExtent));
+    });
+  }
+
+  /// Moves by [cards] whole cards.
+  void _go(int cards) {
+    final ScrollPosition p = _scroll.position;
+    final double to = (((p.pixels / _step).round() + cards) * _step).clamp(
+      p.minScrollExtent,
+      p.maxScrollExtent,
+    );
+    if (DabblerMotion.reduceMotion(context)) {
+      p.jumpTo(to);
+    } else {
+      p.animateTo(
+        to,
+        duration: DabblerMotion.contentSwap,
+        curve: DabblerMotion.easeOut,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (widget.tips.isEmpty) return const SizedBox.shrink();
-    return Column(
+    if (DabblerWindowSize.of(context).isPhone) {
+      _fit(DabblerTipRail.cardWidth);
+      return _column(row: _cards(widget.gutter), foot: _dots());
+    }
+    // A mouse gets whole cards: the row ends at the gutters, and as many cards
+    // as fit share its width. The arrows stand beside the dots, clear of the
+    // text.
+    return Padding(
+      padding: EdgeInsetsDirectional.symmetric(horizontal: widget.gutter),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints box) {
+          final int shown =
+              ((box.maxWidth + DabblerTipRail.gap) /
+                      (DabblerTipRail.cardWidth + DabblerTipRail.gap))
+                  .floor()
+                  .clamp(1, widget.tips.length);
+          _fit((box.maxWidth - DabblerTipRail.gap * (shown - 1)) / shown);
+          return _column(
+            row: _cards(0),
+            foot: widget.tips.length > shown ? _controls(shown) : _dots(),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _column({required Widget row, required Widget foot}) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: DabblerSpacing.space4,
+    children: <Widget>[
+      row,
+      Center(child: foot),
+    ],
+  );
+
+  Widget _cards(double gutter) => ScrollConfiguration(
+    // A mouse drags the rail too.
+    behavior: ScrollConfiguration.of(context).copyWith(
+      scrollbars: false,
+      dragDevices: PointerDeviceKind.values.toSet(),
+    ),
+    child: SingleChildScrollView(
+      key: _row,
+      controller: _scroll,
+      scrollDirection: Axis.horizontal,
+      physics: _SnapPhysics(step: () => _step),
+      padding: EdgeInsetsDirectional.symmetric(horizontal: gutter),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: DabblerTipRail.gap,
+          children: <Widget>[
+            for (final DabblerTip t in widget.tips)
+              _TipCard(tip: t, width: _card),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _dots() => DabblerPageDots(
+    count: widget.tips.length,
+    index: _index,
+    activeDotWidth: DabblerTipRail.activeDotWidth,
+    semanticLabelBuilder: widget.dotLabelBuilder,
+  );
+
+  /// The dots between the arrows. An arrow with nowhere to go keeps its place,
+  /// so the dots do not move.
+  Widget _controls(int shown) {
+    final MaterialLocalizations? names =
+        Localizations.of<MaterialLocalizations>(context, MaterialLocalizations);
+    Widget arrow(Key key, String icon, String label, int by, bool on) =>
+        Visibility(
+          visible: on,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: DabblerRailArrow(
+            key: on ? key : null,
+            icon: icon,
+            label: label,
+            onPressed: () => _go(by),
+          ),
+        );
+    return Row(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: DabblerSpacing.space4,
       children: <Widget>[
-        ScrollConfiguration(
-          // A mouse drags the rail too: on the web there is no other way
-          // to reach the later cards.
-          behavior: ScrollConfiguration.of(context).copyWith(
-            scrollbars: false,
-            dragDevices: PointerDeviceKind.values.toSet(),
-          ),
-          child: DabblerRailArrows(
-            child: SingleChildScrollView(
-              controller: _scroll,
-              scrollDirection: Axis.horizontal,
-              physics: const _SnapPhysics(step: _step),
-              padding: EdgeInsetsDirectional.symmetric(
-                horizontal: widget.gutter,
-              ),
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: DabblerTipRail.gap,
-                  children: <Widget>[
-                    for (final DabblerTip t in widget.tips) _TipCard(tip: t),
-                  ],
-                ),
-              ),
-            ),
-          ),
+        arrow(
+          DabblerRailArrows.backKey,
+          'arrow-left-2',
+          names?.previousPageTooltip ?? 'Previous',
+          -shown,
+          _index > 0,
         ),
-        Center(
-          child: DabblerPageDots(
-            count: widget.tips.length,
-            index: _index,
-            activeDotWidth: DabblerTipRail.activeDotWidth,
-            semanticLabelBuilder: widget.dotLabelBuilder,
-          ),
+        _dots(),
+        arrow(
+          DabblerRailArrows.forwardKey,
+          'arrow-right-3',
+          names?.nextPageTooltip ?? 'Next',
+          shown,
+          _index < widget.tips.length - 1,
         ),
       ],
     );
@@ -169,9 +274,10 @@ class _DabblerTipRailState extends State<DabblerTipRail> {
 }
 
 class _TipCard extends StatelessWidget {
-  const _TipCard({required this.tip});
+  const _TipCard({required this.tip, required this.width});
 
   final DabblerTip tip;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -181,7 +287,7 @@ class _TipCard extends StatelessWidget {
       container: true,
       child: DabblerCard(
         variant: DabblerCardVariant.white,
-        width: DabblerTipRail.cardWidth,
+        width: width,
         radius: DabblerRadius.xl,
         padding: DabblerTipRail.cardPadding,
         child: Column(
@@ -222,11 +328,12 @@ class _TipCard extends StatelessWidget {
   }
 }
 
-/// Settles a fling on a multiple of [step].
+/// Settles a fling on a multiple of [step], read when it settles: a scroll
+/// position keeps the physics it was made with.
 class _SnapPhysics extends ScrollPhysics {
   const _SnapPhysics({required this.step, super.parent});
 
-  final double step;
+  final double Function() step;
 
   @override
   _SnapPhysics applyTo(ScrollPhysics? ancestor) =>
@@ -242,6 +349,7 @@ class _SnapPhysics extends ScrollPhysics {
       return super.createBallisticSimulation(position, velocity);
     }
     final Tolerance tolerance = toleranceFor(position);
+    final double step = this.step();
     double page = position.pixels / step;
     if (velocity < -tolerance.velocity) page -= 0.5;
     if (velocity > tolerance.velocity) page += 0.5;

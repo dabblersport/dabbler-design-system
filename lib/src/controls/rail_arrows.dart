@@ -7,12 +7,14 @@ import '../layout/window_size.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_motion.dart';
+import 'edge_fade.dart';
 
 /// Arrows over a row that scrolls sideways (Web layout 1, `WEB-LAYOUT.md`
 /// §5.4): a mouse cannot swipe, so on a medium or wide window the row gets an
 /// arrow at each end that has more to show. A phone draws the row alone.
 ///
-/// Wrap the scroller itself; it needs no controller. The arrows follow the
+/// The row fades out before it reaches an arrow, so the arrow never stands on
+/// text. Wrap the scroller itself; it needs no controller. The arrows follow the
 /// reading direction.
 class DabblerRailArrows extends StatefulWidget {
   /// Puts arrows over [child], a horizontal scroller.
@@ -26,6 +28,13 @@ class DabblerRailArrows extends StatefulWidget {
 
   /// How much of the visible row one press moves.
   static const double step = 0.8;
+
+  /// From the row's edge to the arrow, and from the arrow to where the row
+  /// starts to show.
+  static const double inset = DabblerSpacing.space1;
+
+  /// The width over which the row fades in beside an arrow.
+  static const double fade = DabblerSpacing.space6;
 
   /// The arrow back, for tests.
   static const Key backKey = ValueKey<String>('dabbler-rail-arrow-back');
@@ -83,18 +92,24 @@ class _DabblerRailArrowsState extends State<DabblerRailArrows> {
       // The row is laid out exactly as it is without the arrows.
       fit: StackFit.passthrough,
       children: <Widget>[
-        NotificationListener<ScrollMetricsNotification>(
-          onNotification: (ScrollMetricsNotification n) =>
-              n.depth == 0 && _onMetrics(n.context, n.metrics),
-          child: NotificationListener<ScrollNotification>(
-            onNotification: (ScrollNotification n) =>
+        DabblerEdgeFade(
+          start: !phone && _back,
+          end: !phone && _forward,
+          clear: DabblerRailArrows.size + DabblerRailArrows.inset * 2,
+          fade: DabblerRailArrows.fade,
+          child: NotificationListener<ScrollMetricsNotification>(
+            onNotification: (ScrollMetricsNotification n) =>
                 n.depth == 0 && _onMetrics(n.context, n.metrics),
-            child: widget.child,
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (ScrollNotification n) =>
+                  n.depth == 0 && _onMetrics(n.context, n.metrics),
+              child: widget.child,
+            ),
           ),
         ),
         if (!phone && _back)
           PositionedDirectional(
-            start: DabblerSpacing.space1,
+            start: DabblerRailArrows.inset,
             top: 0,
             bottom: 0,
             child: _arrow(
@@ -106,7 +121,7 @@ class _DabblerRailArrowsState extends State<DabblerRailArrows> {
           ),
         if (!phone && _forward)
           PositionedDirectional(
-            end: DabblerSpacing.space1,
+            end: DabblerRailArrows.inset,
             top: 0,
             bottom: 0,
             child: _arrow(
@@ -120,40 +135,68 @@ class _DabblerRailArrowsState extends State<DabblerRailArrows> {
     );
   }
 
-  Widget _arrow(Key key, String icon, String name, int direction) {
+  Widget _arrow(Key key, String icon, String name, int direction) => Center(
+    key: key,
+    // A row lower than the arrow (a tab strip) shrinks it to its height.
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: DabblerRailArrow(
+        icon: icon,
+        label: name,
+        onPressed: () => _go(direction),
+      ),
+    ),
+  );
+}
+
+/// One arrow of a row that scrolls sideways.
+class DabblerRailArrow extends StatelessWidget {
+  /// Creates the arrow.
+  const DabblerRailArrow({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  /// The glyph, which turns round in Arabic.
+  final String icon;
+
+  /// The accessible name.
+  final String label;
+
+  /// Called on a press.
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
     final DabblerColors colors = DabblerColors.of(context);
-    return Center(
-      key: key,
-      // A row lower than the arrow (a tab strip) shrinks it to its height.
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Semantics(
-          button: true,
-          label: name,
-          onTap: () => _go(direction),
-          excludeSemantics: true,
-          child: DabblerPointerTarget(
-            onTap: () => _go(direction),
-            borderRadius: DabblerRadius.pillAll,
-            builder: (BuildContext context, bool hovered) => Container(
-              width: DabblerRailArrows.size,
-              height: DabblerRailArrows.size,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: hovered ? colors.surfaceSunken : colors.surfaceCard,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: colors.borderDefault,
-                  width: DabblerSizing.borderDefault,
-                ),
-              ),
-              child: DabblerIcon(
-                icon,
-                size: DabblerSizing.iconSm,
-                color: colors.textPrimary,
-                mirrorInRtl: true,
-              ),
+    return Semantics(
+      container: true,
+      button: true,
+      label: label,
+      onTap: onPressed,
+      excludeSemantics: true,
+      child: DabblerPointerTarget(
+        onTap: onPressed,
+        borderRadius: DabblerRadius.pillAll,
+        builder: (BuildContext context, bool hovered) => Container(
+          width: DabblerRailArrows.size,
+          height: DabblerRailArrows.size,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: hovered ? colors.surfaceSunken : colors.surfaceCard,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: colors.borderDefault,
+              width: DabblerSizing.borderDefault,
             ),
+          ),
+          child: DabblerIcon(
+            icon,
+            size: DabblerSizing.iconSm,
+            color: colors.textPrimary,
+            mirrorInRtl: true,
           ),
         ),
       ),

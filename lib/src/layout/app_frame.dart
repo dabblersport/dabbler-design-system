@@ -1,6 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../tokens/dabbler_colors.dart';
+import 'wheel_area.dart';
 import 'window_size.dart';
 
 /// The frame around every page of the main navigation (Web layout 1,
@@ -10,7 +12,10 @@ import 'window_size.dart';
 /// The page keeps one place in the tree at every size, so a resize never
 /// rebuilds it: the open tab, the scroll positions and anything typed stay.
 /// The bottom bar is the page's own on a phone (`DabblerPage.bottomOverlay`).
-class DabblerAppFrame extends StatelessWidget {
+///
+/// The first Tab on a page just opened goes to the navigation, and the wheel
+/// scrolls the page from anywhere beside it.
+class DabblerAppFrame extends StatefulWidget {
   /// Creates the frame.
   const DabblerAppFrame({
     super.key,
@@ -38,13 +43,54 @@ class DabblerAppFrame extends StatelessWidget {
   static const double maxMessageWidth = 420;
 
   @override
+  State<DabblerAppFrame> createState() => _DabblerAppFrameState();
+}
+
+class _DabblerAppFrameState extends State<DabblerAppFrame> {
+  final FocusNode _navigation = FocusNode(
+    debugLabel: 'side navigation',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
+  /// Whether Tab has been used here yet.
+  bool _tabbed = false;
+
+  @override
+  void dispose() {
+    _navigation.dispose();
+    super.dispose();
+  }
+
+  /// An opened page holds the focus with none of its controls focused, so Tab
+  /// would start inside it, and a long feed never gives the navigation a turn.
+  KeyEventResult _onPageKey(FocusNode _, KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.tab ||
+        DabblerWindowSize.of(context).isPhone) {
+      return KeyEventResult.ignored;
+    }
+    final bool first = !_tabbed;
+    _tabbed = true;
+    if (!first ||
+        HardwareKeyboard.instance.isShiftPressed ||
+        FocusManager.instance.primaryFocus is! FocusScopeNode) {
+      return KeyEventResult.ignored;
+    }
+    final FocusNode? entry = _navigation.traversalDescendants.firstOrNull;
+    if (entry == null) return KeyEventResult.ignored;
+    entry.requestFocus();
+    return KeyEventResult.handled;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final bool phone = DabblerWindowSize.of(context).isPhone;
     final bool rtl = Directionality.of(context) == TextDirection.rtl;
     return ColoredBox(
       color: DabblerColors.of(
         context,
-      ).bgPrimary.withValues(alpha: pushed ? 0 : 1),
+      ).bgPrimary.withValues(alpha: widget.pushed ? 0 : 1),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -53,20 +99,43 @@ class DabblerAppFrame extends StatelessWidget {
             key: const ValueKey<String>('dabbler-app-frame/navigation'),
             // Groups, so Tab walks the navigation before the page.
             child: FocusTraversalGroup(
-              child: phone ? const SizedBox.shrink() : navigation,
+              child: Focus(
+                focusNode: _navigation,
+                onFocusChange: (bool within) {
+                  if (within) _tabbed = true;
+                },
+                child: phone ? const SizedBox.shrink() : widget.navigation,
+              ),
             ),
           ),
           Expanded(
             key: const ValueKey<String>('dabbler-app-frame/page'),
-            child: FocusTraversalGroup(
-              child: ClipRect(
-                clipBehavior: pushed && !phone ? Clip.hardEdge : Clip.none,
-                child: MediaQuery.removePadding(
-                  context: context,
-                  // The navigation stands in that side's inset and pads it.
-                  removeLeft: !phone && !rtl,
-                  removeRight: !phone && rtl,
-                  child: child,
+            // Its own semantics node: a route's barrier drops everything
+            // painted before it up to the nearest one, and the navigation is
+            // painted before the page.
+            child: Semantics(
+              container: true,
+              explicitChildNodes: true,
+              child: Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                onKeyEvent: _onPageKey,
+                child: FocusTraversalGroup(
+                  child: ClipRect(
+                    clipBehavior: widget.pushed && !phone
+                        ? Clip.hardEdge
+                        : Clip.none,
+                    child: DabblerWheelArea(
+                      child: MediaQuery.removePadding(
+                        context: context,
+                        // The navigation stands in that side's inset and pads
+                        // it.
+                        removeLeft: !phone && !rtl,
+                        removeRight: !phone && rtl,
+                        child: widget.child,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),

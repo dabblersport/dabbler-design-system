@@ -381,6 +381,7 @@ class _DabblerNavigationBottomBarState
   void initState() {
     super.initState();
     _syncNodes();
+    HardwareKeyboard.instance.addHandler(_onEscape);
   }
 
   @override
@@ -391,6 +392,7 @@ class _DabblerNavigationBottomBarState
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onEscape);
     for (final FocusNode node in _nodes) {
       node.dispose();
     }
@@ -398,6 +400,20 @@ class _DabblerNavigationBottomBarState
   }
 
   bool get _open => widget.menuOpen ?? _openUncontrolled;
+
+  /// Esc closes the open menu. Heard wherever the focus is: a click on the
+  /// action does not move it here.
+  bool _onEscape(KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape ||
+        !mounted ||
+        !_open ||
+        !(ModalRoute.isCurrentOf(context) ?? true)) {
+      return false;
+    }
+    _toggleMenu();
+    return true;
+  }
 
   /// Whether the layout follows an ambient RTL (see
   /// [DabblerNavigationBottomBar.mirrorInRtl]).

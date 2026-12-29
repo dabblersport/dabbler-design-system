@@ -171,7 +171,13 @@ void main() {
           onComment: () {},
         );
 
-    testWidgets('media block is 210px high and hosts the slot', (tester) async {
+    testWidgets('media block is 210px high on a phone and hosts the slot', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(_host(card()));
       expect(tester.getSize(find.byKey(const Key('media'))).height, 210);
       expect(find.text('Football'), findsOneWidget);
