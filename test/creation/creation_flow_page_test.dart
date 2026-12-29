@@ -11,10 +11,12 @@ DabblerCreationFlowPage _page({
   String? reason,
   DabblerCreationNavKind nav = DabblerCreationNavKind.back,
   int step = 1,
+  String? stepLabel,
   List<Widget> children = const <Widget>[SizedBox(height: 40)],
 }) => DabblerCreationFlowPage(
   stepCount: 7,
   stepIndex: step,
+  stepLabel: stepLabel,
   label: 'Padel',
   title: 'Choose type',
   navLabel: 'Back',
@@ -29,6 +31,15 @@ DabblerCreationFlowPage _page({
 
 void main() {
   group('DabblerCreationFlowPage', () {
+    testWidgets('the step bar reads the label the app passes', (
+      WidgetTester t,
+    ) async {
+      useFrame(t);
+      await t.pumpWidget(frameHost(_page(stepLabel: 'الخطوة 2 من 7')));
+      expect(find.bySemanticsLabel('الخطوة 2 من 7'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 2 of 7'), findsNothing);
+    });
+
     for (final TextDirection dir in TextDirection.values) {
       testWidgets('header, body and footer bands sit where the frame draws '
           'them (${dir.name})', (WidgetTester t) async {

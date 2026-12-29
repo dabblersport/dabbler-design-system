@@ -77,6 +77,7 @@ class DabblerCreationFlowPage extends StatelessWidget {
     super.key,
     required this.stepCount,
     required this.stepIndex,
+    this.stepLabel,
     required this.label,
     required this.title,
     required this.navLabel,
@@ -162,6 +163,10 @@ class DabblerCreationFlowPage extends StatelessWidget {
 
   /// The zero-based step; segments up to and including it are filled.
   final int stepIndex;
+
+  /// What assistive technology reads for the step bar, already localised
+  /// ("Step 2 of 7"). Null is the bar's own English.
+  final String? stepLabel;
 
   /// The small label over the title ("Padel class"): 13/18, weight 600,
   /// `--active-p-300`.
@@ -261,6 +266,7 @@ class DabblerCreationFlowPage extends StatelessWidget {
           DabblerStepProgress(
             count: stepCount,
             current: stepIndex,
+            semanticLabel: stepLabel,
             activeColor: style.primary,
             trackColor: style.track,
           ),
