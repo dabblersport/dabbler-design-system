@@ -92,6 +92,12 @@ part 'time_ruler.dart';
 /// scripts. The meridiem defaults to the literal `AM`/`PM`; a localised app
 /// passes [amLabel], [pmLabel] and [formatter] (KAN-1095: `ص`/`م` in Arabic).
 ///
+/// ## 24-hour
+///
+/// [use24HourFormat] is an addition beyond the source (KAN-1096: the app's
+/// Time format setting). The hour column runs `00`–`23`, the readout is
+/// `HH:mm`, and there is no meridiem pill.
+///
 /// ## Touch targets and contrast
 ///
 /// Every value row is a [DabblerMenuItem] (minimum height
@@ -119,6 +125,7 @@ class DabblerTimePicker extends StatefulWidget {
     this.amLabel = DabblerTimeFormat.amLabel,
     this.pmLabel = DabblerTimeFormat.pmLabel,
     this.formatter,
+    this.use24HourFormat = false,
   }) : assert(minuteStep > 0 && minuteStep <= 60, 'minuteStep must be 1..60'),
        assert(visibleRows > 0, 'visibleRows must be positive');
 
@@ -227,6 +234,14 @@ class DabblerTimePicker extends StatefulWidget {
   /// (`H:MM AM`).
   final String Function(TimeOfDay)? formatter;
 
+  /// Whether the hours run 0–23 (KAN-1096).
+  ///
+  /// True: the hour column is `00`–`23`, the readout defaults to `HH:mm` and
+  /// the AM/PM pill is not drawn. False, the default, is the source's 12-hour
+  /// layout. [value], [minimum] and [maximum] are the same [TimeOfDay]s in
+  /// both.
+  final bool use24HourFormat;
+
   /// The value in force: [value], or [DabblerTimeValues.defaultValue].
   TimeOfDay get effectiveValue => value ?? DabblerTimeValues.defaultValue;
 
@@ -242,6 +257,7 @@ class _DabblerTimePickerState extends State<DabblerTimePicker> {
   @override
   Widget build(BuildContext context) {
     final TimeOfDay value = widget.effectiveValue;
+    final bool h24 = widget.use24HourFormat;
 
     return _TimePickerChrome(
       value: value,
@@ -264,6 +280,7 @@ class _DabblerTimePickerState extends State<DabblerTimePicker> {
       amLabel: widget.amLabel,
       pmLabel: widget.pmLabel,
       formatter: widget.formatter,
+      use24HourFormat: h24,
       body: <Widget>[
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,14 +290,17 @@ class _DabblerTimePickerState extends State<DabblerTimePicker> {
               child: _ValueColumn(
                 key: DabblerTimePicker.hourColumnKey,
                 label: widget.hourColumnLabel,
-                values: DabblerTimeValues.hours,
-                selected: DabblerTimeValues.hourOfPeriodOf(value),
-                enabledOf: (int hour) => widget.isAllowed(
-                  DabblerTimeValues.withHourOfPeriod(value, hour),
-                ),
-                onSelected: (int hour) =>
-                    _commit(DabblerTimeValues.withHourOfPeriod(value, hour)),
+                values: h24
+                    ? DabblerTimeValues.hours24
+                    : DabblerTimeValues.hours,
+                selected: h24
+                    ? value.hour
+                    : DabblerTimeValues.hourOfPeriodOf(value),
+                enabledOf: (int hour) =>
+                    widget.isAllowed(_withHour(value, hour)),
+                onSelected: (int hour) => _commit(_withHour(value, hour)),
                 visibleRows: widget.visibleRows,
+                padded: h24,
               ),
             ),
             Expanded(
@@ -306,6 +326,11 @@ class _DabblerTimePickerState extends State<DabblerTimePicker> {
       ],
     );
   }
+
+  /// [value] at the hour column's [hour], in the column's own 12/24 terms.
+  TimeOfDay _withHour(TimeOfDay value, int hour) => widget.use24HourFormat
+      ? DabblerTimeValues.withHour(value, hour)
+      : DabblerTimeValues.withHourOfPeriod(value, hour);
 
   void _commit(TimeOfDay next) {
     if (!widget.isAllowed(next) || next == widget.effectiveValue) {

@@ -34,6 +34,7 @@ class _TimePickerChrome extends StatelessWidget {
     this.pmLabel = DabblerTimeFormat.pmLabel,
     this.formatter,
     this.headerFontSize,
+    this.use24HourFormat = false,
   });
 
   final TimeOfDay value;
@@ -56,6 +57,9 @@ class _TimePickerChrome extends StatelessWidget {
   final String pmLabel;
   final String Function(TimeOfDay)? formatter;
   final double? headerFontSize;
+
+  /// Whether the readout is `HH:mm` and the meridiem pill is left out.
+  final bool use24HourFormat;
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +109,10 @@ class _TimePickerChrome extends StatelessWidget {
       spacing: headerGap,
       children: <Widget>[
         Text(
-          formatter?.call(value) ?? DabblerTimeFormat.format(value),
+          formatter?.call(value) ??
+              (use24HourFormat
+                  ? DabblerTimeValues.format24(value)
+                  : DabblerTimeFormat.format(value)),
           key: valueKey,
           // `H:MM AM` is the product's own format in both scripts; under an
           // RTL paragraph the bidi algorithm would draw `PM 6:35`.
@@ -115,7 +122,7 @@ class _TimePickerChrome extends StatelessWidget {
           // asks for `font-family: var(--font-sans)` (`TimePicker.jsx:96`).
           style: style,
         ),
-        _periodPill(colors, direction),
+        if (!use24HourFormat) _periodPill(colors, direction),
       ],
     );
   }
