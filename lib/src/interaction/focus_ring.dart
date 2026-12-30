@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../tokens/dabbler_colors.dart';
 import 'activation.dart';
+import 'keyboard_focus.dart';
 
 /// Focus ring — the one visible focus indicator in the system.
 ///
@@ -40,13 +41,14 @@ import 'activation.dart';
 ///
 /// * **[DabblerFocusRing.new]** — the primitive owns the focus tracking. It
 ///   inserts a [Focus] node (or adopts the [focusNode] you pass) and shows the
-///   ring only when focus arrived **and the user is navigating by keyboard**,
-///   which is Flutter's [FocusHighlightMode.traditional] and the faithful
-///   equivalent of CSS `:focus-visible` — a mouse press on a button must not
-///   raise a ring.
+///   ring only when focus arrived **and the user is navigating by keyboard**
+///   ([DabblerKeyboardFocus]), the equivalent of CSS `:focus-visible` — a mouse
+///   press on a button must not raise a ring.
 /// * **[DabblerFocusRing.visible]** — you own the state; the primitive only
 ///   paints. For a control that already has a [FocusNode], a
-///   [WidgetStatesController], or focus handled by a parent.
+///   [WidgetStatesController], or focus handled by a parent. A mouse hides this
+///   ring too, except round a text field and round a [DabblerFocusRing.color]
+///   that marks a selection ([DabblerFocusRing.focus] off).
 ///
 /// ## Reduced motion
 ///
@@ -74,6 +76,7 @@ class DabblerFocusRing extends StatefulWidget {
        _selfDriven = true,
        color = null,
        ownFocusOnly = false,
+       focus = true,
        visible = false;
 
   /// Paints the ring when [visible]; tracks nothing.
@@ -82,6 +85,7 @@ class DabblerFocusRing extends StatefulWidget {
     required this.child,
     required this.visible,
     this.ownFocusOnly = false,
+    this.focus = true,
     this.borderRadius = BorderRadius.zero,
     this.enabled = true,
     this.width = ringWidth,
@@ -115,6 +119,11 @@ class DabblerFocusRing extends StatefulWidget {
   /// nearest focus node is focused instead: a row or a card with actions in it.
   /// Only for [DabblerFocusRing.visible].
   final bool ownFocusOnly;
+
+  /// Whether the ring marks the focus. Off for one that marks something else, a
+  /// selected stat tile: that one stays when a mouse is used. Only for
+  /// [DabblerFocusRing.visible].
+  final bool focus;
 
   /// The radius the [child] is drawn with, so the ring traces its shape. The
   /// ring's own corners are this radius grown by [offset] + [width] / 2, which
@@ -188,6 +197,7 @@ class _DabblerFocusRingState extends State<DabblerFocusRing> {
   @override
   void initState() {
     super.initState();
+    DabblerKeyboardFocus.inUse.addListener(_handleKeyboard);
     if (widget._selfDriven) {
       FocusManager.instance.addHighlightModeListener(_handleHighlightMode);
     }
@@ -195,6 +205,7 @@ class _DabblerFocusRingState extends State<DabblerFocusRing> {
 
   @override
   void dispose() {
+    DabblerKeyboardFocus.inUse.removeListener(_handleKeyboard);
     if (widget._selfDriven) {
       FocusManager.instance.removeHighlightModeListener(_handleHighlightMode);
     }
@@ -210,12 +221,22 @@ class _DabblerFocusRingState extends State<DabblerFocusRing> {
     setState(() => _highlightMode = mode);
   }
 
+  void _handleKeyboard() {
+    if (mounted && (widget._selfDriven || widget.visible)) setState(() {});
+  }
+
   /// The `:focus-visible` equivalent: focused *and* the last interaction was a
-  /// keyboard one. A pointer press must not raise a ring.
+  /// keyboard one. A pointer press must not raise a ring, but a text field shows
+  /// where the typing goes.
   bool _showRing(bool focused) =>
       widget.enabled &&
       focused &&
-      (!widget._selfDriven || _highlightMode == FocusHighlightMode.traditional);
+      (!widget.focus ||
+          DabblerKeyboardFocus.inUse.value ||
+          DabblerActivation.typing) &&
+      (!widget._selfDriven ||
+          FocusManager.instance.highlightMode ==
+              FocusHighlightMode.traditional);
 
   Widget _paint(BuildContext context, {required bool focused}) {
     return CustomPaint(

@@ -45,6 +45,9 @@ abstract final class DabblerActivation {
     LogicalKeyboardKey.space,
   };
 
+  /// Whether [key] presses a control.
+  static bool isKey(LogicalKeyboardKey key) => _keys.contains(key);
+
   /// The keys whose press has been used, until they are let go.
   static Set<LogicalKeyboardKey> _used = <LogicalKeyboardKey>{};
 

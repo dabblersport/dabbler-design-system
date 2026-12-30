@@ -28,6 +28,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// with the reason it stays internal. Mirrored by the "what is deliberately
 /// NOT exported" section of `lib/dabbler_design_system.dart`.
 const Map<String, String> deliberatelyInternal = <String, String>{
+  'DabblerKeyboardFocus':
+      'KAN-1138 — when DabblerFocusRing shows. A screen never draws a ring of '
+      'its own.',
+  'listenToDom':
+      "KAN-1140 — DabblerKeyboardFocus's ear in the browser. Internal to it.",
+  'domKeyDown': 'KAN-1140 — see listenToDom.',
+  'pressDomFocus': 'KAN-1140 — see listenToDom.',
   'DabblerWheelArea':
       'KAN-1128 — DabblerAppFrame and DabblerPageLayout hold it, so the wheel '
       'is solved once; a screen that added its own would scroll twice.',
@@ -340,7 +347,7 @@ bool _isPart(File file) => _partOf.hasMatch(file.readAsStringSync());
 /// in prose is not mistaken for a declaration.
 final RegExp _declaration = RegExp(
   r'^(?:abstract\s+|final\s+|sealed\s+|base\s+|interface\s+)*'
-  r'(?:class|enum|mixin|extension|typedef)\s+([A-Za-z_][A-Za-z0-9_]*)',
+  r'(?:class|enum|mixin|extension type|extension|typedef)\s+([A-Za-z_][A-Za-z0-9_]*)',
 );
 final RegExp _function = RegExp(
   r'^[A-Za-z_][A-Za-z0-9_<>?,\s.]*\s+([a-z][A-Za-z0-9_]*)\s*(?:<[^>]*>)?\s*\(',

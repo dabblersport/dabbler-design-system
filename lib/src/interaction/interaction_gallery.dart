@@ -43,6 +43,7 @@ Widget _interaction(BuildContext context) => const GalleryStack(
       label: 'FocusRing — visible, painted unconditionally',
       child: DabblerFocusRing.visible(
         visible: true,
+        focus: false,
         borderRadius: DabblerRadius.mdAll,
         child: _Chip(label: 'Always ringed'),
       ),

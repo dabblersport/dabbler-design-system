@@ -662,6 +662,7 @@ class _DabblerStatTileState extends State<DabblerStatTile> {
 
     final Widget tile = DabblerFocusRing.visible(
       visible: selected,
+      focus: false,
       color: colors.textPrimary,
       borderRadius: size.radius,
       child: box,

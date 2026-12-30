@@ -167,6 +167,7 @@ Widget _matrix(BuildContext context) {
               _Cell(
                 child: DabblerFocusRing.visible(
                   visible: true,
+                  focus: false,
                   borderRadius: DabblerRadius.pillAll,
                   child: DabblerButton(
                     label: 'join',
