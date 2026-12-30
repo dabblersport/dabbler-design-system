@@ -709,8 +709,11 @@ class DabblerInputRow extends StatelessWidget {
         child: DabblerFocusRing(
           enabled: interactive,
           canRequestFocus: interactive,
+          // A flat row fills the height of the card or header it sits in, and
+          // those clip: above and below, the ring is inside the row.
+          verticalOffset: flat ? -DabblerFocusRing.ringWidth : null,
           borderRadius: flat
-              ? BorderRadius.zero
+              ? DabblerRadius.smAll
               : const BorderRadius.all(
                   Radius.circular(DabblerInputRow.defaultRadius),
                 ),

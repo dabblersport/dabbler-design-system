@@ -129,7 +129,7 @@ void main() {
           t
               .widget<DabblerFocusRing>(find.byType(DabblerFocusRing))
               .borderRadius,
-          BorderRadius.zero,
+          DabblerRadius.smAll,
         );
         h.dispose();
       });

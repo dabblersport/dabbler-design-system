@@ -65,6 +65,7 @@ class DabblerFocusRing extends StatefulWidget {
     this.onFocusChange,
     this.width = ringWidth,
     this.offset = ringOffset,
+    this.verticalOffset,
   }) : _selfDriven = true,
        color = null,
        visible = false;
@@ -78,6 +79,7 @@ class DabblerFocusRing extends StatefulWidget {
     this.enabled = true,
     this.width = ringWidth,
     this.offset = ringOffset,
+    this.verticalOffset,
     this.color,
   }) : _selfDriven = false,
        focusNode = null,
@@ -128,6 +130,12 @@ class DabblerFocusRing extends StatefulWidget {
 
   /// Ring gap. Defaults to the token; leave it alone.
   final double offset;
+
+  /// The gap above and below, when it can't be [offset]. Negative draws the
+  /// ring inside the child there: a row that fills the height of a card which
+  /// clips would otherwise lose its top and bottom (KAN-1137). Null, the
+  /// default, is [offset].
+  final double? verticalOffset;
 
   /// The ring's colour when it marks something other than focus (a selected
   /// stat tile's `--ink`). Null, the default, is [DabblerColors.focusRing].
@@ -184,6 +192,7 @@ class _DabblerFocusRingState extends State<DabblerFocusRing> {
               ),
               width: widget.width,
               offset: widget.offset,
+              verticalOffset: widget.verticalOffset ?? widget.offset,
             )
           : null,
       child: widget.child,
@@ -224,17 +233,30 @@ class _FocusRingPainter extends CustomPainter {
     required this.borderRadius,
     required this.width,
     required this.offset,
+    required this.verticalOffset,
   });
 
   final Color color;
   final BorderRadius borderRadius;
   final double width;
   final double offset;
+  final double verticalOffset;
 
   @override
   void paint(Canvas canvas, Size size) {
     final double grow = offset + width / 2;
-    final RRect rrect = borderRadius.toRRect(Offset.zero & size).inflate(grow);
+    final double growY = verticalOffset + width / 2;
+    final Rect box = Offset.zero & size;
+    final RRect rrect = grow == growY
+        ? borderRadius.toRRect(box).inflate(grow)
+        : borderRadius.toRRect(
+            Rect.fromLTRB(
+              box.left - grow,
+              box.top - growY,
+              box.right + grow,
+              box.bottom + growY,
+            ),
+          );
     canvas.drawRRect(
       rrect,
       Paint()
@@ -249,5 +271,6 @@ class _FocusRingPainter extends CustomPainter {
       oldDelegate.color != color ||
       oldDelegate.borderRadius != borderRadius ||
       oldDelegate.width != width ||
-      oldDelegate.offset != offset;
+      oldDelegate.offset != offset ||
+      oldDelegate.verticalOffset != verticalOffset;
 }
