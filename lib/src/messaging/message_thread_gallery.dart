@@ -61,10 +61,14 @@ class _ImageSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DabblerColors c = DabblerColors.of(context);
-    return ColoredBox(
-      color: c.surfaceSunken,
-      child: Center(
-        child: DabblerIcon('gallery', size: 24, color: c.textTertiary),
+    return Semantics(
+      image: true,
+      label: 'Photo',
+      child: ColoredBox(
+        color: c.surfaceSunken,
+        child: Center(
+          child: DabblerIcon('gallery', size: 24, color: c.textTertiary),
+        ),
       ),
     );
   }

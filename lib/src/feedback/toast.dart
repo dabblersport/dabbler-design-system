@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../foundations/icon.dart';
 import '../interaction/focus_semantics.dart';
@@ -675,8 +674,7 @@ class _DabblerToastState extends State<DabblerToast>
   void initState() {
     super.initState();
     _entry = AnimationController(vsync: this, duration: DabblerMotion.base);
-    _actionNode = FocusNode(debugLabel: 'DabblerToast.action')
-      ..onKeyEvent = _onActionKey;
+    _actionNode = FocusNode(debugLabel: 'DabblerToast.action');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // The source starts at opacity 0 and flips on the next frame
       // (`requestAnimationFrame`, Toast.jsx:93) so the transition has a
@@ -729,21 +727,6 @@ class _DabblerToastState extends State<DabblerToast>
     }
     _focused = value;
     value ? _pause() : _arm();
-  }
-
-  KeyEventResult _onActionKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent) {
-      return KeyEventResult.ignored;
-    }
-    final bool isActivator =
-        event.logicalKey == LogicalKeyboardKey.enter ||
-        event.logicalKey == LogicalKeyboardKey.numpadEnter ||
-        event.logicalKey == LogicalKeyboardKey.space;
-    if (!isActivator) {
-      return KeyEventResult.ignored;
-    }
-    _invokeAction();
-    return KeyEventResult.handled;
   }
 
   /// `onClick={() => { action.onPress?.(); onDismiss?.(); }}` — Toast.jsx:129.
@@ -909,6 +892,7 @@ class _DabblerToastState extends State<DabblerToast>
       child: DabblerFocusSemantics(
         child: ExcludeSemantics(
           child: DabblerFocusRing(
+            onActivate: _invokeAction,
             focusNode: _actionNode,
             borderRadius: DabblerRadius.mdAll,
             child: DabblerPressScale.gesture(

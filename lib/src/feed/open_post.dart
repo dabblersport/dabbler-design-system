@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../foundations/bidi.dart';
 import '../foundations/icon.dart';
+import '../interaction/tab_stop.dart';
 import '../surfaces/avatar.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -207,10 +208,14 @@ class DabblerOpenPost extends StatelessWidget {
       ? pill
       : Semantics(
           button: true,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
+          child: DabblerTabStop(
             onTap: onTap,
-            child: pill,
+            borderRadius: DabblerRadius.pillAll,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: pill,
+            ),
           ),
         );
 

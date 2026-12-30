@@ -659,9 +659,12 @@ class DabblerInputRow extends StatelessWidget {
           ],
           if (trailingSlot != null) ...<Widget>[
             const SizedBox(width: slotGap),
-            tappable
-                ? DabblerToggleRowScope(child: trailingSlot)
-                : trailingSlot,
+            DabblerToggleName(
+              name: title ?? titleSpan?.toPlainText(),
+              child: tappable
+                  ? DabblerToggleRowScope(child: trailingSlot)
+                  : trailingSlot,
+            ),
           ],
         ],
       ),
@@ -707,6 +710,7 @@ class DabblerInputRow extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: interactive ? onTap : null,
         child: DabblerFocusRing(
+          onActivate: onTap,
           enabled: interactive,
           canRequestFocus: interactive,
           // A flat row fills the height of the card or header it sits in, and

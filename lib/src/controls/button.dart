@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' show Colors;
 import 'package:flutter/widgets.dart';
 
+import '../interaction/activation.dart';
 import '../interaction/focus_semantics.dart';
 import '../feedback/spinner.dart';
 import '../foundations/icon.dart';
@@ -700,16 +701,7 @@ class _DabblerButtonState extends State<DabblerButton> {
                 ? SystemMouseCursors.basic
                 : SystemMouseCursors.click,
             onShowFocusHighlight: _setFocused,
-            actions: <Type, Action<Intent>>{
-              // Enter and Space, which the source's real `<button>` gets from the
-              // user agent. The binding from key to intent is the app's.
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (ActivateIntent intent) {
-                  _activate();
-                  return null;
-                },
-              ),
-            },
+            actions: dabblerActivateActions(_activate),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: _inert ? null : _activate,

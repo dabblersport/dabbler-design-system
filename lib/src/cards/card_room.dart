@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../interaction/focus_semantics.dart';
+import '../interaction/tab_stop.dart';
 import '../surfaces/avatar.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -166,11 +168,17 @@ class DabblerCardRoom extends StatelessWidget {
       button: true,
       label: '$name, $topic',
       onTap: onTap,
-      child: ExcludeSemantics(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: MouseRegion(cursor: SystemMouseCursors.click, child: body),
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: DabblerTabStop(
+            onTap: onTap,
+            borderRadius: DabblerRadius.cardAll,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: MouseRegion(cursor: SystemMouseCursors.click, child: body),
+            ),
+          ),
         ),
       ),
     );

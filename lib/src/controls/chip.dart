@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' show Colors;
 import 'package:flutter/widgets.dart';
 
+import '../interaction/activation.dart';
 import '../interaction/focus_semantics.dart';
 import '../foundations/icon.dart';
 import '../foundations/sport_accent.dart';
@@ -8,6 +9,7 @@ import '../foundations/vibes.dart';
 import '../interaction/expanded_hit_area.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
+import '../interaction/tab_stop.dart';
 import '../surfaces/surface.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -714,6 +716,8 @@ class _DabblerChipState extends State<DabblerChip> {
             onTap: widget.onRemove,
             child: GestureDetector(
               key: const ValueKey<String>('dabbler-chip-remove'),
+              // The tap is said above, on the node with the name.
+              excludeFromSemantics: true,
               behavior: HitTestBehavior.opaque,
               onTap: widget.onRemove,
               child: SizedBox(
@@ -729,13 +733,19 @@ class _DabblerChipState extends State<DabblerChip> {
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     widthFactor: 1,
-                    child: DabblerIcon(
-                      DabblerChip.removeIconName,
-                      size: widget.dense ? 14 : DabblerSizing.iconSm,
-                      color:
-                          widget.mutedRemove && vibe == null && !widget.selected
-                          ? colors.textTertiary
-                          : iconColor,
+                    child: DabblerTabStop(
+                      onTap: widget.onRemove,
+                      borderRadius: DabblerRadius.pillAll,
+                      child: DabblerIcon(
+                        DabblerChip.removeIconName,
+                        size: widget.dense ? 14 : DabblerSizing.iconSm,
+                        color:
+                            widget.mutedRemove &&
+                                vibe == null &&
+                                !widget.selected
+                            ? colors.textTertiary
+                            : iconColor,
+                      ),
                     ),
                   ),
                 ),
@@ -819,6 +829,7 @@ class _DabblerChipState extends State<DabblerChip> {
     // curve, the ring width, the ring offset or the ring colour is stated here.
     final Widget interactive = DabblerFocusRing.visible(
       visible: _focused,
+      ownFocusOnly: true,
       enabled: _interactive,
       borderRadius: DabblerRadius.pillAll,
       child: DabblerPressScale(
@@ -847,21 +858,13 @@ class _DabblerChipState extends State<DabblerChip> {
         onTap: widget.onTap,
         onLongPress: widget.onLongPress,
         child: DabblerFocusSemantics(
+          ownFocusOnly: removable,
           child: ExcludeSemantics(
             excluding: !removable,
             child: FocusableActionDetector(
               mouseCursor: SystemMouseCursors.click,
               onShowFocusHighlight: _setFocused,
-              actions: <Type, Action<Intent>>{
-                // Enter and Space, which the source's `role="button"` gets from the
-                // user agent and Flutter does not.
-                ActivateIntent: CallbackAction<ActivateIntent>(
-                  onInvoke: (ActivateIntent intent) {
-                    widget.onTap?.call();
-                    return null;
-                  },
-                ),
-              },
+              actions: dabblerActivateActions(() => widget.onTap?.call()),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: widget.onTap,

@@ -280,6 +280,7 @@ class DabblerAddChip extends StatelessWidget {
         enabled: onTap != null,
         child: ExcludeSemantics(
           child: DabblerFocusRing(
+            onActivate: onTap,
             enabled: onTap != null,
             borderRadius: DabblerRadius.pillAll,
             child: GestureDetector(

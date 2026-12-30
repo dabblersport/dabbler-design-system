@@ -53,6 +53,7 @@ class _ValueColumnState extends State<_ValueColumn> {
   @override
   void initState() {
     super.initState();
+    _node.addListener(_onFocus);
     WidgetsBinding.instance.addPostFrameCallback((_) => _revealSelected());
   }
 
@@ -69,6 +70,13 @@ class _ValueColumnState extends State<_ValueColumn> {
     _controller.dispose();
     _node.dispose();
     super.dispose();
+  }
+
+  /// The column itself: a row in it that is focused shows its own ring.
+  void _onFocus() {
+    if (_focused != _node.hasPrimaryFocus) {
+      setState(() => _focused = _node.hasPrimaryFocus);
+    }
   }
 
   /// Puts the selected row in the middle of the window.
@@ -160,31 +168,36 @@ class _ValueColumnState extends State<_ValueColumn> {
       // arrow through it, which is what a native `<select>` does and what
       // makes the keyboard path reachable without a Tab-from-the-top.
       onPointerDown: (PointerDownEvent _) => _node.requestFocus(),
-      child: Focus(
-        focusNode: _node,
-        onKeyEvent: _handleKey,
-        onFocusChange: (bool focused) => setState(() => _focused = focused),
-        child: DabblerFocusRing.visible(
-          visible: _focused,
-          borderRadius: DabblerRadius.lgAll,
-          child: SizedBox(
-            height: DabblerTimePicker.rowExtent * widget.visibleRows,
-            // [DabblerMenuList.controller] hands this controller straight to
-            // the list's internal `SingleChildScrollView`, which is what lets
-            // [_revealSelected] move it.
-            child: DabblerMenuList(
-              items: entries,
-              controller: _controller,
-              label: widget.label,
-              role: DabblerMenuRole.listbox,
-              // The column draws no card of its own: it sits inside the
-              // picker's card, exactly as a list inside a Sheet does
-              // (`DabblerMenuList.decorated`). This also keeps every row at
-              // exactly `rowExtent`, which [_revealSelected] depends on.
-              decorated: false,
-              autofocus: false,
-              onSelected: (DabblerMenuEntry entry) =>
-                  widget.onSelected(int.parse(entry.id!)),
+      child: Semantics(
+        // The node the keyboard is on is named like the list in it.
+        container: true,
+        label: widget.label,
+        value: _labelOf(widget.selected),
+        child: Focus(
+          focusNode: _node,
+          onKeyEvent: _handleKey,
+          child: DabblerFocusRing.visible(
+            visible: _focused,
+            borderRadius: DabblerRadius.lgAll,
+            child: SizedBox(
+              height: DabblerTimePicker.rowExtent * widget.visibleRows,
+              // [DabblerMenuList.controller] hands this controller straight to
+              // the list's internal `SingleChildScrollView`, which is what lets
+              // [_revealSelected] move it.
+              child: DabblerMenuList(
+                items: entries,
+                controller: _controller,
+                label: widget.label,
+                role: DabblerMenuRole.listbox,
+                // The column draws no card of its own: it sits inside the
+                // picker's card, exactly as a list inside a Sheet does
+                // (`DabblerMenuList.decorated`). This also keeps every row at
+                // exactly `rowExtent`, which [_revealSelected] depends on.
+                decorated: false,
+                autofocus: false,
+                onSelected: (DabblerMenuEntry entry) =>
+                    widget.onSelected(int.parse(entry.id!)),
+              ),
             ),
           ),
         ),

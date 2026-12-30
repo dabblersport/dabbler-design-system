@@ -175,6 +175,7 @@ class _TimePickerChrome extends StatelessWidget {
       button: true,
       selected: on,
       child: DabblerFocusRing(
+        onActivate: () => commit(DabblerTimeValues.withPeriod(value, period)),
         borderRadius: DabblerRadius.pillAll,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,

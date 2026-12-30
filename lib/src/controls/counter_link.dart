@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../interaction/activation.dart';
 import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
@@ -98,14 +99,7 @@ class _DabblerCounterLinkState extends State<DabblerCounterLink> {
           child: FocusableActionDetector(
             mouseCursor: SystemMouseCursors.click,
             onShowFocusHighlight: (bool v) => setState(() => _focused = v),
-            actions: <Type, Action<Intent>>{
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (ActivateIntent intent) {
-                  widget.onTap?.call();
-                  return null;
-                },
-              ),
-            },
+            actions: dabblerActivateActions(() => widget.onTap?.call()),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: widget.onTap,

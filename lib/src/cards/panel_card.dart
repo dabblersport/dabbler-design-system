@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/activation.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/focus_semantics.dart';
 import '../interaction/press_scale.dart';
@@ -364,14 +365,7 @@ class _TappableState extends State<_Tappable> {
     return FocusableActionDetector(
       mouseCursor: SystemMouseCursors.click,
       onShowFocusHighlight: (bool v) => setState(() => _focused = v),
-      actions: <Type, Action<Intent>>{
-        ActivateIntent: CallbackAction<ActivateIntent>(
-          onInvoke: (ActivateIntent intent) {
-            widget.onTap();
-            return null;
-          },
-        ),
-      },
+      actions: dabblerActivateActions(widget.onTap),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,

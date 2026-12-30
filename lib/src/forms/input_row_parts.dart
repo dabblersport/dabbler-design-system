@@ -50,6 +50,7 @@ class DabblerInputRowInfoButton extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: onPressed,
             child: DabblerFocusRing(
+              onActivate: onPressed,
               borderRadius: DabblerRadius.pillAll,
               child: SizedBox.square(
                 dimension: DabblerSizing.touchTargetMin,

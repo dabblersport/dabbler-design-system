@@ -340,11 +340,20 @@ class _DabblerSelectState<T> extends State<DabblerSelect<T>> {
   }
 
   KeyEventResult _handleFieldKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent || _open || !widget.enabled) {
+    if (event is! KeyDownEvent || !widget.enabled) {
       return KeyEventResult.ignored;
     }
     final LogicalKeyboardKey key = event.logicalKey;
+    if (_open) {
+      // Kept from the menu's trigger, which would close the list.
+      return key == LogicalKeyboardKey.enter ||
+              key == LogicalKeyboardKey.numpadEnter ||
+              key == LogicalKeyboardKey.space
+          ? KeyEventResult.handled
+          : KeyEventResult.ignored;
+    }
     if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter ||
         key == LogicalKeyboardKey.space ||
         key == LogicalKeyboardKey.arrowDown ||
         key == LogicalKeyboardKey.arrowUp) {

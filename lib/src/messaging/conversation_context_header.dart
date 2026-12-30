@@ -125,20 +125,14 @@ class _HeaderState extends State<_Header> {
                 ? SystemMouseCursors.click
                 : MouseCursor.defer,
             onShowFocusHighlight: (bool v) => setState(() => _focused = v),
-            actions: <Type, Action<Intent>>{
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (ActivateIntent _) {
-                  o.onToggle?.call();
-                  return null;
-                },
-              ),
-            },
+            actions: dabblerActivateActions(() => o.onToggle?.call()),
             child: GestureDetector(
               key: const ValueKey<String>('conversation-context-header'),
               behavior: HitTestBehavior.opaque,
               onTap: o.onToggle,
               child: DabblerFocusRing.visible(
                 visible: _focused,
+                ownFocusOnly: true,
                 borderRadius: DabblerRadius.lgAll,
                 child: row,
               ),

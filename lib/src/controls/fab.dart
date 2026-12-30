@@ -284,6 +284,7 @@ class DabblerFab extends StatelessWidget {
   /// pressed state to get stuck in.
   Widget _interactive({required bool enabled, required Widget child}) {
     final Widget ringed = DabblerFocusRing(
+      onActivate: onPressed,
       enabled: enabled,
       canRequestFocus: enabled,
       borderRadius: const BorderRadius.all(Radius.circular(cornerRadius)),

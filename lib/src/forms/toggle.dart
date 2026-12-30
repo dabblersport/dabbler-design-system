@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 
+import '../interaction/activation.dart';
 import '../interaction/expanded_hit_area.dart';
 import '../interaction/focus_ring.dart';
 import '../tokens/dabbler_motion.dart';
@@ -82,7 +83,9 @@ class DabblerToggle extends StatefulWidget {
 
   /// The accessible name. The source has no label prop because the label lives
   /// in the surrounding row; pass that row's text here so the switch is not
-  /// announced as an unnamed control.
+  /// announced as an unnamed control. Null takes the title of the
+  /// `DabblerInputRow` or `DabblerComposerRow` it is in, see
+  /// [DabblerToggleName].
   final String? semanticLabel;
 
   /// Whether the switch drops the [DabblerSizing.touchTargetMin] box from
@@ -184,7 +187,7 @@ class _DabblerToggleState extends State<DabblerToggle> {
 
     return _hit(
       Semantics(
-        label: widget.semanticLabel,
+        label: widget.semanticLabel ?? DabblerToggleName.of(context),
         toggled: widget.checked,
         enabled: _enabled,
         onTap: _enabled ? _toggle : null,
@@ -200,19 +203,14 @@ class _DabblerToggleState extends State<DabblerToggle> {
             SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
             SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
           },
-          actions: <Type, Action<Intent>>{
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (ActivateIntent intent) {
-                _toggle();
-                return null;
-              },
-            ),
-          },
+          actions: dabblerActivateActions(_toggle),
           mouseCursor: _enabled
               ? SystemMouseCursors.click
               : SystemMouseCursors.basic,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
+            // The tap is said above: twice makes a second node, with no name.
+            excludeFromSemantics: true,
             onTap: _enabled ? _toggle : null,
             child: Opacity(
               opacity: widget.disabled ? DabblerToggle.disabledOpacity : 1,
@@ -248,6 +246,28 @@ class _DabblerToggleState extends State<DabblerToggle> {
           child: child,
         )
       : child;
+}
+
+/// Names a [DabblerToggle] below it that has no name of its own: the title of
+/// the row it is in.
+class DabblerToggleName extends InheritedWidget {
+  /// Names the toggles in [child].
+  const DabblerToggleName({
+    super.key,
+    required this.name,
+    required super.child,
+  });
+
+  /// The row's title.
+  final String? name;
+
+  /// The name from the nearest row, if any.
+  static String? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<DabblerToggleName>()?.name;
+
+  @override
+  bool updateShouldNotify(DabblerToggleName oldWidget) =>
+      oldWidget.name != name;
 }
 
 /// Tells a [DabblerToggle] below it that a tappable row already supplies the

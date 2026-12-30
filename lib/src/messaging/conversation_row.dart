@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../interaction/activation.dart';
 import '../interaction/focus_semantics.dart';
 import '../foundations/icon.dart';
 import '../foundations/sports.dart';
@@ -421,21 +422,7 @@ class _DabblerConversationRowState extends State<DabblerConversationRow> {
           child: FocusableActionDetector(
             mouseCursor: SystemMouseCursors.click,
             onShowFocusHighlight: (bool v) => setState(() => _focused = v),
-            actions: <Type, Action<Intent>>{
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (ActivateIntent intent) {
-                  w.onTap!();
-                  return null;
-                },
-              ),
-              // What Enter sends in a browser.
-              ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
-                onInvoke: (ButtonActivateIntent intent) {
-                  w.onTap!();
-                  return null;
-                },
-              ),
-            },
+            actions: dabblerActivateActions(() => w.onTap!()),
             child: MouseRegion(
               onEnter: (_) => setState(() => _hovered = true),
               onExit: (_) => setState(() => _hovered = false),
@@ -447,6 +434,7 @@ class _DabblerConversationRowState extends State<DabblerConversationRow> {
                 onTapCancel: () => _setPressed(false),
                 child: DabblerFocusRing.visible(
                   visible: _focused,
+                  ownFocusOnly: true,
                   child: content,
                 ),
               ),

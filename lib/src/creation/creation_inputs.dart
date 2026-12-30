@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../interaction/focus_semantics.dart';
+import '../interaction/tab_stop.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
 import 'creation_settings.dart';
@@ -393,17 +395,25 @@ class DabblerSessionPriceRow extends StatelessWidget {
                       Semantics(
                         button: true,
                         label: helper.resetLabel,
-                        excludeSemantics: true,
                         onTap: helper.onReset,
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: helper.onReset,
-                          child: Text(
-                            helper.resetLabel!,
-                            style: line.copyWith(
-                              fontWeight: DabblerType.bold,
-                              decoration: TextDecoration.underline,
-                              decorationColor: style.ink,
+                        child: DabblerFocusSemantics(
+                          enabled: helper.onReset != null,
+                          child: ExcludeSemantics(
+                            child: DabblerTabStop(
+                              onTap: helper.onReset,
+                              borderRadius: DabblerRadius.smAll,
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: helper.onReset,
+                                child: Text(
+                                  helper.resetLabel!,
+                                  style: line.copyWith(
+                                    fontWeight: DabblerType.bold,
+                                    decoration: TextDecoration.underline,
+                                    decorationColor: style.ink,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),

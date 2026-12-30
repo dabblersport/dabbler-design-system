@@ -191,7 +191,9 @@ void main() {
           isToggled: true,
           hasEnabledState: true,
           isEnabled: true,
+          isFocusable: true,
           hasTapAction: true,
+          hasFocusAction: true,
         ),
       );
       handle.dispose();

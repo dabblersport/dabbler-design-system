@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:random_avatar/random_avatar.dart';
 
+import '../interaction/focus_ring.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_palette.dart';
@@ -364,20 +365,16 @@ class DabblerAvatar extends StatelessWidget {
       onTap: onTap,
       child: DabblerFocusSemantics(
         child: ExcludeSemantics(
-          child: FocusableActionDetector(
-            mouseCursor: SystemMouseCursors.click,
-            actions: <Type, Action<Intent>>{
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (ActivateIntent intent) {
-                  onTap?.call();
-                  return null;
-                },
-              ),
-            },
+          child: DabblerFocusRing(
+            onActivate: onTap,
+            borderRadius: DabblerRadius.pillAll,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: onTap,
-              child: content,
+              child: MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: content,
+              ),
             ),
           ),
         ),

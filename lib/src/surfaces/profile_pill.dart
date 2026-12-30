@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
 import '../interaction/expanded_hit_area.dart';
+import '../interaction/focus_semantics.dart';
+import '../interaction/tab_stop.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_home_frame.dart';
@@ -107,13 +109,20 @@ class DabblerProfilePill extends StatelessWidget {
       button: true,
       label: label ?? semanticLabel,
       onTap: onTap,
-      child: ExcludeSemantics(
-        child: DabblerExpandedHitArea(
-          minimum: const Size.square(DabblerSizing.touchTargetMin),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: pill,
+      child: DabblerFocusSemantics(
+        enabled: onTap != null,
+        child: ExcludeSemantics(
+          child: DabblerExpandedHitArea(
+            minimum: const Size.square(DabblerSizing.touchTargetMin),
+            child: DabblerTabStop(
+              onTap: onTap,
+              borderRadius: DabblerRadius.pillAll,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onTap,
+                child: pill,
+              ),
+            ),
           ),
         ),
       ),

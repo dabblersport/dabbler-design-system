@@ -9,6 +9,7 @@ import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_home_frame.dart';
 import '../tokens/dabbler_type.dart';
+import 'toggle.dart';
 import '../interaction/focus_semantics.dart';
 
 /// EmojiTile — one square choice in a create sheet's sport row: an emoji over
@@ -471,7 +472,8 @@ class DabblerComposerRow extends StatelessWidget {
                 ],
               ),
             ),
-            ?trailing,
+            if (trailing != null)
+              DabblerToggleName(name: title, child: trailing!),
           ],
         ),
       ),

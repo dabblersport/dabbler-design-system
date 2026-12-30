@@ -752,6 +752,7 @@ class DabblerCalendar extends StatelessWidget {
       enabled: onPressed != null,
       label: semanticLabel,
       child: DabblerFocusRing(
+        onActivate: onPressed,
         borderRadius: DabblerRadius.mdAll,
         enabled: onPressed != null,
         canRequestFocus: onPressed != null,
@@ -838,6 +839,7 @@ class DabblerCalendar extends StatelessWidget {
       key: key,
       button: true,
       child: DabblerFocusRing(
+        onActivate: onPressed,
         borderRadius: DabblerRadius.pillAll,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -1014,6 +1016,8 @@ class DabblerCalendar extends StatelessWidget {
       selected: on,
       label: statusLabel == null ? null : '$dayText, $statusLabel',
       child: DabblerFocusRing(
+        enabled: onSelect != null,
+        onActivate: onSelect == null ? null : () => onSelect!(cell.date),
         borderRadius: DabblerRadius.pillAll,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,

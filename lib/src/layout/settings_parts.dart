@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 
 import '../forms/input_row.dart';
 import '../foundations/icon.dart';
+import '../interaction/activation.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/focus_semantics.dart';
 import '../surfaces/surface.dart';
@@ -350,14 +351,7 @@ class DabblerRowAction extends StatelessWidget {
         enabled: enabled,
         child: ExcludeSemantics(
           child: Actions(
-            actions: <Type, Action<Intent>>{
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (ActivateIntent _) {
-                  onPressed?.call();
-                  return null;
-                },
-              ),
-            },
+            actions: dabblerActivateActions(() => onPressed?.call()),
             child: DabblerFocusRing(
               borderRadius: DabblerRadius.pillAll,
               enabled: enabled,

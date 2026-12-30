@@ -347,7 +347,7 @@ class DabblerBanner extends StatelessWidget {
         enabled: action!.onPressed != null,
         child: ExcludeSemantics(
           child: _interactive(
-            enabled: action!.onPressed != null,
+            onTap: action!.onPressed,
             child: GestureDetector(
               key: actionTargetKey,
               behavior: HitTestBehavior.opaque,
@@ -391,7 +391,7 @@ class DabblerBanner extends StatelessWidget {
         enabled: onDismiss != null,
         child: ExcludeSemantics(
           child: _interactive(
-            enabled: onDismiss != null,
+            onTap: onDismiss,
             child: GestureDetector(
               key: dismissTargetKey,
               behavior: HitTestBehavior.opaque,
@@ -438,8 +438,13 @@ class DabblerBanner extends StatelessWidget {
   /// Neither primitive lays anything out — the ring is painted outside the
   /// child's bounds and the scale is a transform — so the targets' measured
   /// [DabblerSizing.touchTargetMin] boxes are untouched.
-  static Widget _interactive({required bool enabled, required Widget child}) {
+  static Widget _interactive({
+    required VoidCallback? onTap,
+    required Widget child,
+  }) {
+    final bool enabled = onTap != null;
     return DabblerFocusRing(
+      onActivate: onTap,
       enabled: enabled,
       canRequestFocus: enabled,
       // Both targets are drawn on --radius-md: the action by its own outlined

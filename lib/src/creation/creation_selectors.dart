@@ -68,6 +68,7 @@ class _Cell extends StatelessWidget {
         enabled: onTap != null,
         child: ExcludeSemantics(
           child: DabblerFocusRing(
+            onActivate: onTap,
             enabled: onTap != null,
             borderRadius: radius,
             child: GestureDetector(
@@ -448,6 +449,7 @@ class DabblerCreationLink extends StatelessWidget {
         enabled: onTap != null,
         child: ExcludeSemantics(
           child: DabblerFocusRing(
+            onActivate: onTap,
             enabled: onTap != null,
             borderRadius: DabblerRadius.smAll,
             child: GestureDetector(

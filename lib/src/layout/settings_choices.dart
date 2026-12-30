@@ -9,6 +9,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+import '../interaction/activation.dart';
 import '../interaction/focus_semantics.dart';
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
@@ -415,14 +416,7 @@ class _Pressable extends StatelessWidget {
                   ? SystemMouseCursors.click
                   : SystemMouseCursors.basic,
               onShowFocusHighlight: onFocusChange,
-              actions: <Type, Action<Intent>>{
-                ActivateIntent: CallbackAction<ActivateIntent>(
-                  onInvoke: (_) {
-                    onTap?.call();
-                    return null;
-                  },
-                ),
-              },
+              actions: dabblerActivateActions(() => onTap?.call()),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: onTap,

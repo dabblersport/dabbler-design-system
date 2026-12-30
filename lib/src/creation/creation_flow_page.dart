@@ -512,6 +512,7 @@ class DabblerCreationNavButton extends StatelessWidget {
         enabled: onPressed != null,
         child: ExcludeSemantics(
           child: DabblerFocusRing(
+            onActivate: onPressed,
             enabled: onPressed != null,
             borderRadius: DabblerRadius.pillAll,
             child: GestureDetector(

@@ -906,16 +906,19 @@ class _DabblerTabsState extends State<DabblerTabs> {
 
     // The hit box. `HitTestBehavior.opaque` is what lets the segmented tab's
     // target be the full 45 while its pill paints 39.
+    final VoidCallback? onTap = widget.onChanged == null
+        ? null
+        : () {
+            widget.onChanged!.call(item.id);
+            _nodes[index].requestFocus();
+          };
     final Widget gesture = GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: widget.onChanged == null
-          ? null
-          : () {
-              widget.onChanged!.call(item.id);
-              _nodes[index].requestFocus();
-            },
+      onTap: onTap,
       child: _compact
           ? DabblerFocusRing(
+              enabled: onTap != null,
+              onActivate: onTap,
               focusNode: _nodes[index],
               borderRadius: BorderRadius.zero,
               child: body,
@@ -925,6 +928,8 @@ class _DabblerTabsState extends State<DabblerTabs> {
               child: Center(
                 widthFactor: _fullWidth ? null : 1,
                 child: DabblerFocusRing(
+                  enabled: onTap != null,
+                  onActivate: onTap,
                   focusNode: _nodes[index],
                   borderRadius: _segmented
                       ? DabblerRadius.pillAll

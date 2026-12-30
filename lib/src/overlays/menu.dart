@@ -8,6 +8,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/activation.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
 import '../tokens/dabbler_motion.dart';
@@ -698,41 +699,62 @@ class _DabblerMenuState extends State<DabblerMenu> {
         // [Listener] takes raw pointer events without entering the arena, so
         // both handlers run. That is bubbling, and it is the behaviour the
         // source describes.
-        child: Listener(
-          behavior: HitTestBehavior.opaque,
-          onPointerDown: (PointerDownEvent event) {
-            _triggerDownAt = event.position;
-          },
-          onPointerCancel: (PointerCancelEvent event) {
-            _triggerDownAt = null;
-          },
-          onPointerUp: (PointerUpEvent event) {
-            // Down-then-up within the slop is a click; a drag that merely ends
-            // here is not. Without this, dragging off the trigger would still
-            // toggle, which `onClick` would not do.
-            final Offset? down = _triggerDownAt;
-            _triggerDownAt = null;
-            if (down == null || (event.position - down).distance > kTouchSlop) {
-              return;
-            }
-            if (!widget.openOnTriggerTap) {
-              return;
-            }
-            // Controlled or not, the wrapper reports the toggle — the
-            // source's `setOpen` calls `onOpenChange` either way
-            // (`Menu.jsx:32-35`), and `controlled open` pins that here. A
-            // controlled owner must therefore NOT also toggle from its own
-            // trigger, or the click fires twice and cancels out.
-            _setOpen(!_open);
-          },
-          child: SizedBox(
-            key: _anchorKey,
-            width: widget.fullWidth ? double.infinity : null,
-            child: widget.trigger,
+        //
+        // [Focus.onKeyEvent] does the same for Enter and Space on the focused
+        // trigger, whose own press still follows.
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onKeyEvent: _onTriggerKey,
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: (PointerDownEvent event) {
+              _triggerDownAt = event.position;
+            },
+            onPointerCancel: (PointerCancelEvent event) {
+              _triggerDownAt = null;
+            },
+            onPointerUp: (PointerUpEvent event) {
+              // Down-then-up within the slop is a click; a drag that merely ends
+              // here is not. Without this, dragging off the trigger would still
+              // toggle, which `onClick` would not do.
+              final Offset? down = _triggerDownAt;
+              _triggerDownAt = null;
+              if (down == null ||
+                  (event.position - down).distance > kTouchSlop) {
+                return;
+              }
+              if (!widget.openOnTriggerTap) {
+                return;
+              }
+              // Controlled or not, the wrapper reports the toggle — the
+              // source's `setOpen` calls `onOpenChange` either way
+              // (`Menu.jsx:32-35`), and `controlled open` pins that here. A
+              // controlled owner must therefore NOT also toggle from its own
+              // trigger, or the click fires twice and cancels out.
+              _setOpen(!_open);
+            },
+            child: SizedBox(
+              key: _anchorKey,
+              width: widget.fullWidth ? double.infinity : null,
+              child: widget.trigger,
+            ),
           ),
         ),
       ),
     );
+  }
+
+  KeyEventResult _onTriggerKey(FocusNode _, KeyEvent event) {
+    if (widget.openOnTriggerTap &&
+        event is KeyDownEvent &&
+        !DabblerActivation.typing &&
+        (event.logicalKey == LogicalKeyboardKey.enter ||
+            event.logicalKey == LogicalKeyboardKey.numpadEnter ||
+            event.logicalKey == LogicalKeyboardKey.space)) {
+      _setOpen(!_open);
+    }
+    return KeyEventResult.ignored;
   }
 
   Widget _popover(BuildContext overlayContext) {
@@ -1029,6 +1051,13 @@ class _DabblerMenuListState extends State<DabblerMenuList> {
       return KeyEventResult.ignored;
     }
     final LogicalKeyboardKey key = event.logicalKey;
+    // A search field in the header keeps what is typed, Enter and Space
+    // included; only up and down leave it for the rows.
+    if (key != LogicalKeyboardKey.arrowDown &&
+        key != LogicalKeyboardKey.arrowUp &&
+        DabblerActivation.typing) {
+      return KeyEventResult.ignored;
+    }
     if (key == LogicalKeyboardKey.arrowDown) {
       _move(1);
     } else if (key == LogicalKeyboardKey.arrowUp) {
@@ -1044,8 +1073,12 @@ class _DabblerMenuListState extends State<DabblerMenuList> {
         _setActive(list.last);
       }
     } else if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter ||
         key == LogicalKeyboardKey.space) {
-      _select(_active);
+      // Not the key still held from opening the menu.
+      if (event is KeyDownEvent && DabblerActivation.claim()) {
+        _select(_active);
+      }
     } else {
       final String? character = event.character;
       if (character == null ||
@@ -1326,6 +1359,7 @@ class DabblerMenuItem extends StatelessWidget {
     );
 
     final Widget interactive = DabblerFocusRing(
+      onActivate: disabled ? null : onSelect,
       focusNode: focusNode,
       borderRadius: DabblerRadius.mdAll,
       enabled: !disabled,

@@ -296,6 +296,7 @@ class DabblerCardHouse extends StatelessWidget {
       label: actionLabel,
       onTap: onAction,
       child: DabblerFocusRing(
+        onActivate: onAction,
         borderRadius: DabblerRadius.pillAll,
         child: DabblerPressScale.gesture(
           child: GestureDetector(

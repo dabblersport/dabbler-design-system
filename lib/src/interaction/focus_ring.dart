@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../tokens/dabbler_colors.dart';
+import 'activation.dart';
 
 /// Focus ring — the one visible focus indicator in the system.
 ///
@@ -63,12 +64,16 @@ class DabblerFocusRing extends StatefulWidget {
     this.autofocus = false,
     this.canRequestFocus = true,
     this.onFocusChange,
+    this.onActivate,
+    this.keyboardOnly = false,
     this.includeSemantics = true,
     this.width = ringWidth,
     this.offset = ringOffset,
     this.verticalOffset,
-  }) : _selfDriven = true,
+  }) : assert(!keyboardOnly || focusNode == null),
+       _selfDriven = true,
        color = null,
+       ownFocusOnly = false,
        visible = false;
 
   /// Paints the ring when [visible]; tracks nothing.
@@ -76,6 +81,7 @@ class DabblerFocusRing extends StatefulWidget {
     super.key,
     required this.child,
     required this.visible,
+    this.ownFocusOnly = false,
     this.borderRadius = BorderRadius.zero,
     this.enabled = true,
     this.width = ringWidth,
@@ -87,6 +93,8 @@ class DabblerFocusRing extends StatefulWidget {
        autofocus = false,
        canRequestFocus = true,
        onFocusChange = null,
+       onActivate = null,
+       keyboardOnly = false,
        includeSemantics = true;
 
   /// `--focus-ring-width: 2px` (`tokens/spacing.css:65`).
@@ -102,6 +110,11 @@ class DabblerFocusRing extends StatefulWidget {
   /// Whether the ring is shown. Ignored by [DabblerFocusRing.new], which
   /// derives it from focus.
   final bool visible;
+
+  /// Whether the ring goes while something inside the control that owns the
+  /// nearest focus node is focused instead: a row or a card with actions in it.
+  /// Only for [DabblerFocusRing.visible].
+  final bool ownFocusOnly;
 
   /// The radius the [child] is drawn with, so the ring traces its shape. The
   /// ring's own corners are this radius grown by [offset] + [width] / 2, which
@@ -126,6 +139,16 @@ class DabblerFocusRing extends StatefulWidget {
   /// Called when the inserted node gains or loses focus, so a control can keep
   /// its own state in step. Only for [DabblerFocusRing.new].
   final ValueChanged<bool>? onFocusChange;
+
+  /// What Enter and Space do while the inserted node has the focus, on every
+  /// platform. Null leaves the keys to whatever is around the control. Only for
+  /// [DabblerFocusRing.new].
+  final VoidCallback? onActivate;
+
+  /// Whether the node is a Tab stop only while a keyboard with keys is in use,
+  /// see `DabblerTabStop`. Only for [DabblerFocusRing.new], without a
+  /// [focusNode].
+  final bool keyboardOnly;
 
   /// Whether the inserted node tells assistive technology about its focus. Off
   /// where the control says it itself. Only for [DabblerFocusRing.new].
@@ -156,6 +179,12 @@ class DabblerFocusRing extends StatefulWidget {
 class _DabblerFocusRingState extends State<DabblerFocusRing> {
   FocusHighlightMode _highlightMode = FocusManager.instance.highlightMode;
 
+  /// Set at once, not on the next build: the Tab that shows there is a keyboard
+  /// already has to find the stop.
+  late final FocusNode? _ownNode = widget.keyboardOnly
+      ? FocusNode(skipTraversal: _highlightMode == FocusHighlightMode.touch)
+      : null;
+
   @override
   void initState() {
     super.initState();
@@ -169,6 +198,7 @@ class _DabblerFocusRingState extends State<DabblerFocusRing> {
     if (widget._selfDriven) {
       FocusManager.instance.removeHighlightModeListener(_handleHighlightMode);
     }
+    _ownNode?.dispose();
     super.dispose();
   }
 
@@ -176,6 +206,7 @@ class _DabblerFocusRingState extends State<DabblerFocusRing> {
     if (!mounted || _highlightMode == mode) {
       return;
     }
+    _ownNode?.skipTraversal = mode == FocusHighlightMode.touch;
     setState(() => _highlightMode = mode);
   }
 
@@ -208,22 +239,35 @@ class _DabblerFocusRingState extends State<DabblerFocusRing> {
   @override
   Widget build(BuildContext context) {
     if (!widget._selfDriven) {
-      return _paint(context, focused: widget.visible);
+      return _paint(
+        context,
+        focused:
+            widget.visible &&
+            (!widget.ownFocusOnly || Focus.of(context).hasPrimaryFocus),
+      );
     }
 
-    return Focus(
-      focusNode: widget.focusNode,
-      autofocus: widget.autofocus,
-      canRequestFocus: widget.enabled && widget.canRequestFocus,
-      // Reported for the composing control's benefit. The ring itself reads
-      // the node below rather than this callback's state: `Focus.of` makes the
-      // paint a dependency of the focus node, so it is repainted whenever
-      // focus moves, including when it moves to a sibling.
-      onFocusChange: widget.onFocusChange,
-      includeSemantics: widget.includeSemantics,
-      child: Builder(
-        builder: (BuildContext context) =>
-            _paint(context, focused: Focus.of(context).hasFocus),
+    final VoidCallback? onActivate = widget.onActivate;
+    return Actions(
+      actions: onActivate == null || !widget.enabled
+          ? const <Type, Action<Intent>>{}
+          : dabblerActivateActions(onActivate),
+      child: Focus(
+        focusNode: widget.focusNode ?? _ownNode,
+        autofocus: widget.autofocus,
+        canRequestFocus: widget.enabled && widget.canRequestFocus,
+        // Reported for the composing control's benefit. The ring itself reads
+        // the node below rather than this callback's state: `Focus.of` makes the
+        // paint a dependency of the focus node, so it is repainted whenever
+        // focus moves, including when it moves to a sibling.
+        onFocusChange: widget.onFocusChange,
+        includeSemantics: widget.includeSemantics,
+        child: Builder(
+          // The control itself: something focused inside it, an action in a
+          // card, shows its own ring and not this one as well (KAN-1140).
+          builder: (BuildContext context) =>
+              _paint(context, focused: Focus.of(context).hasPrimaryFocus),
+        ),
       ),
     );
   }

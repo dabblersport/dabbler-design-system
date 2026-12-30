@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../interaction/focus_semantics.dart';
+import '../interaction/tab_stop.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_palette.dart';
@@ -215,13 +217,19 @@ class DabblerCardPoll extends StatelessWidget {
                 button: true,
                 label: endPollLabel,
                 onTap: onEndPoll,
-                child: ExcludeSemantics(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onEndPoll,
-                    child: MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: endPoll,
+                child: DabblerFocusSemantics(
+                  child: ExcludeSemantics(
+                    child: DabblerTabStop(
+                      onTap: onEndPoll,
+                      borderRadius: DabblerRadius.smAll,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onEndPoll,
+                        child: MouseRegion(
+                          cursor: SystemMouseCursors.click,
+                          child: endPoll,
+                        ),
+                      ),
                     ),
                   ),
                 ),

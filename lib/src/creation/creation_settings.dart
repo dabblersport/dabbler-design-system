@@ -107,6 +107,7 @@ class _RoundButton extends StatelessWidget {
         enabled: onTap != null,
         child: ExcludeSemantics(
           child: DabblerFocusRing(
+            onActivate: onTap,
             enabled: onTap != null,
             borderRadius: DabblerRadius.pillAll,
             child: GestureDetector(
@@ -332,58 +333,72 @@ class DabblerCreationRadioCard extends StatelessWidget {
       checked: selected,
       button: true,
       label: o.subtitle == null ? o.title : '${o.title}, ${o.subtitle}',
-      excludeSemantics: true,
       onTap: onTap,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      child: DabblerFocusSemantics(
+        enabled: onTap != null,
+        child: ExcludeSemantics(
+          child: DabblerFocusRing(
+            keyboardOnly: true,
+            enabled: onTap != null,
+            onActivate: onTap,
+            borderRadius: DabblerRadius.smAll,
+            offset: -DabblerFocusRing.ringWidth,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 7,
+                ),
+                child: Row(
                   children: <Widget>[
-                    DabblerCreationText(
-                      o.title,
-                      style: DabblerType.copy,
-                      weight: DabblerType.semibold,
-                      color: style.ink,
-                    ),
-                    if (o.subtitle != null)
-                      DabblerCreationText(
-                        o.subtitle!,
-                        style: DabblerType.captionNotif,
-                        color: style.inkMuted,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          DabblerCreationText(
+                            o.title,
+                            style: DabblerType.copy,
+                            weight: DabblerType.semibold,
+                            color: style.ink,
+                          ),
+                          if (o.subtitle != null)
+                            DabblerCreationText(
+                              o.subtitle!,
+                              style: DabblerType.captionNotif,
+                              color: style.inkMuted,
+                            ),
+                        ],
                       ),
+                    ),
+                    const SizedBox(width: 12),
+                    Container(
+                      width: ringSize,
+                      height: ringSize,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: selected ? style.primary : style.radioRing,
+                          width: 2,
+                        ),
+                      ),
+                      child: selected
+                          ? Container(
+                              width: dotSize,
+                              height: dotSize,
+                              decoration: BoxDecoration(
+                                color: style.primary,
+                                shape: BoxShape.circle,
+                              ),
+                            )
+                          : null,
+                    ),
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
-              Container(
-                width: ringSize,
-                height: ringSize,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: selected ? style.primary : style.radioRing,
-                    width: 2,
-                  ),
-                ),
-                child: selected
-                    ? Container(
-                        width: dotSize,
-                        height: dotSize,
-                        decoration: BoxDecoration(
-                          color: style.primary,
-                          shape: BoxShape.circle,
-                        ),
-                      )
-                    : null,
-              ),
-            ],
+            ),
           ),
         ),
       ),

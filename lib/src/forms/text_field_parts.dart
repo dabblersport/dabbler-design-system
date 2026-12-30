@@ -130,12 +130,16 @@ class _PasswordToggle extends StatelessWidget {
           width: DabblerSizing.touchTargetMin,
           height: DabblerSizing.touchTargetMin,
           child: Center(
-            child: DabblerIcon(
-              revealed
-                  ? DabblerTextField.concealIconName
-                  : DabblerTextField.revealIconName,
-              size: glyphSize,
-              color: color,
+            child: DabblerTabStop(
+              onTap: enabled ? onPressed : null,
+              borderRadius: DabblerRadius.pillAll,
+              child: DabblerIcon(
+                revealed
+                    ? DabblerTextField.concealIconName
+                    : DabblerTextField.revealIconName,
+                size: glyphSize,
+                color: color,
+              ),
             ),
           ),
         ),
@@ -163,19 +167,23 @@ class _ClearButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
-      excludeSemantics: true,
       onTap: onPressed,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
         onTap: onPressed,
         child: SizedBox(
           width: DabblerSizing.touchTargetMin,
           height: DabblerSizing.touchTargetMin,
           child: Center(
-            child: DabblerIcon(
-              DabblerTextField.clearIconName,
-              size: DabblerSizing.iconSm,
-              color: color,
+            child: DabblerTabStop(
+              onTap: onPressed,
+              borderRadius: DabblerRadius.pillAll,
+              child: DabblerIcon(
+                DabblerTextField.clearIconName,
+                size: DabblerSizing.iconSm,
+                color: color,
+              ),
             ),
           ),
         ),

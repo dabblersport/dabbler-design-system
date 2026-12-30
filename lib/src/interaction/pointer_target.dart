@@ -4,6 +4,7 @@ import '../layout/window_size.dart';
 import '../tokens/dabbler_colors.dart';
 import 'focus_ring.dart';
 import 'press_scale.dart';
+import 'activation.dart';
 
 /// A pressable that answers a mouse and a keyboard as well as a finger: the
 /// click cursor, a hover flag for [builder] to paint, a Tab stop with the
@@ -51,21 +52,7 @@ class _DabblerPointerTargetState extends State<DabblerPointerTarget> {
     focusNode: widget.focusNode,
     mouseCursor: SystemMouseCursors.click,
     onShowFocusHighlight: (bool v) => setState(() => _focused = v),
-    actions: <Type, Action<Intent>>{
-      ActivateIntent: CallbackAction<ActivateIntent>(
-        onInvoke: (_) {
-          widget.onTap();
-          return null;
-        },
-      ),
-      // What Enter sends in a browser.
-      ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
-        onInvoke: (_) {
-          widget.onTap();
-          return null;
-        },
-      ),
-    },
+    actions: dabblerActivateActions(widget.onTap),
     // Not the detector's own hover: it reports none until a mouse has pressed
     // something.
     child: MouseRegion(

@@ -9,6 +9,7 @@ import 'package:flutter/services.dart'
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/activation.dart';
 import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../tokens/dabbler_colors.dart';
@@ -441,14 +442,7 @@ class _StepperButtonState extends State<_StepperButton> {
               SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
               SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
             },
-            actions: <Type, Action<Intent>>{
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (ActivateIntent intent) {
-                  widget.onPressed();
-                  return null;
-                },
-              ),
-            },
+            actions: dabblerActivateActions(widget.onPressed, repeats: true),
             mouseCursor: widget.enabled
                 ? SystemMouseCursors.click
                 : SystemMouseCursors.basic,

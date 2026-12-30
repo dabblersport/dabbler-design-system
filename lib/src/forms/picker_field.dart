@@ -14,6 +14,7 @@ import 'package:flutter/services.dart' show TextInputAction, TextInputType;
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/activation.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/focus_semantics.dart';
 import '../overlays/menu.dart';

@@ -17,11 +17,17 @@ class DabblerFocusSemantics extends StatefulWidget {
   const DabblerFocusSemantics({
     super.key,
     this.enabled = true,
+    this.ownFocusOnly = false,
     required this.child,
   });
 
   /// Whether the control can take focus. Off for a disabled one.
   final bool enabled;
+
+  /// Whether [child] also holds controls that say their own focus: a chip with
+  /// a remove button. Then this reports only its first focus node, the control
+  /// itself.
+  final bool ownFocusOnly;
 
   /// The excluded content, with one focusable node in it.
   final Widget child;
@@ -38,8 +44,24 @@ class _DabblerFocusSemanticsState extends State<DabblerFocusSemantics> {
   );
   bool _focused = false;
 
+  /// The control's node, listened to while the focus is in [child].
+  FocusNode? _own;
+
+  void _onFocusChange(bool inside) {
+    _own?.removeListener(_sync);
+    _own = inside && widget.ownFocusOnly ? _target : null;
+    _own?.addListener(_sync);
+    setState(() => _focused = _own?.hasPrimaryFocus ?? inside);
+  }
+
+  void _sync() {
+    final bool focused = _own?.hasPrimaryFocus ?? false;
+    if (mounted && focused != _focused) setState(() => _focused = focused);
+  }
+
   @override
   void dispose() {
+    _own?.removeListener(_sync);
     _node.dispose();
     super.dispose();
   }
@@ -54,7 +76,7 @@ class _DabblerFocusSemanticsState extends State<DabblerFocusSemantics> {
     return Focus(
       focusNode: _node,
       includeSemantics: false,
-      onFocusChange: (bool v) => setState(() => _focused = v),
+      onFocusChange: _onFocusChange,
       child: Semantics(
         focusable: on ? true : null,
         focused: on ? _focused : null,

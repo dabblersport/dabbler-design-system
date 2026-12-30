@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../interaction/expanded_hit_area.dart';
+import '../interaction/tab_stop.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_home_frame.dart';
@@ -268,10 +269,14 @@ class DabblerFeedPill extends StatelessWidget {
         button: true,
         selected: selected,
         label: semanticLabel,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        child: DabblerTabStop(
           onTap: onTap,
-          child: pill,
+          borderRadius: DabblerRadius.pillAll,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: pill,
+          ),
         ),
       ),
     );

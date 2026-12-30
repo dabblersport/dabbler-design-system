@@ -491,6 +491,7 @@ class _FlowBackButton extends StatelessWidget {
       child: DabblerFocusSemantics(
         child: ExcludeSemantics(
           child: DabblerFocusRing(
+            onActivate: onPressed,
             enabled: true,
             canRequestFocus: true,
             borderRadius: DabblerRadius.pillAll,

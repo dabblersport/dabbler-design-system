@@ -151,6 +151,7 @@ class _DabblerCalendarYearGridState extends State<DabblerCalendarYearGrid> {
       button: true,
       selected: on,
       child: DabblerFocusRing(
+        onActivate: () => widget.onYearSelected(year),
         borderRadius: DabblerRadius.pillAll,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,

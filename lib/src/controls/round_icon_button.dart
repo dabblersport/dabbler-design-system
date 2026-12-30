@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/activation.dart';
 import '../interaction/expanded_hit_area.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/focus_semantics.dart';
@@ -150,14 +151,7 @@ class DabblerRoundIconButton extends StatelessWidget {
         enabled: enabled,
         child: ExcludeSemantics(
           child: Actions(
-            actions: <Type, Action<Intent>>{
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (ActivateIntent _) {
-                  onPressed?.call();
-                  return null;
-                },
-              ),
-            },
+            actions: dabblerActivateActions(() => onPressed?.call()),
             child: DabblerFocusRing(
               borderRadius: DabblerRadius.pillAll,
               enabled: enabled,

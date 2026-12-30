@@ -333,10 +333,15 @@ void main() {
       ),
     );
     List<bool> rings() => <bool>[
-      for (final DabblerFocusRing r in t.widgetList<DabblerFocusRing>(
-        find.byType(DabblerFocusRing),
+      for (final CustomPaint p in t.widgetList<CustomPaint>(
+        find.descendant(
+          of: find.byType(DabblerFocusRing),
+          matching: find.byWidgetPredicate(
+            (Widget w) => w is CustomPaint && w.child != null,
+          ),
+        ),
       ))
-        r.visible,
+        p.foregroundPainter != null,
     ];
     await _pump(t, _wide, row());
     await t.sendKeyEvent(LogicalKeyboardKey.tab);

@@ -60,6 +60,7 @@ class DabblerSportRailHeader extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 onTap: onAction,
                 child: DabblerFocusRing(
+                  onActivate: onAction,
                   borderRadius: DabblerRadius.smAll,
                   child: Padding(
                     padding: _inset,

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/tab_stop.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
@@ -124,14 +125,21 @@ class DabblerAttachmentChip extends StatelessWidget {
       button: true,
       label: removeLabel,
       onTap: onRemove,
-      excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
         onTap: onRemove,
         child: SizedBox(
           width: DabblerSizing.touchTargetMin,
           height: DabblerSizing.touchTargetMin,
-          child: Align(alignment: align, child: painted),
+          child: Align(
+            alignment: align,
+            child: DabblerTabStop(
+              onTap: onRemove,
+              borderRadius: DabblerRadius.pillAll,
+              child: ExcludeSemantics(child: painted),
+            ),
+          ),
         ),
       ),
     );

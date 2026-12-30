@@ -797,6 +797,7 @@ class _DabblerNavigationBottomBarState
             behavior: HitTestBehavior.opaque,
             onTap: () => _select(index),
             child: DabblerFocusRing(
+              onActivate: () => _select(index),
               focusNode: _nodes[index],
               borderRadius: DabblerRadius.pillAll,
               // An inactive item is exactly [extent] wide: the 44 square, or the
@@ -838,6 +839,7 @@ class _DabblerNavigationBottomBarState
             behavior: HitTestBehavior.opaque,
             onTap: _toggleMenu,
             child: DabblerFocusRing(
+              onActivate: _toggleMenu,
               borderRadius: DabblerRadius.pillAll,
               child: DabblerPressScale.gesture(
                 child: Container(

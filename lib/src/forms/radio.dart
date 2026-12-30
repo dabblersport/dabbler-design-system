@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 
+import '../interaction/activation.dart';
 import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../tokens/dabbler_colors.dart';
@@ -186,14 +187,7 @@ class _DabblerRadioState extends State<DabblerRadio> {
               SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
               SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
             },
-            actions: <Type, Action<Intent>>{
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (ActivateIntent intent) {
-                  _select();
-                  return null;
-                },
-              ),
-            },
+            actions: dabblerActivateActions(_select),
             mouseCursor: _enabled
                 ? SystemMouseCursors.click
                 : SystemMouseCursors.basic,

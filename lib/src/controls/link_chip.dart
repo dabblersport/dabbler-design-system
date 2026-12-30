@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/focus_semantics.dart';
+import '../interaction/tab_stop.dart';
 import '../surfaces/badge.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -55,11 +57,18 @@ class DabblerLinkChip extends StatelessWidget {
       button: true,
       label: copied ? copiedLabel : semanticLabel,
       onTap: onTap,
-      child: ExcludeSemantics(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: badge,
+      child: DabblerFocusSemantics(
+        enabled: onTap != null,
+        child: ExcludeSemantics(
+          child: DabblerTabStop(
+            onTap: onTap,
+            borderRadius: DabblerRadius.pillAll,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: badge,
+            ),
+          ),
         ),
       ),
     );

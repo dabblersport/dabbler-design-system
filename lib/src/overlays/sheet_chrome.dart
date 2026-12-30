@@ -26,6 +26,7 @@ extension _SheetChrome on _DabblerSheetState {
       button: true,
       label: widget.closeLabel,
       child: DabblerFocusRing(
+        onActivate: _close,
         borderRadius: DabblerRadius.pillAll,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,

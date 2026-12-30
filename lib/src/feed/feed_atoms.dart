@@ -12,11 +12,11 @@ library;
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/activation.dart';
 import '../interaction/card_semantics.dart';
 import '../interaction/expanded_hit_area.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/focus_semantics.dart';
-import '../layout/window_size.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_home_frame.dart';
@@ -71,41 +71,26 @@ class _DabblerFeedTappableState extends State<DabblerFeedTappable> {
   Widget build(BuildContext context) {
     final VoidCallback? onTap = widget.onTap;
     if (onTap == null) return widget.child;
-    Widget body({
-      FocusNode? node,
-      bool whole = false,
-    }) => FocusableActionDetector(
-      focusNode: node,
-      includeFocusSemantics: !whole,
-      mouseCursor: SystemMouseCursors.click,
-      onShowFocusHighlight: (bool v) => setState(() => _focused = v),
-      actions: <Type, Action<Intent>>{
-        ActivateIntent: CallbackAction<ActivateIntent>(
-          onInvoke: (ActivateIntent intent) {
-            onTap();
-            return null;
-          },
-        ),
-      },
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: whole,
-        onTap: onTap,
-        onLongPress: widget.onLongPress,
-        child: Builder(
-          builder: (BuildContext context) => DabblerFocusRing.visible(
-            // One ring at a time: a row has none while the keyboard is on an
-            // action inside it. A phone keeps its ring as it is.
-            visible:
-                _focused &&
-                (DabblerWindowSize.of(context).isPhone ||
-                    Focus.of(context).hasPrimaryFocus),
-            borderRadius: widget.borderRadius,
-            child: widget.child,
+    Widget body({FocusNode? node, bool whole = false}) =>
+        FocusableActionDetector(
+          focusNode: node,
+          includeFocusSemantics: !whole,
+          mouseCursor: SystemMouseCursors.click,
+          onShowFocusHighlight: (bool v) => setState(() => _focused = v),
+          actions: dabblerActivateActions(onTap),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: whole,
+            onTap: onTap,
+            onLongPress: widget.onLongPress,
+            child: DabblerFocusRing.visible(
+              visible: _focused,
+              ownFocusOnly: true,
+              borderRadius: widget.borderRadius,
+              child: widget.child,
+            ),
           ),
-        ),
-      ),
-    );
+        );
     if (!widget.excludeChildSemantics) {
       return DabblerCardSemantics(
         label: widget.semanticLabel,

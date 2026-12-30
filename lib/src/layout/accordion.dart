@@ -217,6 +217,7 @@ class _DabblerAccordionItemView extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: onToggle,
             child: DabblerFocusRing(
+              onActivate: onToggle,
               borderRadius: DabblerRadius.smAll,
               child: Container(
                 constraints: const BoxConstraints(

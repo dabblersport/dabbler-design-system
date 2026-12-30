@@ -285,6 +285,7 @@ class DabblerImageChoiceCard extends StatelessWidget {
         enabled: onTap != null,
         child: ExcludeSemantics(
           child: DabblerFocusRing(
+            onActivate: onTap,
             enabled: onTap != null,
             borderRadius: radius,
             child: GestureDetector(

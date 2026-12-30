@@ -92,6 +92,7 @@ class _DabblerOptionRow extends DabblerInputRow {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: DabblerFocusRing(
+          onActivate: onTap,
           enabled: true,
           canRequestFocus: true,
           borderRadius: BorderRadius.zero,

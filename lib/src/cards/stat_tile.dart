@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../foundations/icon.dart';
 import '../foundations/sport_accent.dart';
 import '../forms/input_row.dart' show DabblerChevron;
+import '../interaction/activation.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/focus_semantics.dart';
 import '../interaction/press_scale.dart';
@@ -698,14 +699,7 @@ class _DabblerStatTileState extends State<DabblerStatTile> {
             child: FocusableActionDetector(
               mouseCursor: SystemMouseCursors.click,
               onShowFocusHighlight: _setFocused,
-              actions: <Type, Action<Intent>>{
-                ActivateIntent: CallbackAction<ActivateIntent>(
-                  onInvoke: (ActivateIntent intent) {
-                    widget.onTap?.call();
-                    return null;
-                  },
-                ),
-              },
+              actions: dabblerActivateActions(() => widget.onTap?.call()),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: widget.onTap,

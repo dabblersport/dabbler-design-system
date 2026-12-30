@@ -762,11 +762,14 @@ class DabblerNavigationTopBar extends StatelessWidget {
       value: action.loading ? DabblerSpinner.defaultLabel : null,
       onTap: onPressed,
       child: DabblerFocusSemantics(
+        enabled: onPressed != null,
         child: ExcludeSemantics(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: onPressed,
             child: DabblerFocusRing(
+              enabled: onPressed != null,
+              onActivate: onPressed,
               borderRadius: DabblerRadius.pillAll,
               child: DabblerPressScale.gesture(
                 enabled: onPressed != null,
@@ -886,6 +889,7 @@ class DabblerNavigationTopBar extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   onTap: back,
                   child: DabblerFocusRing(
+                    onActivate: back,
                     borderRadius: DabblerRadius.pillAll,
                     child: DabblerPressScale.gesture(
                       child: SizedBox(
@@ -993,6 +997,7 @@ class DabblerNavigationTopBar extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: onPressed,
             child: DabblerFocusRing(
+              onActivate: onPressed,
               borderRadius: DabblerRadius.pillAll,
               child: DabblerPressScale.gesture(
                 child: _drawn

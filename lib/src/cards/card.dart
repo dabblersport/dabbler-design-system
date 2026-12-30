@@ -368,6 +368,7 @@ class DabblerCard extends StatelessWidget {
       onLongPress: onLongPress,
       builder: (BuildContext context, FocusNode node, bool whole) =>
           DabblerFocusRing(
+            onActivate: onTap,
             focusNode: node,
             includeSemantics: !whole,
             borderRadius: borderRadius,

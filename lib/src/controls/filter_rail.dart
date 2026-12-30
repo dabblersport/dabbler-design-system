@@ -2,8 +2,11 @@ import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
 import '../foundations/text.dart';
+import '../interaction/activation.dart';
 import '../interaction/expanded_hit_area.dart';
 import '../interaction/focus_ring.dart';
+import '../interaction/focus_semantics.dart';
+import '../interaction/tab_stop.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
@@ -93,7 +96,7 @@ class DabblerFilterRail extends StatelessWidget {
   final VoidCallback? onTap;
 
   /// The accessible name of the rail as a button, already localised — `Filters`.
-  /// Used only when [onTap] is set; the package supplies no English default.
+  /// Used only when [onTap] is set. Null names it by the applied filters.
   final String? tapSemanticLabel;
 
   /// Finds the clear-all action in a test.
@@ -150,7 +153,9 @@ class DabblerFilterRail extends StatelessWidget {
     if (tap == null) return rail;
     return _TappableRail(
       onTap: tap,
-      semanticLabel: tapSemanticLabel,
+      semanticLabel:
+          tapSemanticLabel ??
+          items.map((DabblerFilterRailItem i) => i.label).join(', '),
       child: rail,
     );
   }
@@ -168,7 +173,7 @@ class _TappableRail extends StatefulWidget {
   });
 
   final VoidCallback onTap;
-  final String? semanticLabel;
+  final String semanticLabel;
   final Widget child;
 
   @override
@@ -188,19 +193,15 @@ class _TappableRailState extends State<_TappableRail> {
       child: FocusableActionDetector(
         mouseCursor: SystemMouseCursors.click,
         onShowFocusHighlight: (bool v) => setState(() => _focused = v),
-        actions: <Type, Action<Intent>>{
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (ActivateIntent intent) {
-              widget.onTap();
-              return null;
-            },
-          ),
-        },
+        actions: dabblerActivateActions(widget.onTap),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
+          // The tap is said above: twice makes a second node, with no name.
+          excludeFromSemantics: true,
           onTap: widget.onTap,
           child: DabblerFocusRing.visible(
             visible: _focused,
+            ownFocusOnly: true,
             enabled: true,
             borderRadius: DabblerRadius.pillAll,
             child: widget.child,
@@ -311,17 +312,24 @@ class _AppliedPill extends StatelessWidget {
                   item.removeSemanticLabel ??
                   DabblerChip.defaultRemoveLabelFor(item.label),
               onTap: item.onRemove,
-              excludeSemantics: true,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: item.onRemove,
-                child: Opacity(
-                  opacity: DabblerFilterRail.removeIconOpacity,
-                  child: DabblerIcon(
-                    DabblerChip.removeIconName,
-                    weight: DabblerIconWeight.bold,
-                    size: DabblerFilterRail.removeIconSize,
-                    color: colors.onBrand,
+              child: DabblerFocusSemantics(
+                child: ExcludeSemantics(
+                  child: DabblerTabStop(
+                    onTap: item.onRemove,
+                    borderRadius: DabblerRadius.pillAll,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: item.onRemove,
+                      child: Opacity(
+                        opacity: DabblerFilterRail.removeIconOpacity,
+                        child: DabblerIcon(
+                          DabblerChip.removeIconName,
+                          weight: DabblerIconWeight.bold,
+                          size: DabblerFilterRail.removeIconSize,
+                          color: colors.onBrand,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),

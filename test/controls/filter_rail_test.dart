@@ -170,7 +170,13 @@ void main() {
     );
     expect(
       tester.getSemantics(find.bySemanticsLabel('التصفية')),
-      matchesSemantics(label: 'التصفية', isButton: true, hasTapAction: true),
+      matchesSemantics(
+        label: 'التصفية',
+        isButton: true,
+        isFocusable: true,
+        hasTapAction: true,
+        hasFocusAction: true,
+      ),
     );
     await tester.tap(find.text('ضمن 5 كم'));
     expect(taps, 1);

@@ -149,6 +149,7 @@ class DabblerReviewCard extends StatelessWidget {
                     child: DabblerFocusSemantics(
                       child: ExcludeSemantics(
                         child: DabblerFocusRing(
+                          onActivate: r.onEdit,
                           borderRadius: DabblerRadius.smAll,
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,

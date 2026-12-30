@@ -406,16 +406,7 @@ class _PickerButtonState extends State<_PickerButton> {
             enabled: widget.enabled,
             mouseCursor: SystemMouseCursors.click,
             onShowFocusHighlight: _setFocused,
-            actions: <Type, Action<Intent>>{
-              // Enter and Space, which the source's `<button>` role gets from
-              // the user agent and Flutter does not.
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (ActivateIntent intent) {
-                  _activate();
-                  return null;
-                },
-              ),
-            },
+            actions: dabblerActivateActions(_activate),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: widget.enabled ? widget.onPressed : null,

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/activation.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/focus_semantics.dart';
 import '../interaction/press_scale.dart';
@@ -272,35 +273,30 @@ class _DabblerMessagingTapState extends State<DabblerMessagingTap> {
     if (widget.scale) {
       visual = DabblerPressScale(pressed: _pressed, child: visual);
     }
+    final Widget target = FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      onShowFocusHighlight: (bool v) => setState(() => _focused = v),
+      actions: dabblerActivateActions(() => widget.onTap!()),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        // The tap is said on the node with the name.
+        excludeFromSemantics: true,
+        onTap: widget.onTap,
+        onTapDown: (TapDownDetails _) => setState(() => _pressed = true),
+        onTapUp: (TapUpDetails _) => setState(() => _pressed = false),
+        onTapCancel: () => setState(() => _pressed = false),
+        child: visual,
+      ),
+    );
     return Semantics(
       button: true,
       toggled: widget.selected,
       label: widget.label,
       onTap: widget.onTap,
-      child: DabblerFocusSemantics(
-        child: ExcludeSemantics(
-          child: FocusableActionDetector(
-            mouseCursor: SystemMouseCursors.click,
-            onShowFocusHighlight: (bool v) => setState(() => _focused = v),
-            actions: <Type, Action<Intent>>{
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (ActivateIntent intent) {
-                  widget.onTap!();
-                  return null;
-                },
-              ),
-            },
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: widget.onTap,
-              onTapDown: (TapDownDetails _) => setState(() => _pressed = true),
-              onTapUp: (TapUpDetails _) => setState(() => _pressed = false),
-              onTapCancel: () => setState(() => _pressed = false),
-              child: visual,
-            ),
-          ),
-        ),
-      ),
+      // Without a label the content names it: a photo sent on its own.
+      child: widget.label == null
+          ? target
+          : DabblerFocusSemantics(child: ExcludeSemantics(child: target)),
     );
   }
 }

@@ -19,6 +19,8 @@ import '../feedback/spinner.dart';
 import '../foundations/icon.dart';
 import '../foundations/sport_icon.dart';
 import '../foundations/sports.dart';
+import '../interaction/tab_stop.dart';
+import '../layout/window_size.dart';
 import '../media/image.dart';
 import '../surfaces/avatar.dart';
 import '../tokens/dabbler_colors.dart';
@@ -531,64 +533,72 @@ class DabblerNotificationCard extends StatelessWidget {
     );
     return Semantics(
       container: true,
+      // A phone keeps its semantics as they are.
+      button: onOpen != null && !DabblerWindowSize.of(context).isPhone
+          ? true
+          : null,
       label: semanticLabel,
       customSemanticsActions: notice && onMenu != null
           ? <CustomSemanticsAction, VoidCallback>{
               CustomSemanticsAction(label: menuLabel): onMenu!,
             }
           : null,
-      child: GestureDetector(
-        key: const ValueKey<String>('notif-card-open'),
-        behavior: HitTestBehavior.opaque,
+      child: DabblerTabStop(
         onTap: onOpen,
-        onLongPress: notice ? onMenu : null,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: notice
-                ? (unread
-                      ? Color.lerp(
-                          colors.surfaceCard,
-                          colors.brandPrimary,
-                          noticeUnreadTint,
-                        )
-                      : colors.surfaceCard)
-                : unread
-                ? colors.surfaceCard
-                : null,
-            borderRadius: DabblerRadius.lgAll,
-            border: Border.all(
-              color: unread || notice
-                  ? colors.borderDefault
-                  : colors.bgTertiary,
-              width: DabblerSizing.borderDefault,
+        borderRadius: DabblerRadius.lgAll,
+        child: GestureDetector(
+          key: const ValueKey<String>('notif-card-open'),
+          behavior: HitTestBehavior.opaque,
+          onTap: onOpen,
+          onLongPress: notice ? onMenu : null,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: notice
+                  ? (unread
+                        ? Color.lerp(
+                            colors.surfaceCard,
+                            colors.brandPrimary,
+                            noticeUnreadTint,
+                          )
+                        : colors.surfaceCard)
+                  : unread
+                  ? colors.surfaceCard
+                  : null,
+              borderRadius: DabblerRadius.lgAll,
+              border: Border.all(
+                color: unread || notice
+                    ? colors.borderDefault
+                    : colors.bgTertiary,
+                width: DabblerSizing.borderDefault,
+              ),
             ),
-          ),
-          child: Padding(
-            // CSS border-box: the 1px border sits outside the 12 padding.
-            padding: EdgeInsets.symmetric(
-              vertical: padding + DabblerSizing.borderDefault,
-              horizontal: notice
-                  ? DabblerSpacing.space5
-                  : padding + DabblerSizing.borderDefault,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                openable,
-                const SizedBox(width: gap),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      for (int i = 0; i < blocks.length; i++) ...<Widget>[
-                        if (i > 0)
-                          SizedBox(height: notice ? noticeRowGap : rowGap),
-                        blocks[i],
+            child: Padding(
+              // CSS border-box: the 1px border sits outside the 12 padding.
+              padding: EdgeInsets.symmetric(
+                vertical: padding + DabblerSizing.borderDefault,
+                horizontal: notice
+                    ? DabblerSpacing.space5
+                    : padding + DabblerSizing.borderDefault,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  openable,
+                  const SizedBox(width: gap),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        for (int i = 0; i < blocks.length; i++) ...<Widget>[
+                          if (i > 0)
+                            SizedBox(height: notice ? noticeRowGap : rowGap),
+                          blocks[i],
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -896,17 +906,24 @@ class _People extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: p.onToggle,
-          child: Text(
-            DabblerType.toWesternDigits(p.toggleLabel),
-            key: const ValueKey<String>('notif-card-people-toggle'),
-            style: _s(
-              context,
-              DabblerType.captionNotif,
-              colors.brandPrimary,
-            ).copyWith(fontWeight: DabblerType.semibold),
+        Semantics(
+          button: p.onToggle != null,
+          child: DabblerTabStop(
+            onTap: p.onToggle,
+            borderRadius: DabblerRadius.smAll,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: p.onToggle,
+              child: Text(
+                DabblerType.toWesternDigits(p.toggleLabel),
+                key: const ValueKey<String>('notif-card-people-toggle'),
+                style: _s(
+                  context,
+                  DabblerType.captionNotif,
+                  colors.brandPrimary,
+                ).copyWith(fontWeight: DabblerType.semibold),
+              ),
+            ),
           ),
         ),
         if (p.open) ...<Widget>[

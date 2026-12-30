@@ -946,10 +946,13 @@ class _DabblerNavigationStatusState extends State<DabblerNavigationStatus> {
 
   // ── Targets ───────────────────────────────────────────────────────────────
 
-  Widget _interactive({required Widget child}) => DabblerFocusRing(
-    borderRadius: DabblerRadius.mdAll,
-    child: DabblerPressScale.gesture(child: child),
-  );
+  Widget _interactive({required VoidCallback? onTap, required Widget child}) =>
+      DabblerFocusRing(
+        enabled: onTap != null,
+        onActivate: onTap,
+        borderRadius: DabblerRadius.mdAll,
+        child: DabblerPressScale.gesture(child: child),
+      );
 
   /// The [DabblerToast] action's treatment: semibold `t-subheadline` in the
   /// surface's ink, `--space-2` inline padding, the touch-target minimum.
@@ -968,6 +971,7 @@ class _DabblerNavigationStatusState extends State<DabblerNavigationStatus> {
       child: DabblerFocusSemantics(
         child: ExcludeSemantics(
           child: _interactive(
+            onTap: onTap,
             child: GestureDetector(
               key: live ? DabblerNavigationStatus.actionTargetKey : null,
               behavior: HitTestBehavior.opaque,
@@ -1013,6 +1017,7 @@ class _DabblerNavigationStatusState extends State<DabblerNavigationStatus> {
       child: DabblerFocusSemantics(
         child: ExcludeSemantics(
           child: _interactive(
+            onTap: onTap,
             child: GestureDetector(
               key: live ? DabblerNavigationStatus.actionTargetKey : null,
               behavior: HitTestBehavior.opaque,
@@ -1062,6 +1067,7 @@ class _DabblerNavigationStatusState extends State<DabblerNavigationStatus> {
       child: DabblerFocusSemantics(
         child: ExcludeSemantics(
           child: _interactive(
+            onTap: onTap,
             child: GestureDetector(
               key: live ? DabblerNavigationStatus.dismissTargetKey : null,
               behavior: HitTestBehavior.opaque,

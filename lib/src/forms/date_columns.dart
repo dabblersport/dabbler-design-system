@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundations/text.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/press_scale.dart';
+import '../interaction/tab_stop.dart';
 import '../surfaces/surface.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -236,21 +238,28 @@ class _OptionTile extends StatelessWidget {
       selected: selected,
       label: label,
       onTap: onTap,
-      child: ExcludeSemantics(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: DabblerPressScale.gesture(
-            enabled: onTap != null,
-            child: selected
-                ? DabblerSurface(
-                    radius: DabblerRadius.sm,
-                    fill: colors.brandPrimary,
-                    borderWidth: 0,
-                    padding: _padding,
-                    child: content,
-                  )
-                : Padding(padding: _padding, child: content),
+      child: DabblerFocusSemantics(
+        enabled: onTap != null,
+        child: ExcludeSemantics(
+          child: DabblerTabStop(
+            onTap: onTap,
+            borderRadius: DabblerRadius.smAll,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: DabblerPressScale.gesture(
+                enabled: onTap != null,
+                child: selected
+                    ? DabblerSurface(
+                        radius: DabblerRadius.sm,
+                        fill: colors.brandPrimary,
+                        borderWidth: 0,
+                        padding: _padding,
+                        child: content,
+                      )
+                    : Padding(padding: _padding, child: content),
+              ),
+            ),
           ),
         ),
       ),

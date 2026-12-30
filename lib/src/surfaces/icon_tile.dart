@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/activation.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/focus_semantics.dart';
 import '../interaction/press_scale.dart';
@@ -335,16 +336,7 @@ class _DabblerIconTileState extends State<DabblerIconTile> {
           child: FocusableActionDetector(
             mouseCursor: SystemMouseCursors.click,
             onShowFocusHighlight: _setFocused,
-            actions: <Type, Action<Intent>>{
-              // Enter and Space, which the source's button role gets from the
-              // user agent and Flutter does not.
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (ActivateIntent intent) {
-                  widget.onTap?.call();
-                  return null;
-                },
-              ),
-            },
+            actions: dabblerActivateActions(() => widget.onTap?.call()),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: widget.onTap,

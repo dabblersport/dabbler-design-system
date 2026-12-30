@@ -205,6 +205,7 @@ class DabblerGameStatsCard extends StatelessWidget {
                       behavior: HitTestBehavior.opaque,
                       onTap: onOpen,
                       child: DabblerFocusRing(
+                        onActivate: onOpen,
                         borderRadius: DabblerRadius.mdAll,
                         child: DabblerPressScale.gesture(
                           child: Container(

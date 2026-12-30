@@ -666,6 +666,7 @@ class DabblerCardTicket extends StatelessWidget {
       label: action.label,
       onTap: action.onPressed,
       child: DabblerFocusRing(
+        onActivate: action.onPressed,
         borderRadius: DabblerRadius.pillAll,
         child: DabblerPressScale.gesture(
           child: GestureDetector(

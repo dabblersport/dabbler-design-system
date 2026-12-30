@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' show Colors;
 import 'package:flutter/widgets.dart';
 
+import '../interaction/activation.dart';
 import '../interaction/focus_semantics.dart';
 import '../foundations/icon.dart';
 import '../forms/input_row.dart' show DabblerChevron;
@@ -470,14 +471,7 @@ class _DabblerProfileRowState extends State<DabblerProfileRow> {
             child: FocusableActionDetector(
               mouseCursor: SystemMouseCursors.click,
               onShowFocusHighlight: (bool v) => setState(() => _focused = v),
-              actions: <Type, Action<Intent>>{
-                ActivateIntent: CallbackAction<ActivateIntent>(
-                  onInvoke: (ActivateIntent intent) {
-                    widget.onTap?.call();
-                    return null;
-                  },
-                ),
-              },
+              actions: dabblerActivateActions(() => widget.onTap?.call()),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: widget.onTap,
@@ -487,6 +481,7 @@ class _DabblerProfileRowState extends State<DabblerProfileRow> {
                 onTapCancel: () => setState(() => _pressed = false),
                 child: DabblerFocusRing.visible(
                   visible: _focused,
+                  ownFocusOnly: true,
                   enabled: true,
                   borderRadius: BorderRadius.circular(DabblerRadius.lg),
                   child: DabblerPressScale(

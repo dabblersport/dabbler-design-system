@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../interaction/focus_semantics.dart';
+import '../interaction/tab_stop.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_motion.dart';
@@ -78,7 +80,8 @@ class DabblerPageDots extends StatelessWidget {
   /// its 6px dots, as the frame draws them
   /// (`Auth and Onboarding.dc.html:77-81`). Default false keeps the 45px
   /// target. Use it where another control (a swipe, a Next button) already
-  /// carries the action and the dots only echo it. A static row
+  /// carries the action and the dots only echo it, so they are no Tab stops
+  /// either. A static row
   /// ([onSelected] null) is always compact.
   final bool compactHitArea;
 
@@ -140,26 +143,35 @@ class DabblerPageDots extends StatelessWidget {
           selected: i == index,
           label: labelOf(i, count),
           onTap: () => onSelected!(i),
-          child: ExcludeSemantics(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => onSelected!(i),
-              child: compactHitArea
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: DabblerSpacing.space1,
-                      ),
-                      child: dot(i),
-                    )
-                  : SizedBox(
-                      height: DabblerSizing.touchTargetMin,
-                      child: Padding(
+          child: DabblerFocusSemantics(
+            enabled: !compactHitArea,
+            child: ExcludeSemantics(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onSelected!(i),
+                child: compactHitArea
+                    ? Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: DabblerSpacing.space1,
                         ),
-                        child: Center(child: dot(i)),
+                        child: dot(i),
+                      )
+                    : SizedBox(
+                        height: DabblerSizing.touchTargetMin,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: DabblerSpacing.space1,
+                          ),
+                          child: Center(
+                            child: DabblerTabStop(
+                              onTap: () => onSelected!(i),
+                              borderRadius: DabblerRadius.pillAll,
+                              child: dot(i),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+              ),
             ),
           ),
         ),

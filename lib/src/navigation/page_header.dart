@@ -103,11 +103,14 @@ class DabblerPageHeaderButton extends StatelessWidget {
         label: semanticLabel,
         onTap: onPressed,
         child: DabblerFocusSemantics(
+          enabled: onPressed != null,
           child: ExcludeSemantics(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: onPressed,
               child: DabblerFocusRing(
+                enabled: onPressed != null,
+                onActivate: onPressed,
                 borderRadius: DabblerRadius.pillAll,
                 child: DabblerPressScale.gesture(
                   enabled: enabled,
@@ -311,11 +314,14 @@ class DabblerPageHeader extends StatelessWidget {
       label: locationSemanticLabel ?? locationLabel,
       onTap: onLocationPressed,
       child: DabblerFocusSemantics(
+        enabled: onLocationPressed != null,
         child: ExcludeSemantics(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: onLocationPressed,
             child: DabblerFocusRing(
+              enabled: onLocationPressed != null,
+              onActivate: onLocationPressed,
               borderRadius: DabblerRadius.smAll,
               child: DabblerPressScale.gesture(
                 enabled: onLocationPressed != null,
@@ -362,11 +368,14 @@ class DabblerPageHeader extends StatelessWidget {
         label: a.count > 0 ? '${a.semanticLabel}, ${a.count}' : a.semanticLabel,
         onTap: a.onPressed,
         child: DabblerFocusSemantics(
+          enabled: a.onPressed != null,
           child: ExcludeSemantics(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: a.onPressed,
               child: DabblerFocusRing(
+                enabled: a.onPressed != null,
+                onActivate: a.onPressed,
                 borderRadius: DabblerRadius.pillAll,
                 child: DabblerPressScale.gesture(
                   enabled: enabled,

@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/focus_semantics.dart';
+import '../interaction/tab_stop.dart';
 import '../surfaces/avatar.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -105,11 +107,17 @@ class DabblerCardActiveRoom extends StatelessWidget {
         button: true,
         label: label,
         onTap: onTap,
-        child: ExcludeSemantics(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: MouseRegion(cursor: SystemMouseCursors.click, child: p),
+        child: DabblerFocusSemantics(
+          child: ExcludeSemantics(
+            child: DabblerTabStop(
+              onTap: onTap,
+              borderRadius: DabblerRadius.pillAll,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onTap,
+                child: MouseRegion(cursor: SystemMouseCursors.click, child: p),
+              ),
+            ),
           ),
         ),
       );

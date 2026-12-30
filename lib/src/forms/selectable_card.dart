@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../interaction/activation.dart';
 import '../interaction/focus_semantics.dart';
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
@@ -295,14 +296,7 @@ class _DabblerSelectableCardState extends State<DabblerSelectableCard> {
                   ? SystemMouseCursors.click
                   : SystemMouseCursors.basic,
               onShowFocusHighlight: (bool v) => setState(() => _focused = v),
-              actions: <Type, Action<Intent>>{
-                ActivateIntent: CallbackAction<ActivateIntent>(
-                  onInvoke: (_) {
-                    _toggle();
-                    return null;
-                  },
-                ),
-              },
+              actions: dabblerActivateActions(_toggle),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: _enabled ? _toggle : null,
