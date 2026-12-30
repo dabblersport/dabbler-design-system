@@ -37,7 +37,12 @@ import '../tokens/dabbler_type.dart';
 /// [day] is 1-31, [month] is 1-12 and [year] a calendar year; any may be null
 /// until chosen. The columns hold no state and never reconcile an impossible
 /// date (31 February): that is the caller's, which owns the rule for the
-/// field. Years run from [lastYear] down to [firstYear], newest first
+/// field. With [firstDate] and [lastDate] the columns leave out what the other
+/// choices rule out: months outside the limits in a limit's year, days outside
+/// them in a limit's month, and days the chosen month does not have. A choice
+/// that stops being offered is the caller's to clear, with [offers].
+///
+/// Years run from [lastYear] down to [firstYear], newest first
 /// (`:1815-1816`).
 ///
 /// ## Layout
@@ -71,6 +76,8 @@ class DabblerDateColumns extends StatelessWidget {
     required this.monthNames,
     required this.firstYear,
     required this.lastYear,
+    this.firstDate,
+    this.lastDate,
     this.day,
     this.month,
     this.year,
@@ -97,6 +104,14 @@ class DabblerDateColumns extends StatelessWidget {
 
   /// The latest year offered.
   final int lastYear;
+
+  /// The earliest date that may be composed, inclusive. Null for no limit
+  /// beyond [firstYear].
+  final DateTime? firstDate;
+
+  /// The latest date that may be composed, inclusive. Null for no limit beyond
+  /// [lastYear].
+  final DateTime? lastDate;
 
   /// The chosen day, 1-31.
   final int? day;
@@ -128,13 +143,51 @@ class DabblerDateColumns extends StatelessWidget {
   /// The flex of the day, month and year columns, `1 : 1.4 : 1.2`.
   static const List<double> columnFlex = <double>[1, 1.4, 1.2];
 
+  /// Whether [month], and [day] within it, can still be part of a date between
+  /// [first] and [last] given the parts chosen so far; a null part is open.
+  static bool offers({
+    required DateTime first,
+    required DateTime last,
+    int? day,
+    int? month,
+    int? year,
+  }) {
+    if (month == null) return true;
+    if (day != null) {
+      // A leap year stands in until the year is chosen, so 29 February stays.
+      final int length = DateTime(year ?? _leapYear, month + 1, 0).day;
+      if (day > length) return false;
+    }
+    if (year == null) return true;
+    final DateTime earliest = DateTime(year, month, day ?? 1);
+    final DateTime latest = day == null
+        ? DateTime(year, month + 1, 0)
+        : earliest;
+    return !latest.isBefore(DateTime(first.year, first.month, first.day)) &&
+        !earliest.isAfter(last);
+  }
+
+  static const int _leapYear = 2000;
+
+  bool _offers({int? day, int? month}) =>
+      (firstDate == null && lastDate == null) ||
+      offers(
+        first: firstDate ?? DateTime(firstYear),
+        last: lastDate ?? DateTime(lastYear, monthCount, maxDays),
+        day: day,
+        month: month,
+        year: year,
+      );
+
   @override
   Widget build(BuildContext context) {
     final List<_Option> days = <_Option>[
-      for (int d = 1; d <= maxDays; d++) _Option(d, '$d'),
+      for (int d = 1; d <= maxDays; d++)
+        if (_offers(day: d, month: month)) _Option(d, '$d'),
     ];
     final List<_Option> months = <_Option>[
-      for (int m = 1; m <= monthCount; m++) _Option(m, monthNames[m - 1]),
+      for (int m = 1; m <= monthCount; m++)
+        if (_offers(month: m)) _Option(m, monthNames[m - 1]),
     ];
     final List<_Option> years = <_Option>[
       for (int y = lastYear; y >= firstYear; y--) _Option(y, '$y'),

@@ -38,6 +38,8 @@ Widget _columns({
   int? day,
   int? month,
   int? year,
+  DateTime? first,
+  DateTime? last,
   ValueChanged<int>? onDay,
   ValueChanged<int>? onMonth,
   ValueChanged<int>? onYear,
@@ -49,6 +51,8 @@ Widget _columns({
   monthNames: months,
   firstYear: 1950,
   lastYear: 2010,
+  firstDate: first,
+  lastDate: last,
   day: day,
   month: month,
   year: year,
@@ -125,6 +129,85 @@ void main() {
         ),
       );
       handle.dispose();
+    });
+
+    group('limits', () {
+      final DateTime first = DateTime(1950, 11, 28);
+      final DateTime last = DateTime(2010, 2, 14);
+
+      /// Every option of the day and the month column.
+      Future<(List<String>, List<String>)> offered(
+        WidgetTester tester, {
+        int? month,
+        int? year,
+        bool limited = true,
+      }) async {
+        await tester.pumpWidget(
+          host(
+            _columns(
+              month: month,
+              year: year,
+              first: limited ? first : null,
+              last: limited ? last : null,
+            ),
+          ),
+        );
+        List<String> column(int i) {
+          final ListView list = tester.widget(find.byType(ListView).at(i));
+          final SliverChildBuilderDelegate d =
+              list.childrenDelegate as SliverChildBuilderDelegate;
+          final BuildContext context = tester.element(
+            find.byType(ListView).at(i),
+          );
+          return <String>[
+            for (int k = 0; k < d.estimatedChildCount!; k += 2)
+              // ignore: avoid_dynamic_calls
+              (d.builder(context, k)! as dynamic).label as String,
+          ];
+        }
+
+        return (column(0), column(1));
+      }
+
+      testWidgets('without limits every day and month is offered', (
+        WidgetTester tester,
+      ) async {
+        final (List<String> d, List<String> m) = await offered(
+          tester,
+          month: 2,
+          year: 2010,
+          limited: false,
+        );
+        expect(d, hasLength(31));
+        expect(m, _en);
+      });
+
+      testWidgets('nothing past the last date', (WidgetTester tester) async {
+        final (List<String> d, List<String> m) = await offered(
+          tester,
+          month: 2,
+          year: 2010,
+        );
+        expect(d.last, '14');
+        expect(m, <String>['January', 'February']);
+      });
+
+      testWidgets('nothing before the first date', (WidgetTester tester) async {
+        final (List<String> d, List<String> m) = await offered(
+          tester,
+          month: 11,
+          year: 1950,
+        );
+        expect(d, <String>['28', '29', '30']);
+        expect(m, <String>['November', 'December']);
+      });
+
+      testWidgets('only days the month has', (WidgetTester tester) async {
+        expect((await offered(tester, month: 2, year: 2001)).$1.last, '28');
+        expect((await offered(tester, month: 2, year: 2004)).$1.last, '29');
+        expect((await offered(tester, month: 2)).$1.last, '29');
+        expect((await offered(tester, year: 2010)).$1.last, '31');
+      });
     });
 
     for (final TextDirection dir in TextDirection.values) {
