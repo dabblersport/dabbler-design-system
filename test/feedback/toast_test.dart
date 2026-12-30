@@ -574,6 +574,43 @@ void main() {
       await tester.pumpWidget(_host(const SizedBox.shrink()));
     });
 
+    testWidgets('with an action the default is 8000ms (KAN-1142)', (
+      WidgetTester tester,
+    ) async {
+      final DabblerToastAction action = DabblerToastAction(
+        label: 'retry',
+        onPressed: () {},
+      );
+      int dismissals = 0;
+      await tester.pumpWidget(
+        _host(
+          DabblerToast(
+            message: 'offline',
+            action: action,
+            onDismiss: () => dismissals++,
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 7900));
+      expect(dismissals, 0);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(dismissals, 1);
+      expect(
+        DabblerToastSpec(message: 'offline', action: action).duration,
+        DabblerToastSpec.actionDuration,
+      );
+      expect(
+        DabblerToastSpec(
+          message: 'offline',
+          action: action,
+          duration: DabblerToastSpec.sticky,
+        ).duration,
+        DabblerToastSpec.sticky,
+      );
+
+      await tester.pumpWidget(_host(const SizedBox.shrink()));
+    });
+
     testWidgets('a duration of zero is sticky — it never fires', (
       WidgetTester tester,
     ) async {
@@ -665,7 +702,7 @@ void main() {
 
       node.unfocus();
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 4100));
+      await tester.pump(const Duration(milliseconds: 8100));
       expect(dismissals, 1);
 
       await tester.pumpWidget(_host(const SizedBox.shrink()));

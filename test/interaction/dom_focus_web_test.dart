@@ -63,6 +63,8 @@ void main() {
     nothing = false;
     await open();
     expect(heard, <String>['focus']);
-    expect(moved, 1);
+    // The app has the control already, and its ring stays (KAN-1142): a key
+    // closed the page over the control, and the engine focused it again.
+    expect(moved, 2);
   });
 }

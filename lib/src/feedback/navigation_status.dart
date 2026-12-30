@@ -186,7 +186,8 @@ final class DabblerNavigationStatusFeedback
 /// ends, while the close still plays:
 ///
 /// * [DabblerNavigationStatusEndReason.timeout] — a message's duration ran
-///   out (toast 4000ms by default, banner sticky; hover and focus pause it);
+///   out (toast 4000ms by default, 8000ms with an action, banner sticky; hover
+///   and focus pause it);
 /// * [DabblerNavigationStatusEndReason.dismissed] — the banner's dismiss;
 /// * [DabblerNavigationStatusEndReason.action] — the message's action, or an
 ///   activity's (*Cancel*), after its `onPressed` ran;
@@ -519,7 +520,9 @@ class _DabblerNavigationStatusState extends State<DabblerNavigationStatus> {
     // `duration` default: 4000 toast, 0 (sticky) banner.
     return shown.banner
         ? DabblerToastSpec.sticky
-        : DabblerToastSpec.defaultDuration;
+        : shown.data.action == null
+        ? DabblerToastSpec.defaultDuration
+        : DabblerToastSpec.actionDuration;
   }
 
   /// Starts, or restarts, the dismissal timer — a sticky or paused message

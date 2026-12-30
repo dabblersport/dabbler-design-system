@@ -287,6 +287,21 @@ void main() {
       );
     });
 
+    testWidgets('the picker button takes localised words (KAN-1142)', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(const DabblerTimeField(openLabel: 'افتح الاختيار')),
+      );
+      expect(find.bySemanticsLabel('افتح الاختيار'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          DabblerPickerFieldShell.defaultOpenSemanticsLabel,
+        ),
+        findsNothing,
+      );
+    });
+
     testWidgets('the default placeholder is H:MM AM', (
       WidgetTester tester,
     ) async {

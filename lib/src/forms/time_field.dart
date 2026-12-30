@@ -168,6 +168,7 @@ class DabblerTimeField extends StatefulWidget {
     this.focusNode,
     this.invalidText = defaultInvalidText,
     this.borderOutside = false,
+    this.openLabel = DabblerPickerFieldShell.defaultOpenSemanticsLabel,
   });
 
   /// The default [invalidText]. English; callers override it.
@@ -214,6 +215,10 @@ class DabblerTimeField extends StatefulWidget {
 
   /// Fired by the trailing button. The picker surface is the caller's.
   final VoidCallback? onOpenPicker;
+
+  /// The trailing button's accessible name while closed. Pass the localised
+  /// words, as [DabblerPickerField.openLabel].
+  final String openLabel;
 
   /// An external focus node.
   final FocusNode? focusNode;
@@ -342,6 +347,7 @@ class _DabblerTimeFieldState extends State<DabblerTimeField> {
       enabled: widget.enabled,
       open: widget.open,
       onOpenPressed: widget.onOpenPicker,
+      openPickerSemanticsLabel: widget.openLabel,
       onCommit: _commit,
       focusNode: widget.focusNode,
     );

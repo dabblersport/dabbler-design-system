@@ -102,15 +102,21 @@ class DabblerToastSpec {
     this.id,
     this.tone = DabblerToastTone.neutral,
     this.action,
-    this.duration = defaultDuration,
+    Duration? duration,
     this.icon,
     this.gutter,
     this.bottom,
     this.drawnSize = false,
-  });
+  }) : duration =
+           duration ?? (action == null ? defaultDuration : actionDuration);
 
   /// `duration` default `4000`ms (`Toast.prompt.md` props table).
   static const Duration defaultDuration = Duration(milliseconds: 4000);
+
+  /// The default of a toast with an [action]. The source gives it no time of its
+  /// own, and 4000ms is short to read a message, reach its button and press it
+  /// (KAN-1142).
+  static const Duration actionDuration = Duration(milliseconds: 8000);
 
   /// `0` = sticky (`Toast.d.ts`: *"ms before auto-dismiss. Default 4000.
   /// `0` = sticky."*). [Duration.zero] is the Dart spelling of that `0`.
@@ -132,7 +138,8 @@ class DabblerToastSpec {
   /// The trailing action — *"reporting a recoverable failure with a retry"*.
   final DabblerToastAction? action;
 
-  /// Time before auto-dismiss. [Duration.zero] ([sticky]) never auto-dismisses.
+  /// Time before auto-dismiss: [defaultDuration], or [actionDuration] with an
+  /// [action], unless given. [Duration.zero] ([sticky]) never auto-dismisses.
   final Duration duration;
 
   /// The leading glyph, in an 18×18 ([DabblerSizing.iconSm]) slot — the
@@ -611,10 +618,14 @@ class DabblerToast extends StatefulWidget {
     required this.message,
     this.tone = DabblerToastTone.neutral,
     this.action,
-    this.duration = DabblerToastSpec.defaultDuration,
+    Duration? duration,
     this.icon,
     this.onDismiss,
-  });
+  }) : duration =
+           duration ??
+           (action == null
+               ? DabblerToastSpec.defaultDuration
+               : DabblerToastSpec.actionDuration);
 
   /// Creates one presentational toast from a [DabblerToastSpec].
   DabblerToast.fromSpec(DabblerToastSpec spec, {super.key, this.onDismiss})

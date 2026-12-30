@@ -247,6 +247,7 @@ class DabblerDateField extends StatefulWidget {
     this.onOpenPicker,
     this.focusNode,
     this.borderOutside = false,
+    this.openLabel = DabblerPickerFieldShell.defaultOpenSemanticsLabel,
   }) : range = false,
        span = DabblerDateSpan.empty,
        onSpanChanged = null;
@@ -272,6 +273,7 @@ class DabblerDateField extends StatefulWidget {
     this.onOpenPicker,
     this.focusNode,
     this.borderOutside = false,
+    this.openLabel = DabblerPickerFieldShell.defaultOpenSemanticsLabel,
   }) : range = true,
        value = null,
        onChanged = null;
@@ -329,6 +331,10 @@ class DabblerDateField extends StatefulWidget {
 
   /// Fired by the trailing button. The picker surface is the caller's.
   final VoidCallback? onOpenPicker;
+
+  /// The trailing button's accessible name while closed. Pass the localised
+  /// words, as [DabblerPickerField.openLabel].
+  final String openLabel;
 
   /// An external focus node.
   final FocusNode? focusNode;
@@ -448,6 +454,7 @@ class _DabblerDateFieldState extends State<DabblerDateField> {
       enabled: widget.enabled,
       open: widget.open,
       onOpenPressed: widget.onOpenPicker,
+      openPickerSemanticsLabel: widget.openLabel,
       onCommit: _commit,
       focusNode: widget.focusNode,
     );

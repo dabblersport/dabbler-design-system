@@ -301,6 +301,21 @@ void main() {
       );
     });
 
+    testWidgets('the picker button takes localised words (KAN-1142)', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(const DabblerDateField(openLabel: 'افتح الاختيار')),
+      );
+      expect(find.bySemanticsLabel('افتح الاختيار'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          DabblerPickerFieldShell.defaultOpenSemanticsLabel,
+        ),
+        findsNothing,
+      );
+    });
+
     testWidgets('errorText drives the error border', (
       WidgetTester tester,
     ) async {

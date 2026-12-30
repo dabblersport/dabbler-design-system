@@ -71,7 +71,8 @@ class DabblerNavigationFeedbackData {
 
   /// Time held expanded before it contracts by itself. Null takes the
   /// presentation's default — [DabblerToastSpec.defaultDuration] (4000ms)
-  /// for a toast, sticky for a banner. [Duration.zero] is sticky.
+  /// for a toast, [DabblerToastSpec.actionDuration] (8000ms) with an [action],
+  /// sticky for a banner. [Duration.zero] is sticky.
   final Duration? duration;
 
   /// `role="alert"` for error and warning banners — interrupting is correct

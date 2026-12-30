@@ -49,7 +49,10 @@ _Element? get _focused {
 ///
 /// The app isn't told of the control a freshly loaded site starts on, so that
 /// the first Tab still goes to the top of the page: see [pressDomFocus].
-/// [onKeyboardMoved] is called when a key opened what now has the focus.
+/// [onKeyboardMoved] is called when a key brought the browser's focus to a
+/// control, also one the app has focused already: closing a page with a key puts
+/// both back on the control that opened it, and the browser's part hid its ring
+/// (KAN-1142).
 void listenToDom({
   required void Function() onPointerDown,
   required void Function() onMouseDown,
@@ -67,9 +70,9 @@ void listenToDom({
     // The app's own focus settles first.
     Timer.run(() {
       final _Element? element = _focused;
-      if (element == null || !nothingFocused()) return;
+      if (element == null) return;
       if (_keyLast!) onKeyboardMoved();
-      element.dispatchEvent(_Event('focus'));
+      if (nothingFocused()) element.dispatchEvent(_Event('focus'));
     });
   }
 
