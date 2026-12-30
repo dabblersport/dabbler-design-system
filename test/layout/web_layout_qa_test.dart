@@ -7,6 +7,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -242,5 +243,123 @@ void main() {
     await t.pumpAndSettle();
     expect(focused('One'), isTrue);
     handle.dispose();
+  });
+
+  // Each of these painted the ring while the browser's focus stayed behind.
+  final Map<String, Widget Function()> pressables = <String, Widget Function()>{
+    'page header action': () => DabblerPageHeader(
+      title: 'Play',
+      actions: <DabblerPageHeaderAction>[
+        DabblerPageHeaderAction(
+          icon: 'heart',
+          semanticLabel: 'It',
+          onPressed: () {},
+        ),
+      ],
+    ),
+    'round icon button': () => DabblerRoundIconButton(
+      icon: 'heart',
+      semanticLabel: 'It',
+      onPressed: () {},
+    ),
+    'on-colour icon button': () => DabblerOnColorIconButton(
+      icon: 'heart',
+      semanticLabel: 'It',
+      onPressed: () {},
+    ),
+    'favourite button': () => DabblerFavouriteButton(
+      selected: false,
+      semanticLabel: 'It',
+      onPressed: () {},
+    ),
+    'text link': () => DabblerTextLink(label: 'It', onPressed: () {}),
+    'row action': () => DabblerRowAction(label: 'It', onPressed: () {}),
+    'icon tile': () =>
+        DabblerIconTile.named('heart', semanticLabel: 'It', onTap: () {}),
+    'stat tile': () => DabblerStatGrid(
+      children: <DabblerStatTile>[
+        DabblerStatTile(
+          value: '1',
+          label: 'One',
+          semanticLabel: 'It',
+          onTap: () {},
+        ),
+      ],
+    ),
+    'feed action': () =>
+        DabblerFeedAction(icon: 'heart', semanticLabel: 'It', onTap: () {}),
+  };
+  for (final MapEntry<String, Widget Function()> e in pressables.entries) {
+    testWidgets('Tab puts the browser on a ${e.key} too', (
+      WidgetTester t,
+    ) async {
+      final SemanticsHandle handle = t.ensureSemantics();
+      await _pump(t, _wide, e.value());
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.pumpAndSettle();
+      expect(
+        t
+            .getSemantics(find.bySemanticsLabel('It'))
+            .getSemanticsData()
+            .flagsCollection
+            .isFocused,
+        Tristate.isTrue,
+      );
+      handle.dispose();
+    });
+  }
+
+  testWidgets('a row shows no ring while an action inside it has one', (
+    WidgetTester t,
+  ) async {
+    Widget row() => DabblerFeedTappable(
+      onTap: () {},
+      child: DabblerFeedAction(
+        icon: 'heart',
+        semanticLabel: 'Like',
+        onTap: () {},
+      ),
+    );
+    List<bool> rings() => <bool>[
+      for (final DabblerFocusRing r in t.widgetList<DabblerFocusRing>(
+        find.byType(DabblerFocusRing),
+      ))
+        r.visible,
+    ];
+    await _pump(t, _wide, row());
+    await t.sendKeyEvent(LogicalKeyboardKey.tab);
+    await t.pumpAndSettle();
+    expect(rings(), <bool>[true, false]);
+    await t.sendKeyEvent(LogicalKeyboardKey.tab);
+    await t.pumpAndSettle();
+    expect(rings(), <bool>[false, true]);
+  });
+
+  testWidgets('a detail title is whole off a phone, two lines on one', (
+    WidgetTester t,
+  ) async {
+    const String title =
+        'Dubai Football, the Wednesday Evening Kickabout for everybody who '
+        'likes to play late in the week and wants a very long title';
+    bool cut() => t
+        .renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.text(title),
+            matching: find.byType(RichText),
+          ),
+        )
+        .didExceedMaxLines;
+    for (final (Size size, bool expected) in <(Size, bool)>[
+      (_phone, true),
+      (const Size(600, 900), false),
+      (_wide, false),
+    ]) {
+      await _pump(
+        t,
+        size,
+        const SizedBox(width: 380, child: DabblerDetailHeader(title: title)),
+      );
+      expect(cut(), expected, reason: '$size');
+    }
   });
 }

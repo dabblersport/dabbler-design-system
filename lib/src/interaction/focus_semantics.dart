@@ -14,7 +14,14 @@ import '../layout/window_size.dart';
 /// A phone keeps its semantics as they are.
 class DabblerFocusSemantics extends StatefulWidget {
   /// Creates it.
-  const DabblerFocusSemantics({super.key, required this.child});
+  const DabblerFocusSemantics({
+    super.key,
+    this.enabled = true,
+    required this.child,
+  });
+
+  /// Whether the control can take focus. Off for a disabled one.
+  final bool enabled;
 
   /// The excluded content, with one focusable node in it.
   final Widget child;
@@ -43,7 +50,7 @@ class _DabblerFocusSemanticsState extends State<DabblerFocusSemantics> {
 
   @override
   Widget build(BuildContext context) {
-    final bool on = !DabblerWindowSize.of(context).isPhone;
+    final bool on = widget.enabled && !DabblerWindowSize.of(context).isPhone;
     return Focus(
       focusNode: _node,
       includeSemantics: false,

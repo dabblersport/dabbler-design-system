@@ -14,6 +14,8 @@ import 'package:flutter/widgets.dart';
 import '../foundations/icon.dart';
 import '../interaction/expanded_hit_area.dart';
 import '../interaction/focus_ring.dart';
+import '../interaction/focus_semantics.dart';
+import '../layout/window_size.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_home_frame.dart';
@@ -83,10 +85,17 @@ class _DabblerFeedTappableState extends State<DabblerFeedTappable> {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         onLongPress: widget.onLongPress,
-        child: DabblerFocusRing.visible(
-          visible: _focused,
-          borderRadius: widget.borderRadius,
-          child: widget.child,
+        child: Builder(
+          builder: (BuildContext context) => DabblerFocusRing.visible(
+            // One ring at a time: a row has none while the keyboard is on an
+            // action inside it. A phone keeps its ring as it is.
+            visible:
+                _focused &&
+                (DabblerWindowSize.of(context).isPhone ||
+                    Focus.of(context).hasPrimaryFocus),
+            borderRadius: widget.borderRadius,
+            child: widget.child,
+          ),
         ),
       ),
     );
@@ -97,7 +106,7 @@ class _DabblerFeedTappableState extends State<DabblerFeedTappable> {
       onTap: onTap,
       onLongPress: widget.onLongPress,
       child: widget.excludeChildSemantics
-          ? ExcludeSemantics(child: body)
+          ? DabblerFocusSemantics(child: ExcludeSemantics(child: body))
           : body,
     );
   }

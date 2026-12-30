@@ -8,6 +8,7 @@ import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
 import 'detail_page.dart';
+import 'window_size.dart';
 
 /// The decorative tile a [DabblerDetailHeader] can be painted in instead of a
 /// section theme — the meetup frame's amber band (`Details.dc.html:218`,
@@ -95,7 +96,8 @@ class DabblerDetailHeader extends StatelessWidget {
     this.tile,
   });
 
-  /// The title, in the display face. Up to two lines.
+  /// The title, in the display face. Up to two lines on a phone, whole on a
+  /// medium or wide window.
   final String title;
 
   /// The inline-start button — back.
@@ -195,6 +197,7 @@ class DabblerDetailHeader extends StatelessWidget {
         ? null
         : this.place;
     final double top = MediaQuery.paddingOf(context).top;
+    final bool phone = DabblerWindowSize.of(context).isPhone;
     // On the amber band the ink is `--on-amber` (#141414 in both modes), not
     // the page ink, which turns cream in dark.
     final Color on = tileTone == null
@@ -254,8 +257,8 @@ class DabblerDetailHeader extends StatelessWidget {
           text: title,
           child: Text(
             title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+            maxLines: phone ? 2 : null,
+            overflow: phone ? TextOverflow.ellipsis : null,
             style: DabblerType.largeTitle
                 .resolveForDirection(direction)
                 .copyWith(color: on),

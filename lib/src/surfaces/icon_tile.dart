@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/press_scale.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -329,27 +330,29 @@ class _DabblerIconTileState extends State<DabblerIconTile> {
       button: true,
       label: widget.semanticLabel,
       onTap: widget.onTap,
-      child: ExcludeSemantics(
-        child: FocusableActionDetector(
-          mouseCursor: SystemMouseCursors.click,
-          onShowFocusHighlight: _setFocused,
-          actions: <Type, Action<Intent>>{
-            // Enter and Space, which the source's button role gets from the
-            // user agent and Flutter does not.
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (ActivateIntent intent) {
-                widget.onTap?.call();
-                return null;
-              },
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: FocusableActionDetector(
+            mouseCursor: SystemMouseCursors.click,
+            onShowFocusHighlight: _setFocused,
+            actions: <Type, Action<Intent>>{
+              // Enter and Space, which the source's button role gets from the
+              // user agent and Flutter does not.
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (ActivateIntent intent) {
+                  widget.onTap?.call();
+                  return null;
+                },
+              ),
+            },
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onTap,
+              onTapDown: (TapDownDetails _) => _setPressed(true),
+              onTapUp: (TapUpDetails _) => _setPressed(false),
+              onTapCancel: () => _setPressed(false),
+              child: interactive,
             ),
-          },
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.onTap,
-            onTapDown: (TapDownDetails _) => _setPressed(true),
-            onTapUp: (TapUpDetails _) => _setPressed(false),
-            onTapCancel: () => _setPressed(false),
-            child: interactive,
           ),
         ),
       ),

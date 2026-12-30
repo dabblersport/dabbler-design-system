@@ -116,6 +116,8 @@ void main() {
           hasToggledState: true,
           isToggled: true,
           hasTapAction: true,
+          isFocusable: true,
+          hasFocusAction: true,
         ),
       );
       expect(

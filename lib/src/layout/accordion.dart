@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
+import '../interaction/focus_semantics.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_motion.dart';
@@ -210,51 +211,53 @@ class _DabblerAccordionItemView extends StatelessWidget {
       expanded: open,
       label: item.title,
       onTap: onToggle,
-      child: ExcludeSemantics(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onToggle,
-          child: DabblerFocusRing(
-            borderRadius: DabblerRadius.smAll,
-            child: Container(
-              constraints: const BoxConstraints(
-                minHeight: DabblerSizing.touchTargetMin,
-              ),
-              alignment: AlignmentDirectional.centerStart,
-              child: Row(
-                // `gap: var(--space-3)` (`Accordion.jsx:104`).
-                spacing: DabblerSpacing.space3,
-                children: <Widget>[
-                  if (item.icon != null)
-                    DabblerIcon(
-                      item.icon!,
-                      size: DabblerSizing.iconMd,
-                      color: colors.brandPrimary,
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onToggle,
+            child: DabblerFocusRing(
+              borderRadius: DabblerRadius.smAll,
+              child: Container(
+                constraints: const BoxConstraints(
+                  minHeight: DabblerSizing.touchTargetMin,
+                ),
+                alignment: AlignmentDirectional.centerStart,
+                child: Row(
+                  // `gap: var(--space-3)` (`Accordion.jsx:104`).
+                  spacing: DabblerSpacing.space3,
+                  children: <Widget>[
+                    if (item.icon != null)
+                      DabblerIcon(
+                        item.icon!,
+                        size: DabblerSizing.iconMd,
+                        color: colors.brandPrimary,
+                      ),
+                    Expanded(
+                      child: Text(
+                        item.title,
+                        style: DabblerType.headline
+                            .resolveForDirection(direction)
+                            .copyWith(color: colors.textPrimary),
+                      ),
                     ),
-                  Expanded(
-                    child: Text(
-                      item.title,
-                      style: DabblerType.headline
-                          .resolveForDirection(direction)
-                          .copyWith(color: colors.textPrimary),
+                    // `transform: rotate(180deg)` on open (`Accordion.jsx:114`).
+                    AnimatedRotation(
+                      turns: open ? 0.5 : 0,
+                      duration: DabblerMotion.reduceMotion(context)
+                          ? Duration.zero
+                          : DabblerMotion.base,
+                      curve: DabblerMotion.easeOut,
+                      child: DabblerIcon(
+                        // The down chevron: `arrow-down` draws a shafted arrow
+                        // in iconsax_flutter 1.0.1 (see `DabblerIconMirror`).
+                        'arrow-down-1',
+                        size: DabblerSizing.iconSm,
+                        color: colors.textSecondary,
+                      ),
                     ),
-                  ),
-                  // `transform: rotate(180deg)` on open (`Accordion.jsx:114`).
-                  AnimatedRotation(
-                    turns: open ? 0.5 : 0,
-                    duration: DabblerMotion.reduceMotion(context)
-                        ? Duration.zero
-                        : DabblerMotion.base,
-                    curve: DabblerMotion.easeOut,
-                    child: DabblerIcon(
-                      // The down chevron: `arrow-down` draws a shafted arrow
-                      // in iconsax_flutter 1.0.1 (see `DabblerIconMirror`).
-                      'arrow-down-1',
-                      size: DabblerSizing.iconSm,
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

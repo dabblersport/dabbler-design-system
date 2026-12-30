@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../foundations/icon.dart';
 import '../interaction/expanded_hit_area.dart';
 import '../interaction/focus_ring.dart';
+import '../interaction/focus_semantics.dart';
 import '../surfaces/surface.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -139,34 +140,38 @@ class DabblerFavouriteButton extends StatelessWidget {
         enabled: enabled,
         toggled: selected,
         label: semanticLabel,
-        excludeSemantics: true,
         onTap: onPressed,
-        child: Actions(
-          actions: <Type, Action<Intent>>{
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (ActivateIntent _) {
-                onPressed?.call();
-                return null;
+        child: DabblerFocusSemantics(
+          enabled: enabled,
+          child: ExcludeSemantics(
+            child: Actions(
+              actions: <Type, Action<Intent>>{
+                ActivateIntent: CallbackAction<ActivateIntent>(
+                  onInvoke: (ActivateIntent _) {
+                    onPressed?.call();
+                    return null;
+                  },
+                ),
               },
-            ),
-          },
-          child: MouseRegion(
-            cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onPressed,
-              child: Center(
-                widthFactor: 1,
-                heightFactor: 1,
-                child: DabblerFocusRing(
-                  borderRadius: plain
-                      ? DabblerRadius.pillAll
-                      : BorderRadius.circular(radius),
-                  enabled: enabled,
-                  canRequestFocus: enabled,
-                  focusNode: focusNode,
-                  autofocus: autofocus,
-                  child: well,
+              child: MouseRegion(
+                cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onPressed,
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: DabblerFocusRing(
+                      borderRadius: plain
+                          ? DabblerRadius.pillAll
+                          : BorderRadius.circular(radius),
+                      enabled: enabled,
+                      canRequestFocus: enabled,
+                      focusNode: focusNode,
+                      autofocus: autofocus,
+                      child: well,
+                    ),
+                  ),
                 ),
               ),
             ),

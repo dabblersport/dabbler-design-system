@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../foundations/icon.dart';
 import '../interaction/expanded_hit_area.dart';
 import '../interaction/focus_ring.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/press_scale.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -144,30 +145,34 @@ class DabblerRoundIconButton extends StatelessWidget {
       button: true,
       enabled: enabled,
       label: semanticLabel,
-      excludeSemantics: true,
       onTap: onPressed,
-      child: Actions(
-        actions: <Type, Action<Intent>>{
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (ActivateIntent _) {
-              onPressed?.call();
-              return null;
+      child: DabblerFocusSemantics(
+        enabled: enabled,
+        child: ExcludeSemantics(
+          child: Actions(
+            actions: <Type, Action<Intent>>{
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (ActivateIntent _) {
+                  onPressed?.call();
+                  return null;
+                },
+              ),
             },
-          ),
-        },
-        child: DabblerFocusRing(
-          borderRadius: DabblerRadius.pillAll,
-          enabled: enabled,
-          canRequestFocus: enabled,
-          child: MouseRegion(
-            cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onPressed,
-              child: DabblerPressScale.gesture(
-                child: SizedBox.square(
-                  dimension: borderOutside ? side : target,
-                  child: Center(child: disc),
+            child: DabblerFocusRing(
+              borderRadius: DabblerRadius.pillAll,
+              enabled: enabled,
+              canRequestFocus: enabled,
+              child: MouseRegion(
+                cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onPressed,
+                  child: DabblerPressScale.gesture(
+                    child: SizedBox.square(
+                      dimension: borderOutside ? side : target,
+                      child: Center(child: disc),
+                    ),
+                  ),
                 ),
               ),
             ),

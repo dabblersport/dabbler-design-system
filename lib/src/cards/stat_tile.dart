@@ -4,6 +4,7 @@ import '../foundations/icon.dart';
 import '../foundations/sport_accent.dart';
 import '../forms/input_row.dart' show DabblerChevron;
 import '../interaction/focus_ring.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/press_scale.dart';
 import '../layout/window_size.dart';
 import '../tokens/dabbler_colors.dart';
@@ -688,32 +689,34 @@ class _DabblerStatTileState extends State<DabblerStatTile> {
       selected: widget.selected,
       label: name,
       onTap: widget.onTap,
-      child: ExcludeSemantics(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: DabblerSizing.touchTargetMin,
-          ),
-          child: FocusableActionDetector(
-            mouseCursor: SystemMouseCursors.click,
-            onShowFocusHighlight: _setFocused,
-            actions: <Type, Action<Intent>>{
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (ActivateIntent intent) {
-                  widget.onTap?.call();
-                  return null;
-                },
-              ),
-            },
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: widget.onTap,
-              onTapDown: (TapDownDetails _) => _setPressed(true),
-              onTapUp: (TapUpDetails _) => _setPressed(false),
-              onTapCancel: () => _setPressed(false),
-              child: DabblerFocusRing.visible(
-                visible: _focused,
-                borderRadius: size.radius,
-                child: DabblerPressScale(pressed: _pressed, child: tile),
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: DabblerSizing.touchTargetMin,
+            ),
+            child: FocusableActionDetector(
+              mouseCursor: SystemMouseCursors.click,
+              onShowFocusHighlight: _setFocused,
+              actions: <Type, Action<Intent>>{
+                ActivateIntent: CallbackAction<ActivateIntent>(
+                  onInvoke: (ActivateIntent intent) {
+                    widget.onTap?.call();
+                    return null;
+                  },
+                ),
+              },
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onTap,
+                onTapDown: (TapDownDetails _) => _setPressed(true),
+                onTapUp: (TapUpDetails _) => _setPressed(false),
+                onTapCancel: () => _setPressed(false),
+                child: DabblerFocusRing.visible(
+                  visible: _focused,
+                  borderRadius: size.radius,
+                  child: DabblerPressScale(pressed: _pressed, child: tile),
+                ),
               ),
             ),
           ),

@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import '../forms/input_row.dart';
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
+import '../interaction/focus_semantics.dart';
 import '../surfaces/surface.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -344,36 +345,43 @@ class DabblerRowAction extends StatelessWidget {
       button: true,
       enabled: enabled,
       label: label,
-      excludeSemantics: true,
       onTap: onPressed,
-      child: Actions(
-        actions: <Type, Action<Intent>>{
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (ActivateIntent _) {
-              onPressed?.call();
-              return null;
+      child: DabblerFocusSemantics(
+        enabled: enabled,
+        child: ExcludeSemantics(
+          child: Actions(
+            actions: <Type, Action<Intent>>{
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (ActivateIntent _) {
+                  onPressed?.call();
+                  return null;
+                },
+              ),
             },
-          ),
-        },
-        child: DabblerFocusRing(
-          borderRadius: DabblerRadius.pillAll,
-          enabled: enabled,
-          canRequestFocus: enabled,
-          child: MouseRegion(
-            cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onPressed,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.symmetric(
-                  horizontal: DabblerSpacing.space5,
-                  vertical: DabblerSpacing.space4,
-                ),
-                child: Text(
-                  label,
-                  style: DabblerType.subheadline
-                      .resolveForDirection(dir)
-                      .copyWith(color: color, fontWeight: DabblerType.semibold),
+            child: DabblerFocusRing(
+              borderRadius: DabblerRadius.pillAll,
+              enabled: enabled,
+              canRequestFocus: enabled,
+              child: MouseRegion(
+                cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onPressed,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: DabblerSpacing.space5,
+                      vertical: DabblerSpacing.space4,
+                    ),
+                    child: Text(
+                      label,
+                      style: DabblerType.subheadline
+                          .resolveForDirection(dir)
+                          .copyWith(
+                            color: color,
+                            fontWeight: DabblerType.semibold,
+                          ),
+                    ),
+                  ),
                 ),
               ),
             ),

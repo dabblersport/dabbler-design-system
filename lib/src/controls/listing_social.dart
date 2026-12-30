@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../foundations/icon.dart';
 import '../interaction/expanded_hit_area.dart';
 import '../interaction/focus_ring.dart';
+import '../interaction/focus_semantics.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
@@ -195,31 +196,35 @@ class _Item extends StatelessWidget {
         enabled: enabled,
         toggled: toggled,
         label: label,
-        excludeSemantics: true,
         onTap: onPressed,
-        child: Actions(
-          actions: <Type, Action<Intent>>{
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (ActivateIntent _) {
-                onPressed?.call();
-                return null;
+        child: DabblerFocusSemantics(
+          enabled: enabled,
+          child: ExcludeSemantics(
+            child: Actions(
+              actions: <Type, Action<Intent>>{
+                ActivateIntent: CallbackAction<ActivateIntent>(
+                  onInvoke: (ActivateIntent _) {
+                    onPressed?.call();
+                    return null;
+                  },
+                ),
               },
-            ),
-          },
-          child: MouseRegion(
-            cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onPressed,
-              child: SizedBox(
-                height: DabblerSizing.touchTargetMin,
-                child: Center(
-                  widthFactor: 1,
-                  child: DabblerFocusRing(
-                    borderRadius: DabblerRadius.smAll,
-                    enabled: enabled,
-                    canRequestFocus: enabled,
-                    child: content,
+              child: MouseRegion(
+                cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onPressed,
+                  child: SizedBox(
+                    height: DabblerSizing.touchTargetMin,
+                    child: Center(
+                      widthFactor: 1,
+                      child: DabblerFocusRing(
+                        borderRadius: DabblerRadius.smAll,
+                        enabled: enabled,
+                        canRequestFocus: enabled,
+                        child: content,
+                      ),
+                    ),
                   ),
                 ),
               ),

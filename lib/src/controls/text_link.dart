@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
+import '../interaction/focus_semantics.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
@@ -255,29 +256,33 @@ class DabblerTextLink extends StatelessWidget {
       link: true,
       enabled: enabled,
       label: semanticsLabel ?? label,
-      excludeSemantics: true,
       onTap: onPressed,
-      child: Actions(
-        actions: <Type, Action<Intent>>{
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (ActivateIntent _) {
-              onPressed?.call();
-              return null;
+      child: DabblerFocusSemantics(
+        enabled: enabled,
+        child: ExcludeSemantics(
+          child: Actions(
+            actions: <Type, Action<Intent>>{
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (ActivateIntent _) {
+                  onPressed?.call();
+                  return null;
+                },
+              ),
             },
-          ),
-        },
-        child: DabblerFocusRing(
-          borderRadius: DabblerRadius.smAll,
-          enabled: enabled,
-          canRequestFocus: enabled,
-          focusNode: focusNode,
-          autofocus: autofocus,
-          child: MouseRegion(
-            cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onPressed,
-              child: text,
+            child: DabblerFocusRing(
+              borderRadius: DabblerRadius.smAll,
+              enabled: enabled,
+              canRequestFocus: enabled,
+              focusNode: focusNode,
+              autofocus: autofocus,
+              child: MouseRegion(
+                cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onPressed,
+                  child: text,
+                ),
+              ),
             ),
           ),
         ),

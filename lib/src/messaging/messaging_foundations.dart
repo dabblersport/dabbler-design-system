@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/press_scale.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -276,25 +277,27 @@ class _DabblerMessagingTapState extends State<DabblerMessagingTap> {
       toggled: widget.selected,
       label: widget.label,
       onTap: widget.onTap,
-      child: ExcludeSemantics(
-        child: FocusableActionDetector(
-          mouseCursor: SystemMouseCursors.click,
-          onShowFocusHighlight: (bool v) => setState(() => _focused = v),
-          actions: <Type, Action<Intent>>{
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (ActivateIntent intent) {
-                widget.onTap!();
-                return null;
-              },
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: FocusableActionDetector(
+            mouseCursor: SystemMouseCursors.click,
+            onShowFocusHighlight: (bool v) => setState(() => _focused = v),
+            actions: <Type, Action<Intent>>{
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (ActivateIntent intent) {
+                  widget.onTap!();
+                  return null;
+                },
+              ),
+            },
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onTap,
+              onTapDown: (TapDownDetails _) => setState(() => _pressed = true),
+              onTapUp: (TapUpDetails _) => setState(() => _pressed = false),
+              onTapCancel: () => setState(() => _pressed = false),
+              child: visual,
             ),
-          },
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.onTap,
-            onTapDown: (TapDownDetails _) => setState(() => _pressed = true),
-            onTapUp: (TapUpDetails _) => setState(() => _pressed = false),
-            onTapCancel: () => setState(() => _pressed = false),
-            child: visual,
           ),
         ),
       ),

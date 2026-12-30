@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../controls/rail_arrows.dart';
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
+import '../interaction/focus_semantics.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 
@@ -43,19 +44,21 @@ class DabblerInputRowInfoButton extends StatelessWidget {
       button: true,
       label: semanticLabel,
       onTap: onPressed,
-      child: ExcludeSemantics(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onPressed,
-          child: DabblerFocusRing(
-            borderRadius: DabblerRadius.pillAll,
-            child: SizedBox.square(
-              dimension: DabblerSizing.touchTargetMin,
-              child: Center(
-                child: DabblerIcon(
-                  iconName,
-                  size: DabblerSizing.iconSm,
-                  color: DabblerColors.of(context).textTertiary,
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onPressed,
+            child: DabblerFocusRing(
+              borderRadius: DabblerRadius.pillAll,
+              child: SizedBox.square(
+                dimension: DabblerSizing.touchTargetMin,
+                child: Center(
+                  child: DabblerIcon(
+                    iconName,
+                    size: DabblerSizing.iconSm,
+                    color: DabblerColors.of(context).textTertiary,
+                  ),
                 ),
               ),
             ),

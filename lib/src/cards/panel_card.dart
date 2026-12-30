@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/press_scale.dart';
 import '../layout/accordion.dart';
 import '../tokens/dabbler_colors.dart';
@@ -172,14 +173,16 @@ class DabblerPanelCard extends StatelessWidget {
         button: true,
         label: label,
         onTap: fn,
-        child: ExcludeSemantics(
-          child: _Tappable(
-            onTap: fn,
-            ringRadius: DabblerRadius.smAll,
-            child: SizedBox(
-              width: DabblerSizing.touchTargetMin,
-              height: DabblerSizing.touchTargetMin,
-              child: Center(child: glyph),
+        child: DabblerFocusSemantics(
+          child: ExcludeSemantics(
+            child: _Tappable(
+              onTap: fn,
+              ringRadius: DabblerRadius.smAll,
+              child: SizedBox(
+                width: DabblerSizing.touchTargetMin,
+                height: DabblerSizing.touchTargetMin,
+                child: Center(child: glyph),
+              ),
             ),
           ),
         ),
@@ -221,22 +224,24 @@ class DabblerPanelCard extends StatelessWidget {
                       expanded: !collapsed,
                       label: collapsed ? 'Expand' : 'Collapse',
                       onTap: onToggle,
-                      child: ExcludeSemantics(
-                        child: _Tappable(
-                          onTap: onToggle!,
-                          ringRadius: DabblerRadius.pillAll,
-                          child: SizedBox(
-                            width: DabblerSizing.touchTargetMin,
-                            height: DabblerSizing.touchTargetMin,
-                            child: Center(
-                              child: AnimatedRotation(
-                                turns: collapsed ? 0 : 0.5,
-                                duration: DabblerMotion.base,
-                                child: DabblerIcon(
-                                  // Down chevron — see `DabblerIconMirror`.
-                                  'arrow-down-1',
-                                  size: chevronSize,
-                                  color: panelFg,
+                      child: DabblerFocusSemantics(
+                        child: ExcludeSemantics(
+                          child: _Tappable(
+                            onTap: onToggle!,
+                            ringRadius: DabblerRadius.pillAll,
+                            child: SizedBox(
+                              width: DabblerSizing.touchTargetMin,
+                              height: DabblerSizing.touchTargetMin,
+                              child: Center(
+                                child: AnimatedRotation(
+                                  turns: collapsed ? 0 : 0.5,
+                                  duration: DabblerMotion.base,
+                                  child: DabblerIcon(
+                                    // Down chevron — see `DabblerIconMirror`.
+                                    'arrow-down-1',
+                                    size: chevronSize,
+                                    color: panelFg,
+                                  ),
                                 ),
                               ),
                             ),
@@ -318,13 +323,15 @@ class DabblerPanelCard extends StatelessWidget {
       button: true,
       label: footerLabel,
       onTap: onFooter,
-      child: ExcludeSemantics(
-        child: _Tappable(
-          onTap: onFooter!,
-          ringRadius: DabblerRadius.smAll,
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: text,
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: _Tappable(
+            onTap: onFooter!,
+            ringRadius: DabblerRadius.smAll,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: text,
+            ),
           ),
         ),
       ),

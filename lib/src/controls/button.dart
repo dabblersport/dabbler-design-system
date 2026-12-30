@@ -689,6 +689,7 @@ class _DabblerButtonState extends State<DabblerButton> {
       onTap: _inert ? null : _activate,
       onLongPress: _inert || widget.onLongPress == null ? null : _longPress,
       child: DabblerFocusSemantics(
+        enabled: !_inert,
         child: ExcludeSemantics(
           child: FocusableActionDetector(
             enabled: !_inert,

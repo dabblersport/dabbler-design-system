@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
+import '../interaction/focus_semantics.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 
@@ -188,29 +189,33 @@ class DabblerOnColorIconButton extends StatelessWidget {
       enabled: enabled,
       toggled: selected,
       label: semanticLabel,
-      excludeSemantics: true,
       onTap: onPressed,
-      child: Actions(
-        actions: <Type, Action<Intent>>{
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (ActivateIntent _) {
-              onPressed?.call();
-              return null;
+      child: DabblerFocusSemantics(
+        enabled: enabled,
+        child: ExcludeSemantics(
+          child: Actions(
+            actions: <Type, Action<Intent>>{
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (ActivateIntent _) {
+                  onPressed?.call();
+                  return null;
+                },
+              ),
             },
-          ),
-        },
-        child: DabblerFocusRing(
-          borderRadius: DabblerRadius.pillAll,
-          enabled: enabled,
-          canRequestFocus: enabled,
-          focusNode: focusNode,
-          autofocus: autofocus,
-          child: MouseRegion(
-            cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onPressed,
-              child: circle,
+            child: DabblerFocusRing(
+              borderRadius: DabblerRadius.pillAll,
+              enabled: enabled,
+              canRequestFocus: enabled,
+              focusNode: focusNode,
+              autofocus: autofocus,
+              child: MouseRegion(
+                cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onPressed,
+                  child: circle,
+                ),
+              ),
             ),
           ),
         ),
