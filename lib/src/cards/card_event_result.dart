@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../controls/button.dart';
+import '../foundations/bidi.dart';
 import '../foundations/icon.dart';
 import '../forms/highlighted_text.dart';
 import '../surfaces/badge.dart';
@@ -165,12 +166,15 @@ class DabblerCardEventResult extends StatelessWidget {
                       ),
                     ],
                   ),
-                  DabblerHighlightedText(
+                  DabblerContentDirection(
                     text: title,
-                    query: query,
-                    style: DabblerType.subheadline,
-                    fontWeight: DabblerHighlightedText.matchWeight,
-                    maxLines: 1,
+                    child: DabblerHighlightedText(
+                      text: title,
+                      query: query,
+                      style: DabblerType.subheadline,
+                      fontWeight: DabblerHighlightedText.matchWeight,
+                      maxLines: 1,
+                    ),
                   ),
                   if (showPlace || showMeta)
                     Row(

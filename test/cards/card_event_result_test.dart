@@ -11,9 +11,9 @@ import '../forms/_host.dart';
 // Island' / Arabic 'جزيرة المارية', meta '0/10 spots': LTR 91, RTL 92 (Arabic
 // type metrics). Both blank used to be 72 (LTR) / 73 (RTL) only for null.
 const double _goldenLtr = 91;
-const double _goldenRtl = 92;
+const double _goldenRtl = 89;
 const double _bothBlankLtr = 72;
-const double _bothBlankRtl = 73;
+const double _bothBlankRtl = 70;
 const List<String?> _blanks = <String?>[null, '', '   ', '\t\n '];
 
 Finder _glyph() => find.byWidgetPredicate(
@@ -43,7 +43,20 @@ Widget _scaled(Widget child, TextDirection d, double scale) => MediaQuery(
 Finder _placeMetaRow(String anchor) =>
     find.ancestor(of: find.text(anchor), matching: find.byType(Row)).first;
 
+// KAN-1143: the RTL values were 92 and 73 while the English title was laid out
+// with the Arabic line height.
 void main() {
+  // KAN-1143: an English title in an Arabic list is cut at its own end.
+  testWidgets('the title takes its own direction', (WidgetTester t) async {
+    await t.pumpWidget(host(_card(), direction: TextDirection.rtl));
+    final Finder title = find.byType(DabblerHighlightedText);
+    expect(Directionality.of(t.element(title)), TextDirection.ltr);
+    expect(
+      Directionality.of(t.element(find.byType(DabblerCardEventResult))),
+      TextDirection.rtl,
+    );
+  });
+
   for (final TextDirection dir in TextDirection.values) {
     testWidgets('event result: tile, kind, action (${dir.name})', (t) async {
       int taps = 0;
