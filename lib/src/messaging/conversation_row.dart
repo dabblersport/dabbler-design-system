@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../interaction/focus_semantics.dart';
 import '../foundations/icon.dart';
 import '../foundations/sports.dart';
 import '../interaction/focus_ring.dart';
@@ -415,37 +416,39 @@ class _DabblerConversationRowState extends State<DabblerConversationRow> {
       selected: w.selected ? true : null,
       label: w.semanticLabel ?? w.composedLabel(),
       onTap: w.onTap,
-      child: ExcludeSemantics(
-        child: FocusableActionDetector(
-          mouseCursor: SystemMouseCursors.click,
-          onShowFocusHighlight: (bool v) => setState(() => _focused = v),
-          actions: <Type, Action<Intent>>{
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (ActivateIntent intent) {
-                w.onTap!();
-                return null;
-              },
-            ),
-            // What Enter sends in a browser.
-            ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
-              onInvoke: (ButtonActivateIntent intent) {
-                w.onTap!();
-                return null;
-              },
-            ),
-          },
-          child: MouseRegion(
-            onEnter: (_) => setState(() => _hovered = true),
-            onExit: (_) => setState(() => _hovered = false),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: w.onTap,
-              onTapDown: (TapDownDetails _) => _setPressed(true),
-              onTapUp: (TapUpDetails _) => _setPressed(false),
-              onTapCancel: () => _setPressed(false),
-              child: DabblerFocusRing.visible(
-                visible: _focused,
-                child: content,
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: FocusableActionDetector(
+            mouseCursor: SystemMouseCursors.click,
+            onShowFocusHighlight: (bool v) => setState(() => _focused = v),
+            actions: <Type, Action<Intent>>{
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (ActivateIntent intent) {
+                  w.onTap!();
+                  return null;
+                },
+              ),
+              // What Enter sends in a browser.
+              ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+                onInvoke: (ButtonActivateIntent intent) {
+                  w.onTap!();
+                  return null;
+                },
+              ),
+            },
+            child: MouseRegion(
+              onEnter: (_) => setState(() => _hovered = true),
+              onExit: (_) => setState(() => _hovered = false),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: w.onTap,
+                onTapDown: (TapDownDetails _) => _setPressed(true),
+                onTapUp: (TapUpDetails _) => _setPressed(false),
+                onTapCancel: () => _setPressed(false),
+                child: DabblerFocusRing.visible(
+                  visible: _focused,
+                  child: content,
+                ),
               ),
             ),
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
+import '../interaction/focus_semantics.dart';
 import '../interaction/expanded_hit_area.dart';
 import '../interaction/focus_ring.dart';
 import '../tokens/dabbler_motion.dart';
@@ -948,7 +949,7 @@ class _DabblerTabsState extends State<DabblerTabs> {
       // that is not a tab. The source's optional `onChange` is honoured by the
       // call itself being a no-op.
       onTap: () => widget.onChanged?.call(item.id),
-      child: ExcludeSemantics(child: tappable),
+      child: DabblerFocusSemantics(child: ExcludeSemantics(child: tappable)),
     );
 
     if (_fullWidth) {

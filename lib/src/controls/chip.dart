@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' show Colors;
 import 'package:flutter/widgets.dart';
 
+import '../interaction/focus_semantics.dart';
 import '../foundations/icon.dart';
 import '../foundations/sport_accent.dart';
 import '../foundations/vibes.dart';
@@ -845,44 +846,46 @@ class _DabblerChipState extends State<DabblerChip> {
         label: widget.label,
         onTap: widget.onTap,
         onLongPress: widget.onLongPress,
-        child: ExcludeSemantics(
-          excluding: !removable,
-          child: FocusableActionDetector(
-            mouseCursor: SystemMouseCursors.click,
-            onShowFocusHighlight: _setFocused,
-            actions: <Type, Action<Intent>>{
-              // Enter and Space, which the source's `role="button"` gets from the
-              // user agent and Flutter does not.
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (ActivateIntent intent) {
-                  widget.onTap?.call();
-                  return null;
-                },
+        child: DabblerFocusSemantics(
+          child: ExcludeSemantics(
+            excluding: !removable,
+            child: FocusableActionDetector(
+              mouseCursor: SystemMouseCursors.click,
+              onShowFocusHighlight: _setFocused,
+              actions: <Type, Action<Intent>>{
+                // Enter and Space, which the source's `role="button"` gets from the
+                // user agent and Flutter does not.
+                ActivateIntent: CallbackAction<ActivateIntent>(
+                  onInvoke: (ActivateIntent intent) {
+                    widget.onTap?.call();
+                    return null;
+                  },
+                ),
+              },
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onTap,
+                onLongPress: widget.onLongPress,
+                onTapDown: (TapDownDetails _) => _setPressed(true),
+                onTapUp: (TapUpDetails _) => _setPressed(false),
+                onTapCancel: () => _setPressed(false),
+                child: (widget.compactHitArea || drawn)
+                    ? interactive
+                    : ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: DabblerSizing.touchTargetMin,
+                          minHeight: DabblerSizing.touchTargetMin,
+                        ),
+                        // heightFactor/widthFactor 1 so the box hugs the pill in
+                        // the axis the minimum is not binding on, instead of
+                        // expanding to fill.
+                        child: Center(
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: interactive,
+                        ),
+                      ),
               ),
-            },
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: widget.onTap,
-              onLongPress: widget.onLongPress,
-              onTapDown: (TapDownDetails _) => _setPressed(true),
-              onTapUp: (TapUpDetails _) => _setPressed(false),
-              onTapCancel: () => _setPressed(false),
-              child: (widget.compactHitArea || drawn)
-                  ? interactive
-                  : ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minWidth: DabblerSizing.touchTargetMin,
-                        minHeight: DabblerSizing.touchTargetMin,
-                      ),
-                      // heightFactor/widthFactor 1 so the box hugs the pill in
-                      // the axis the minimum is not binding on, instead of
-                      // expanding to fill.
-                      child: Center(
-                        widthFactor: 1,
-                        heightFactor: 1,
-                        child: interactive,
-                      ),
-                    ),
             ),
           ),
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' show Colors;
 import 'package:flutter/widgets.dart';
 
+import '../interaction/focus_semantics.dart';
 import '../feedback/spinner.dart';
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
@@ -687,36 +688,40 @@ class _DabblerButtonState extends State<DabblerButton> {
       label: widget.semanticLabel ?? widget.label,
       onTap: _inert ? null : _activate,
       onLongPress: _inert || widget.onLongPress == null ? null : _longPress,
-      child: ExcludeSemantics(
-        child: FocusableActionDetector(
-          enabled: !_inert,
-          // `disabled` removes the native button from the tab order; Flutter
-          // needs telling.
-          descendantsAreFocusable: !_inert,
-          mouseCursor: _inert
-              ? SystemMouseCursors.basic
-              : SystemMouseCursors.click,
-          onShowFocusHighlight: _setFocused,
-          actions: <Type, Action<Intent>>{
-            // Enter and Space, which the source's real `<button>` gets from the
-            // user agent. The binding from key to intent is the app's.
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (ActivateIntent intent) {
-                _activate();
-                return null;
-              },
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: FocusableActionDetector(
+            enabled: !_inert,
+            // `disabled` removes the native button from the tab order; Flutter
+            // needs telling.
+            descendantsAreFocusable: !_inert,
+            mouseCursor: _inert
+                ? SystemMouseCursors.basic
+                : SystemMouseCursors.click,
+            onShowFocusHighlight: _setFocused,
+            actions: <Type, Action<Intent>>{
+              // Enter and Space, which the source's real `<button>` gets from the
+              // user agent. The binding from key to intent is the app's.
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (ActivateIntent intent) {
+                  _activate();
+                  return null;
+                },
+              ),
+            },
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _inert ? null : _activate,
+              onLongPress: _inert || widget.onLongPress == null
+                  ? null
+                  : _longPress,
+              onTapDown: _inert
+                  ? null
+                  : (TapDownDetails _) => _setPressed(true),
+              onTapUp: _inert ? null : (TapUpDetails _) => _setPressed(false),
+              onTapCancel: _inert ? null : () => _setPressed(false),
+              child: interactive,
             ),
-          },
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _inert ? null : _activate,
-            onLongPress: _inert || widget.onLongPress == null
-                ? null
-                : _longPress,
-            onTapDown: _inert ? null : (TapDownDetails _) => _setPressed(true),
-            onTapUp: _inert ? null : (TapUpDetails _) => _setPressed(false),
-            onTapCancel: _inert ? null : () => _setPressed(false),
-            child: interactive,
           ),
         ),
       ),

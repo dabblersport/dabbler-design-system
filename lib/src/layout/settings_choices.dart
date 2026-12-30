@@ -9,6 +9,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+import '../interaction/focus_semantics.dart';
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
@@ -403,28 +404,33 @@ class _Pressable extends StatelessWidget {
       enabled: enabled,
       label: semanticLabel,
       onTap: onTap,
-      child: ExcludeSemantics(
-        child: DabblerFocusRing.visible(
-          visible: focused,
-          borderRadius: BorderRadius.all(Radius.circular(radius)),
-          child: FocusableActionDetector(
-            enabled: enabled,
-            mouseCursor: enabled
-                ? SystemMouseCursors.click
-                : SystemMouseCursors.basic,
-            onShowFocusHighlight: onFocusChange,
-            actions: <Type, Action<Intent>>{
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (_) {
-                  onTap?.call();
-                  return null;
-                },
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: DabblerFocusRing.visible(
+            visible: focused,
+            borderRadius: BorderRadius.all(Radius.circular(radius)),
+            child: FocusableActionDetector(
+              enabled: enabled,
+              mouseCursor: enabled
+                  ? SystemMouseCursors.click
+                  : SystemMouseCursors.basic,
+              onShowFocusHighlight: onFocusChange,
+              actions: <Type, Action<Intent>>{
+                ActivateIntent: CallbackAction<ActivateIntent>(
+                  onInvoke: (_) {
+                    onTap?.call();
+                    return null;
+                  },
+                ),
+              },
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onTap,
+                child: DabblerPressScale.gesture(
+                  enabled: enabled,
+                  child: child,
+                ),
               ),
-            },
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onTap,
-              child: DabblerPressScale.gesture(enabled: enabled, child: child),
             ),
           ),
         ),

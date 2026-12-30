@@ -11,6 +11,7 @@ import '../tokens/dabbler_type.dart';
 import '../foundations/text.dart';
 import 'page.dart';
 import 'page_layout.dart';
+import 'window_size.dart';
 
 /// FlowPage — the screen template of a one-way flow such as onboarding: an
 /// optional back button, an optional segmented progress, a display title and
@@ -61,10 +62,17 @@ import 'page_layout.dart';
 /// [footerBanner] sits above it with `space3` between (`:443-446`);
 /// [secondary] sits under it.
 ///
+/// ## Off a phone
+///
+/// The footer is pinned. With more than the primary button in it ([secondary])
+/// it is tall, so on a medium or wide window, which may be low, it stands at the
+/// bottom while everything fits and else scrolls with the page: it never hides a
+/// field (KAN-1127). A [spreadChildren] body keeps the pinned footer.
+///
 /// ## RTL
 ///
 /// Nothing here is directional but the back arrow, which mirrors.
-class DabblerFlowPage extends StatelessWidget {
+class DabblerFlowPage extends StatefulWidget {
   /// A flow page.
   const DabblerFlowPage({
     super.key,
@@ -194,16 +202,26 @@ class DabblerFlowPage extends StatelessWidget {
   /// Full-bleed art painted behind the page.
   final Widget? background;
 
+  @override
+  State<DabblerFlowPage> createState() => _DabblerFlowPageState();
+}
+
+class _DabblerFlowPageState extends State<DabblerFlowPage> {
+  /// Keeps what is in the body when a resize moves it to the other layout.
+  final GlobalKey _body = GlobalKey();
+
   Widget _titleBlock() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (title != null) DabblerText(title!, style: titleStyle),
-        if (title != null && subtitle != null) DabblerGap.v(titleGap),
-        if (subtitle != null)
+        if (widget.title != null)
+          DabblerText(widget.title!, style: widget.titleStyle),
+        if (widget.title != null && widget.subtitle != null)
+          DabblerGap.v(widget.titleGap),
+        if (widget.subtitle != null)
           DabblerText(
-            subtitle!,
-            style: subtitleStyle,
+            widget.subtitle!,
+            style: widget.subtitleStyle,
             tone: DabblerTextTone.secondary,
           ),
       ],
@@ -219,21 +237,27 @@ class DabblerFlowPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool hasTitle = title != null || subtitle != null;
+    // Off a phone a page with a tall footer scrolls as one, so the footer never
+    // hides a field.
+    final bool whole =
+        !DabblerWindowSize.of(context).isPhone &&
+        !widget.spreadChildren &&
+        widget.secondary != null;
+    final bool hasTitle = widget.title != null || widget.subtitle != null;
     final EdgeInsetsGeometry sides = const EdgeInsetsDirectional.symmetric(
       horizontal: DabblerSpacing.space8,
     );
 
     Widget header = const SizedBox.shrink();
-    if (!centered) {
+    if (!widget.centered) {
       final List<Widget> parts = <Widget>[
-        if (stepCount != null)
+        if (widget.stepCount != null)
           DabblerStepProgress(
-            count: stepCount!,
-            current: stepIndex!,
-            label: stepLabel,
+            count: widget.stepCount!,
+            current: widget.stepIndex!,
+            label: widget.stepLabel,
           ),
-        if (stepCount != null && hasTitle)
+        if (widget.stepCount != null && hasTitle)
           const DabblerGap.v(DabblerSpacing.space5),
         if (hasTitle) _titleBlock(),
       ];
@@ -242,44 +266,54 @@ class DabblerFlowPage extends StatelessWidget {
           start: DabblerSpacing.space8,
           end: DabblerSpacing.space8,
           top:
-              headerTopPadding ??
-              (onBack != null ? DabblerSpacing.space2 : DabblerSpacing.space6),
+              widget.headerTopPadding ??
+              (widget.onBack != null
+                  ? DabblerSpacing.space2
+                  : DabblerSpacing.space6),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[?leading, ...parts],
+          children: <Widget>[?widget.leading, ...parts],
         ),
       );
     }
 
-    final List<Widget> bodyItems = centered
-        ? <Widget>[?leading, if (hasTitle) _titleBlock(), ...content]
-        : content;
+    final List<Widget> bodyItems = widget.centered
+        ? <Widget>[
+            ?widget.leading,
+            if (hasTitle) _titleBlock(),
+            ...widget.content,
+          ]
+        : widget.content;
 
     Widget body;
-    if (centered) {
+    if (widget.centered) {
       body = Padding(
         padding: sides,
         child: Column(
+          key: _body,
+          mainAxisSize: whole ? MainAxisSize.min : MainAxisSize.max,
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: _spaced(bodyItems, bodyGap),
+          children: _spaced(bodyItems, widget.bodyGap),
         ),
       );
-    } else if (spreadChildren) {
+    } else if (widget.spreadChildren) {
       body = LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           return SingleChildScrollView(
             padding: EdgeInsetsDirectional.only(
               start: DabblerSpacing.space8,
               end: DabblerSpacing.space8,
-              top: bodyTopPadding,
-              bottom: bodyBottomPadding,
+              top: widget.bodyTopPadding,
+              bottom: widget.bodyBottomPadding,
             ),
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 minHeight:
-                    constraints.maxHeight - bodyTopPadding - bodyBottomPadding,
+                    constraints.maxHeight -
+                    widget.bodyTopPadding -
+                    widget.bodyBottomPadding,
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -291,85 +325,127 @@ class DabblerFlowPage extends StatelessWidget {
         },
       );
     } else {
+      final EdgeInsetsGeometry padding = EdgeInsetsDirectional.only(
+        start: DabblerSpacing.space8,
+        end: DabblerSpacing.space8,
+        top: widget.bodyTopPadding,
+        bottom: widget.bodyBottomPadding,
+      );
+      final Widget items = Column(
+        key: _body,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: _spaced(bodyItems, widget.bodyGap),
+      );
       body = bodyItems.isEmpty
           ? const SizedBox.shrink()
-          : SingleChildScrollView(
-              padding: EdgeInsetsDirectional.only(
-                start: DabblerSpacing.space8,
-                end: DabblerSpacing.space8,
-                top: bodyTopPadding,
-                bottom: bodyBottomPadding,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: _spaced(bodyItems, bodyGap),
-              ),
-            );
+          : whole
+          ? Padding(padding: padding, child: items)
+          : SingleChildScrollView(padding: padding, child: items);
     }
 
     final bool hasFooter =
-        primaryLabel != null || footerBanner != null || secondary != null;
+        widget.primaryLabel != null ||
+        widget.footerBanner != null ||
+        widget.secondary != null;
 
-    final Widget column = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        if (onBack != null)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(
-              start: DabblerSpacing.space4,
-              top: DabblerSpacing.space2,
-              end: DabblerSpacing.space8,
-            ),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: _FlowBackButton(label: backLabel!, onPressed: onBack!),
+    final List<Widget> top = <Widget>[
+      if (widget.onBack != null)
+        Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: DabblerSpacing.space4,
+            top: DabblerSpacing.space2,
+            end: DabblerSpacing.space8,
+          ),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _FlowBackButton(
+              label: widget.backLabel!,
+              onPressed: widget.onBack!,
             ),
           ),
-        if (!centered) header,
-        Expanded(child: body),
-        if (hasFooter)
-          Padding(
+        ),
+      if (!widget.centered) header,
+    ];
+    final Widget? footer = !hasFooter
+        ? null
+        : Padding(
             padding: EdgeInsetsDirectional.only(
               start: DabblerSpacing.space8,
               end: DabblerSpacing.space8,
               top: DabblerSpacing.space6,
-              bottom: footerBottomPadding,
+              bottom: widget.footerBottomPadding,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                if (footerBanner != null) ...<Widget>[
-                  footerBanner!,
+                if (widget.footerBanner != null) ...<Widget>[
+                  widget.footerBanner!,
                   const DabblerGap.v(DabblerSpacing.space3),
                 ],
-                if (primaryLabel != null)
+                if (widget.primaryLabel != null)
                   DabblerButton(
-                    label: primaryLabel!,
+                    label: widget.primaryLabel!,
                     size: DabblerButtonSize.full,
                     fullWidth: true,
-                    loading: primaryLoading,
-                    disabled: onPrimary == null && !primaryLoading,
-                    onPressed: onPrimary,
+                    loading: widget.primaryLoading,
+                    disabled:
+                        widget.onPrimary == null && !widget.primaryLoading,
+                    onPressed: widget.onPrimary,
                   ),
-                if (secondary != null) ...<Widget>[
+                if (widget.secondary != null) ...<Widget>[
                   const DabblerGap.v(DabblerSpacing.space3),
-                  secondary!,
+                  widget.secondary!,
                 ],
               ],
             ),
-          ),
-      ],
-    );
+          );
+
+    final Widget column = whole
+        ? LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints box) =>
+                SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: box.maxHeight),
+                    // What is left over goes under the body, or on both sides
+                    // of a centred one.
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            ...top,
+                            if (!widget.centered) body,
+                          ],
+                        ),
+                        if (widget.centered) body,
+                        footer ?? const SizedBox.shrink(),
+                      ],
+                    ),
+                  ),
+                ),
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              ...top,
+              Expanded(child: body),
+              ?footer,
+            ],
+          );
 
     final Widget constrained = Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: maxContentWidth),
+        constraints: const BoxConstraints(
+          maxWidth: DabblerFlowPage.maxContentWidth,
+        ),
         child: column,
       ),
     );
 
-    if (background == null) {
+    if (widget.background == null) {
       return DabblerPageLayout(type: DabblerPageType.focus, child: constrained);
     }
 
@@ -380,7 +456,7 @@ class DabblerFlowPage extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          background!,
+          widget.background!,
           SafeArea(
             child: DabblerPageLayout.bare(
               type: DabblerPageType.focus,

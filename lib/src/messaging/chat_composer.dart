@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show TextInputAction, TextInputType;
 import 'package:flutter/widgets.dart';
 
 import '../controls/button.dart';
+import '../controls/rail_arrows.dart';
 import '../feedback/spinner.dart';
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
@@ -247,52 +248,54 @@ class _DabblerChatComposerState extends State<DabblerChatComposer> {
     final bool off = widget.off;
     return ScrollConfiguration(
       behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: DabblerSpacing.space1,
-        ),
-        child: Row(
-          children: <Widget>[
-            for (int i = 0; i < widget.quickReplies.length; i++) ...<Widget>[
-              if (i > 0) const SizedBox(width: DabblerSpacing.space2),
-              _Target(
-                label: widget.quickReplies[i],
-                onTap: off
-                    ? null
-                    : () => widget.onQuickReply?.call(widget.quickReplies[i]),
-                ringRadius: DabblerRadius.pillAll,
-                child: Container(
-                  constraints: const BoxConstraints(
-                    minHeight: DabblerChatComposer.target,
-                  ),
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: DabblerSpacing.space5,
-                  ),
-                  alignment: AlignmentDirectional.center,
-                  decoration: BoxDecoration(
-                    color: colors.surfaceCard,
-                    borderRadius: DabblerRadius.pillAll,
-                    border: Border.all(
-                      color: colors.borderDefault,
-                      width: DabblerSizing.borderDefault,
+      child: DabblerRailArrows(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: DabblerSpacing.space1,
+          ),
+          child: Row(
+            children: <Widget>[
+              for (int i = 0; i < widget.quickReplies.length; i++) ...<Widget>[
+                if (i > 0) const SizedBox(width: DabblerSpacing.space2),
+                _Target(
+                  label: widget.quickReplies[i],
+                  onTap: off
+                      ? null
+                      : () => widget.onQuickReply?.call(widget.quickReplies[i]),
+                  ringRadius: DabblerRadius.pillAll,
+                  child: Container(
+                    constraints: const BoxConstraints(
+                      minHeight: DabblerChatComposer.target,
+                    ),
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: DabblerSpacing.space5,
+                    ),
+                    alignment: AlignmentDirectional.center,
+                    decoration: BoxDecoration(
+                      color: colors.surfaceCard,
+                      borderRadius: DabblerRadius.pillAll,
+                      border: Border.all(
+                        color: colors.borderDefault,
+                        width: DabblerSizing.borderDefault,
+                      ),
+                    ),
+                    child: Text(
+                      widget.quickReplies[i],
+                      maxLines: 1,
+                      softWrap: false,
+                      style: DabblerType.footnote
+                          .resolveForDirection(dir)
+                          .copyWith(
+                            fontWeight: FontWeight.w500,
+                            color: colors.textPrimary,
+                          ),
                     ),
                   ),
-                  child: Text(
-                    widget.quickReplies[i],
-                    maxLines: 1,
-                    softWrap: false,
-                    style: DabblerType.footnote
-                        .resolveForDirection(dir)
-                        .copyWith(
-                          fontWeight: FontWeight.w500,
-                          color: colors.textPrimary,
-                        ),
-                  ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

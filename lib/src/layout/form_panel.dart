@@ -25,6 +25,11 @@ class DabblerFormPanel extends StatelessWidget {
   /// Between the panel and the edges of the space it stands in.
   static const double margin = DabblerSpacing.space8;
 
+  /// Whether [context] is inside a panel drawn on a medium or wide window. The
+  /// titled top bar then closes the panel with an X instead of a back arrow.
+  static bool holds(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PanelScope>()?.drawn ?? false;
+
   @override
   Widget build(BuildContext context) {
     final bool phone = DabblerWindowSize.of(context).isPhone;
@@ -71,7 +76,10 @@ class DabblerFormPanel extends StatelessWidget {
                             ),
                           ),
                         ),
-                  child: SizedBox.expand(child: child),
+                  child: _PanelScope(
+                    drawn: !phone,
+                    child: SizedBox.expand(child: child),
+                  ),
                 ),
               ),
             ),
@@ -80,4 +88,13 @@ class DabblerFormPanel extends StatelessWidget {
       ),
     );
   }
+}
+
+class _PanelScope extends InheritedWidget {
+  const _PanelScope({required this.drawn, required super.child});
+
+  final bool drawn;
+
+  @override
+  bool updateShouldNotify(_PanelScope old) => drawn != old.drawn;
 }

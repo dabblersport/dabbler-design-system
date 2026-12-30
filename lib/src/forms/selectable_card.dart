@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../interaction/focus_semantics.dart';
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
@@ -283,28 +284,33 @@ class _DabblerSelectableCardState extends State<DabblerSelectableCard> {
       enabled: _enabled,
       label: _label,
       onTap: _enabled ? _toggle : null,
-      child: ExcludeSemantics(
-        child: DabblerFocusRing.visible(
-          visible: _focused,
-          borderRadius: BorderRadius.all(Radius.circular(radius)),
-          child: FocusableActionDetector(
-            enabled: _enabled,
-            mouseCursor: _enabled
-                ? SystemMouseCursors.click
-                : SystemMouseCursors.basic,
-            onShowFocusHighlight: (bool v) => setState(() => _focused = v),
-            actions: <Type, Action<Intent>>{
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (_) {
-                  _toggle();
-                  return null;
-                },
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: DabblerFocusRing.visible(
+            visible: _focused,
+            borderRadius: BorderRadius.all(Radius.circular(radius)),
+            child: FocusableActionDetector(
+              enabled: _enabled,
+              mouseCursor: _enabled
+                  ? SystemMouseCursors.click
+                  : SystemMouseCursors.basic,
+              onShowFocusHighlight: (bool v) => setState(() => _focused = v),
+              actions: <Type, Action<Intent>>{
+                ActivateIntent: CallbackAction<ActivateIntent>(
+                  onInvoke: (_) {
+                    _toggle();
+                    return null;
+                  },
+                ),
+              },
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _enabled ? _toggle : null,
+                child: DabblerPressScale.gesture(
+                  enabled: _enabled,
+                  child: card,
+                ),
               ),
-            },
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _enabled ? _toggle : null,
-              child: DabblerPressScale.gesture(enabled: _enabled, child: card),
             ),
           ),
         ),

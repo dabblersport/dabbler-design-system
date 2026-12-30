@@ -146,9 +146,9 @@ void main() {
       );
       await _wheel(t, const Offset(300, 500), 100);
       expect(main.offset, 100);
-      // Over the navigation nothing moves.
+      // Over the navigation too (KAN-1127).
       await _wheel(t, const Offset(100, 700), 100);
-      expect(main.offset, 100);
+      expect(main.offset, 200);
     });
 
     testWidgets('not a hidden page, not under a dialog, not on a phone', (

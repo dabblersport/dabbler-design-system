@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../interaction/focus_semantics.dart';
 import '../controls/fab.dart';
 import '../foundations/icon.dart';
 import '../interaction/pointer_target.dart';
@@ -354,51 +355,59 @@ class _DabblerSideNavigationState extends State<DabblerSideNavigation> {
         selected: active,
         label: DabblerNavigationItemBadge.semanticLabel(item),
         onTap: select,
-        child: ExcludeSemantics(
-          child: DabblerPointerTarget(
-            focusNode: n,
-            ringColor: onPanel,
-            onTap: select,
-            borderRadius: DabblerRadius.pillAll,
-            builder: (BuildContext context, bool hovered) => AnimatedContainer(
-              duration: DabblerMotion.durationOf(context, DabblerMotion.base),
-              curve: DabblerMotion.easeOut,
-              width: widget.extended ? null : DabblerSizing.navItem,
-              constraints: const BoxConstraints(
-                minHeight: DabblerSizing.navItem,
-              ),
-              padding: widget.extended
-                  ? const EdgeInsetsDirectional.symmetric(
-                      horizontal: DabblerSpacing.space5,
-                    )
-                  : EdgeInsetsDirectional.zero,
-              decoration: BoxDecoration(
-                color: active
-                    ? colors.surfaceCard
-                    : colors.surfaceCard.withValues(
-                        alpha: hovered ? DabblerSideNavigation.hoverShare : 0,
-                      ),
-                borderRadius: DabblerRadius.pillAll,
-              ),
-              child: Row(
-                mainAxisAlignment: widget.extended
-                    ? MainAxisAlignment.start
-                    : MainAxisAlignment.center,
-                spacing: widget.extended ? DabblerSpacing.space4 : 0,
-                children: <Widget>[
-                  glyph,
-                  if (widget.extended)
-                    Expanded(
-                      child: Text(
-                        item.label,
-                        style: _label(ink),
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+        child: DabblerFocusSemantics(
+          child: ExcludeSemantics(
+            child: DabblerPointerTarget(
+              focusNode: n,
+              ringColor: onPanel,
+              onTap: select,
+              borderRadius: DabblerRadius.pillAll,
+              builder: (BuildContext context, bool hovered) =>
+                  AnimatedContainer(
+                    duration: DabblerMotion.durationOf(
+                      context,
+                      DabblerMotion.base,
                     ),
-                ],
-              ),
+                    curve: DabblerMotion.easeOut,
+                    width: widget.extended ? null : DabblerSizing.navItem,
+                    constraints: const BoxConstraints(
+                      minHeight: DabblerSizing.navItem,
+                    ),
+                    padding: widget.extended
+                        ? const EdgeInsetsDirectional.symmetric(
+                            horizontal: DabblerSpacing.space5,
+                          )
+                        : EdgeInsetsDirectional.zero,
+                    decoration: BoxDecoration(
+                      color: active
+                          ? colors.surfaceCard
+                          : colors.surfaceCard.withValues(
+                              alpha: hovered
+                                  ? DabblerSideNavigation.hoverShare
+                                  : 0,
+                            ),
+                      borderRadius: DabblerRadius.pillAll,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: widget.extended
+                          ? MainAxisAlignment.start
+                          : MainAxisAlignment.center,
+                      spacing: widget.extended ? DabblerSpacing.space4 : 0,
+                      children: <Widget>[
+                        glyph,
+                        if (widget.extended)
+                          Expanded(
+                            child: Text(
+                              item.label,
+                              style: _label(ink),
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
             ),
           ),
         ),
@@ -416,58 +425,62 @@ class _DabblerSideNavigationState extends State<DabblerSideNavigation> {
       expanded: open,
       label: open ? widget.closeLabel : widget.actionLabel,
       onTap: toggle,
-      child: ExcludeSemantics(
-        child: DabblerPointerTarget(
-          focusNode: _actionNode,
-          onTap: toggle,
-          borderRadius: DabblerRadius.pillAll,
-          builder: (BuildContext context, bool hovered) => AnimatedContainer(
-            duration: DabblerMotion.durationOf(context, DabblerMotion.base),
-            curve: DabblerMotion.easeOut,
-            height: DabblerFab.size,
-            width: widget.extended ? null : DabblerFab.size,
-            padding: widget.extended
-                ? const EdgeInsetsDirectional.symmetric(
-                    horizontal: DabblerSpacing.space6,
-                  )
-                : EdgeInsetsDirectional.zero,
-            decoration: BoxDecoration(
-              color: hovered ? colors.brandPrimaryHover : colors.brandPrimary,
-              borderRadius: DabblerRadius.pillAll,
-              // D-031: the bar's action is a FAB and carries its shadow.
-              boxShadow: DabblerFab.shadow,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: widget.extended
-                  ? DabblerNavigationBottomBar.activeGap
-                  : 0,
-              children: <Widget>[
-                AnimatedRotation(
-                  turns: open ? DabblerNavigationBottomBar.actionOpenTurns : 0,
-                  duration: DabblerMotion.durationOf(
-                    context,
-                    DabblerMotion.slow,
-                  ),
-                  curve: DabblerMotion.easeOut,
-                  child: DabblerIcon(
-                    widget.actionIcon,
-                    weight: DabblerIconWeight.bold,
-                    size: DabblerNavigationBottomBar.glyph26,
-                    color: colors.onBrand,
-                  ),
-                ),
-                if (widget.extended)
-                  Flexible(
-                    child: Text(
-                      widget.actionLabel,
-                      style: _label(colors.onBrand),
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: DabblerPointerTarget(
+            focusNode: _actionNode,
+            onTap: toggle,
+            borderRadius: DabblerRadius.pillAll,
+            builder: (BuildContext context, bool hovered) => AnimatedContainer(
+              duration: DabblerMotion.durationOf(context, DabblerMotion.base),
+              curve: DabblerMotion.easeOut,
+              height: DabblerFab.size,
+              width: widget.extended ? null : DabblerFab.size,
+              padding: widget.extended
+                  ? const EdgeInsetsDirectional.symmetric(
+                      horizontal: DabblerSpacing.space6,
+                    )
+                  : EdgeInsetsDirectional.zero,
+              decoration: BoxDecoration(
+                color: hovered ? colors.brandPrimaryHover : colors.brandPrimary,
+                borderRadius: DabblerRadius.pillAll,
+                // D-031: the bar's action is a FAB and carries its shadow.
+                boxShadow: DabblerFab.shadow,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: widget.extended
+                    ? DabblerNavigationBottomBar.activeGap
+                    : 0,
+                children: <Widget>[
+                  AnimatedRotation(
+                    turns: open
+                        ? DabblerNavigationBottomBar.actionOpenTurns
+                        : 0,
+                    duration: DabblerMotion.durationOf(
+                      context,
+                      DabblerMotion.slow,
+                    ),
+                    curve: DabblerMotion.easeOut,
+                    child: DabblerIcon(
+                      widget.actionIcon,
+                      weight: DabblerIconWeight.bold,
+                      size: DabblerNavigationBottomBar.glyph26,
+                      color: colors.onBrand,
                     ),
                   ),
-              ],
+                  if (widget.extended)
+                    Flexible(
+                      child: Text(
+                        widget.actionLabel,
+                        style: _label(colors.onBrand),
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

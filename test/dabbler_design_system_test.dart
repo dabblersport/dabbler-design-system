@@ -31,6 +31,9 @@ const Map<String, String> deliberatelyInternal = <String, String>{
   'DabblerWheelArea':
       'KAN-1128 — DabblerAppFrame and DabblerPageLayout hold it, so the wheel '
       'is solved once; a screen that added its own would scroll twice.',
+  'DabblerWheelAside':
+      'KAN-1127 — DabblerAppFrame marks its navigation with it, so the wheel '
+      'over it scrolls the page; a screen has no such part.',
   'DabblerEdgeFade':
       'KAN-1128 — the fade DabblerRailArrows draws under its arrows. No '
       'consumer needs it alone.',

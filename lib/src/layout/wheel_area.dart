@@ -69,8 +69,9 @@ class _DabblerWheelAreaState extends State<DabblerWheelArea> {
     double most = 0;
     bool taken = false;
 
-    void visit(Element e) {
+    void visit(Element e, {bool aside = false}) {
       final Widget w = e.widget;
+      if (w is DabblerWheelAside) aside = true;
       // A hidden tab or a covered page.
       if ((w is Offstage && w.offstage) || (w is TickerMode && !w.enabled)) {
         return;
@@ -87,7 +88,7 @@ class _DabblerWheelAreaState extends State<DabblerWheelArea> {
           if (r.contains(pointer) && p.maxScrollExtent > p.minScrollExtent) {
             taken = true;
           }
-          if (r.width * r.height > most) {
+          if (!aside && r.width * r.height > most) {
             most = r.width * r.height;
             main = list;
           }
@@ -95,7 +96,7 @@ class _DabblerWheelAreaState extends State<DabblerWheelArea> {
           return;
         }
       }
-      e.visitChildren(visit);
+      e.visitChildren((Element c) => visit(c, aside: aside));
     }
 
     context.visitChildElements(visit);
@@ -119,4 +120,18 @@ class _DabblerWheelAreaState extends State<DabblerWheelArea> {
     onPointerSignal: DabblerWindowSize.of(context).isPhone ? null : _onSignal,
     child: widget.child,
   );
+}
+
+/// Marks what stands beside the page inside a [DabblerWheelArea]: the side
+/// navigation. It scrolls itself where it has more than fits, and otherwise the
+/// wheel over it goes to the page, never the other way round.
+class DabblerWheelAside extends StatelessWidget {
+  /// Creates it.
+  const DabblerWheelAside({super.key, required this.child});
+
+  /// The navigation.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
 }

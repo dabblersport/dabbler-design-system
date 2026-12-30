@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../controls/rail_arrows.dart';
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
 import '../tokens/dabbler_colors.dart';
@@ -81,17 +82,19 @@ class DabblerInputRowChipStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      clipBehavior: Clip.hardEdge,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          for (int i = 0; i < chips.length; i++) ...<Widget>[
-            if (i > 0) const SizedBox(width: DabblerSpacing.iconGap),
-            chips[i],
+    return DabblerRailArrows(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.hardEdge,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            for (int i = 0; i < chips.length; i++) ...<Widget>[
+              if (i > 0) const SizedBox(width: DabblerSpacing.iconGap),
+              chips[i],
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

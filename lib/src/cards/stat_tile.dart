@@ -5,6 +5,7 @@ import '../foundations/sport_accent.dart';
 import '../forms/input_row.dart' show DabblerChevron;
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
+import '../layout/window_size.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_home_frame.dart';
@@ -236,6 +237,9 @@ class DabblerStatTile extends StatefulWidget {
   /// `--subtle` on a big tile, 14 in the tile's ink on a small or narrow one.
   /// [trailing] wins over it. False, the default, draws nothing.
   final bool chevron;
+
+  /// How small a label may get beside a page's content, before it is cut.
+  static const double labelMinScale = 0.75;
 
   /// The small tile's chevron size — `size: 14`.
   static const double smallChevronSize = 14;
@@ -487,28 +491,53 @@ class _DabblerStatTileState extends State<DabblerStatTile> {
               direction,
             ).copyWith(color: fg),
           ),
-        Text(
-          widget.label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style:
-              size == DabblerStatTileSize.detail ||
-                  size == DabblerStatTileSize.setting
-              // The Details fact tile's caption and the Settings tile's label:
-              // 11/15 regular in the tone's muted ink (`Details.dc.html:102`,
-              // `Settings.dc.html:151`).
-              ? DabblerType.caption2
-                    .resolveForDirection(direction)
-                    .copyWith(
-                      color: DabblerStatTile.subFor(colors, widget.tone),
-                    )
-              : DabblerType.footnote
-                    .resolveIn(context)
-                    .copyWith(
-                      color: fg,
-                      fontWeight: DabblerStatTile.labelWeight,
-                    ),
-        ),
+        // Beside a page's content the grid is narrower than on a phone: the
+        // label gets a little smaller before it is cut (KAN-1127).
+        if (DabblerWindowSize.of(context).isPhone)
+          Text(
+            widget.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style:
+                size == DabblerStatTileSize.detail ||
+                    size == DabblerStatTileSize.setting
+                // The Details fact tile's caption and the Settings tile's label:
+                // 11/15 regular in the tone's muted ink (`Details.dc.html:102`,
+                // `Settings.dc.html:151`).
+                ? DabblerType.caption2
+                      .resolveForDirection(direction)
+                      .copyWith(
+                        color: DabblerStatTile.subFor(colors, widget.tone),
+                      )
+                : DabblerType.footnote
+                      .resolveIn(context)
+                      .copyWith(
+                        color: fg,
+                        fontWeight: DabblerStatTile.labelWeight,
+                      ),
+          )
+        else
+          DabblerStatTileValue(
+            widget.label,
+            minScale: DabblerStatTile.labelMinScale,
+            style:
+                size == DabblerStatTileSize.detail ||
+                    size == DabblerStatTileSize.setting
+                // The Details fact tile's caption and the Settings tile's label:
+                // 11/15 regular in the tone's muted ink (`Details.dc.html:102`,
+                // `Settings.dc.html:151`).
+                ? DabblerType.caption2
+                      .resolveForDirection(direction)
+                      .copyWith(
+                        color: DabblerStatTile.subFor(colors, widget.tone),
+                      )
+                : DabblerType.footnote
+                      .resolveIn(context)
+                      .copyWith(
+                        color: fg,
+                        fontWeight: DabblerStatTile.labelWeight,
+                      ),
+          ),
         if (widget.sub != null)
           Text(
             widget.sub!,

@@ -14,7 +14,7 @@ import 'window_size.dart';
 /// The bottom bar is the page's own on a phone (`DabblerPage.bottomOverlay`).
 ///
 /// The first Tab on a page just opened goes to the navigation, and the wheel
-/// scrolls the page from anywhere beside it.
+/// scrolls the page from anywhere beside it, the navigation included.
 class DabblerAppFrame extends StatefulWidget {
   /// Creates the frame.
   const DabblerAppFrame({
@@ -91,41 +91,43 @@ class _DabblerAppFrameState extends State<DabblerAppFrame> {
       color: DabblerColors.of(
         context,
       ).bgPrimary.withValues(alpha: widget.pushed ? 0 : 1),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          // One slot at every size, so the page is always the second child.
-          KeyedSubtree(
-            key: const ValueKey<String>('dabbler-app-frame/navigation'),
-            // Groups, so Tab walks the navigation before the page.
-            child: FocusTraversalGroup(
-              child: Focus(
-                focusNode: _navigation,
-                onFocusChange: (bool within) {
-                  if (within) _tabbed = true;
-                },
-                child: phone ? const SizedBox.shrink() : widget.navigation,
+      child: DabblerWheelArea(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            // One slot at every size, so the page is always the second child.
+            KeyedSubtree(
+              key: const ValueKey<String>('dabbler-app-frame/navigation'),
+              // Groups, so Tab walks the navigation before the page.
+              child: FocusTraversalGroup(
+                child: Focus(
+                  focusNode: _navigation,
+                  onFocusChange: (bool within) {
+                    if (within) _tabbed = true;
+                  },
+                  child: phone
+                      ? const SizedBox.shrink()
+                      : DabblerWheelAside(child: widget.navigation),
+                ),
               ),
             ),
-          ),
-          Expanded(
-            key: const ValueKey<String>('dabbler-app-frame/page'),
-            // Its own semantics node: a route's barrier drops everything
-            // painted before it up to the nearest one, and the navigation is
-            // painted before the page.
-            child: Semantics(
-              container: true,
-              explicitChildNodes: true,
-              child: Focus(
-                canRequestFocus: false,
-                skipTraversal: true,
-                onKeyEvent: _onPageKey,
-                child: FocusTraversalGroup(
-                  child: ClipRect(
-                    clipBehavior: widget.pushed && !phone
-                        ? Clip.hardEdge
-                        : Clip.none,
-                    child: DabblerWheelArea(
+            Expanded(
+              key: const ValueKey<String>('dabbler-app-frame/page'),
+              // Its own semantics node: a route's barrier drops everything
+              // painted before it up to the nearest one, and the navigation is
+              // painted before the page.
+              child: Semantics(
+                container: true,
+                explicitChildNodes: true,
+                child: Focus(
+                  canRequestFocus: false,
+                  skipTraversal: true,
+                  onKeyEvent: _onPageKey,
+                  child: FocusTraversalGroup(
+                    child: ClipRect(
+                      clipBehavior: widget.pushed && !phone
+                          ? Clip.hardEdge
+                          : Clip.none,
                       child: MediaQuery.removePadding(
                         context: context,
                         // The navigation stands in that side's inset and pads
@@ -139,8 +141,8 @@ class _DabblerAppFrameState extends State<DabblerAppFrame> {
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

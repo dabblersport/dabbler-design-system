@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../interaction/focus_semantics.dart';
 import '../controls/button.dart';
 import '../feedback/spinner.dart';
 import '../foundations/icon.dart';
@@ -11,6 +12,7 @@ import '../interaction/expanded_hit_area.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_home_frame.dart';
 import '../tokens/dabbler_motion.dart';
+import '../layout/form_panel.dart';
 import '../layout/settings_parts.dart' show DabblerSettingsHeader;
 import '../tokens/dabbler_type.dart';
 
@@ -326,6 +328,9 @@ class DabblerNavigationTopBar extends StatelessWidget {
   /// shows `arrow-circle-right` — pointing at the inline start, where the
   /// button sits and where "back" leads.
   static const String backIcon = 'arrow-circle-left';
+
+  /// The same button's glyph in a [DabblerFormPanel], never mirrored.
+  static const String closeIcon = 'close-circle';
 
   /// Draws no ground of its own, so the bar sits on whatever is behind it — a
   /// tinted hero (`Settings.dc.html:49`, the root header on the brand tint).
@@ -756,15 +761,17 @@ class DabblerNavigationTopBar extends StatelessWidget {
       label: DabblerNavigationUnreadDot.semanticLabel(action),
       value: action.loading ? DabblerSpinner.defaultLabel : null,
       onTap: onPressed,
-      child: ExcludeSemantics(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onPressed,
-          child: DabblerFocusRing(
-            borderRadius: DabblerRadius.pillAll,
-            child: DabblerPressScale.gesture(
-              enabled: onPressed != null,
-              child: body,
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onPressed,
+            child: DabblerFocusRing(
+              borderRadius: DabblerRadius.pillAll,
+              child: DabblerPressScale.gesture(
+                enabled: onPressed != null,
+                child: body,
+              ),
             ),
           ),
         ),
@@ -856,6 +863,14 @@ class DabblerNavigationTopBar extends StatelessWidget {
   Widget _titledRow(BuildContext context, DabblerColors colors) {
     final TextDirection dir = Directionality.of(context);
     final VoidCallback? back = onBack;
+    // A form's panel is closed, not gone back from (`WEB-LAYOUT.md` §3).
+    final bool closes = DabblerFormPanel.holds(context);
+    final MaterialLocalizations? names = closes
+        ? Localizations.of<MaterialLocalizations>(
+            context,
+            MaterialLocalizations,
+          )
+        : null;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
@@ -863,44 +878,46 @@ class DabblerNavigationTopBar extends StatelessWidget {
           Semantics(
             container: true,
             button: true,
-            label: backLabel,
+            label: names?.closeButtonLabel ?? backLabel,
             onTap: back,
-            child: ExcludeSemantics(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: back,
-                child: DabblerFocusRing(
-                  borderRadius: DabblerRadius.pillAll,
-                  child: DabblerPressScale.gesture(
-                    child: SizedBox(
-                      width: DabblerSizing.touchTargetMin,
-                      height: DabblerSizing.touchTargetMin,
-                      child: Center(
-                        child: Container(
-                          width: backButtonSide,
-                          height: backButtonSide,
-                          decoration: plain || _drawnTitled
-                              ? null
-                              : BoxDecoration(
-                                  // `background:var(--surface-card);
-                                  // border:1px solid var(--outline-card)`.
-                                  color: colors.surfaceCard,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: colors.borderDefault,
-                                    width: DabblerSizing.borderDefault,
+            child: DabblerFocusSemantics(
+              child: ExcludeSemantics(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: back,
+                  child: DabblerFocusRing(
+                    borderRadius: DabblerRadius.pillAll,
+                    child: DabblerPressScale.gesture(
+                      child: SizedBox(
+                        width: DabblerSizing.touchTargetMin,
+                        height: DabblerSizing.touchTargetMin,
+                        child: Center(
+                          child: Container(
+                            width: backButtonSide,
+                            height: backButtonSide,
+                            decoration: plain || _drawnTitled
+                                ? null
+                                : BoxDecoration(
+                                    // `background:var(--surface-card);
+                                    // border:1px solid var(--outline-card)`.
+                                    color: colors.surfaceCard,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: colors.borderDefault,
+                                      width: DabblerSizing.borderDefault,
+                                    ),
                                   ),
-                                ),
-                          child: Center(
-                            // Measured 2026-10-03: `arrow-circle-left` and
-                            // `-right` are true pixel mirrors in
-                            // iconsax_flutter, so RTL draws the start-pointing
-                            // glyph. See [DabblerIconMirror].
-                            child: DabblerIcon(
-                              backIcon,
-                              mirrorInRtl: true,
-                              size: backGlyphSize,
-                              color: colors.textPrimary,
+                            child: Center(
+                              // Measured 2026-10-03: `arrow-circle-left` and
+                              // `-right` are true pixel mirrors in
+                              // iconsax_flutter, so RTL draws the start-pointing
+                              // glyph. See [DabblerIconMirror].
+                              child: DabblerIcon(
+                                closes ? closeIcon : backIcon,
+                                mirrorInRtl: !closes,
+                                size: backGlyphSize,
+                                color: colors.textPrimary,
+                              ),
                             ),
                           ),
                         ),
@@ -970,22 +987,24 @@ class DabblerNavigationTopBar extends StatelessWidget {
       button: true,
       label: avatarLabel,
       onTap: onPressed,
-      child: ExcludeSemantics(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onPressed,
-          child: DabblerFocusRing(
-            borderRadius: DabblerRadius.pillAll,
-            child: DabblerPressScale.gesture(
-              child: _drawn
-                  // The avatar lays out at its own 36; the 45 target is a
-                  // hit-test-only area around the gesture, below.
-                  ? avatar
-                  : SizedBox(
-                      width: DabblerSizing.touchTargetMin,
-                      height: DabblerSizing.touchTargetMin,
-                      child: Center(child: avatar),
-                    ),
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onPressed,
+            child: DabblerFocusRing(
+              borderRadius: DabblerRadius.pillAll,
+              child: DabblerPressScale.gesture(
+                child: _drawn
+                    // The avatar lays out at its own 36; the 45 target is a
+                    // hit-test-only area around the gesture, below.
+                    ? avatar
+                    : SizedBox(
+                        width: DabblerSizing.touchTargetMin,
+                        height: DabblerSizing.touchTargetMin,
+                        child: Center(child: avatar),
+                      ),
+              ),
             ),
           ),
         ),

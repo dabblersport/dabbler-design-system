@@ -1,6 +1,7 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
+import '../interaction/focus_semantics.dart';
 import '../foundations/icon.dart';
 import '../interaction/pointer_target.dart';
 import '../tokens/dabbler_colors.dart';
@@ -145,56 +146,58 @@ class _CreateTile extends StatelessWidget {
       role: SemanticsRole.menuItem,
       label: item.label,
       onTap: onTap,
-      child: ExcludeSemantics(
-        child: DabblerPointerTarget(
-          onTap: onTap,
-          borderRadius: DabblerRadius.xlAll,
-          builder: (BuildContext context, bool hovered) => Column(
-            mainAxisSize: MainAxisSize.min,
-            // `gap: 7` — transcribed literally, see [createTileGap].
-            spacing: DabblerNavigationBottomBar.createTileGap,
-            children: <Widget>[
-              Container(
-                height: DabblerNavigationBottomBar.createTileHeight,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  // `--neutral-200` is `--surface-sunken`
-                  // (`tokens/colors.css:34`) by default; per-tile tone per
-                  // DSG-NEW-001. The pointer deepens it by the same share the
-                  // theme plates are mixed at.
-                  color: hovered
-                      ? Color.lerp(plate, ink, dabblerNavigationThemePlateMix)
-                      : plate,
-                  borderRadius: DabblerRadius.xlAll,
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: DabblerPointerTarget(
+            onTap: onTap,
+            borderRadius: DabblerRadius.xlAll,
+            builder: (BuildContext context, bool hovered) => Column(
+              mainAxisSize: MainAxisSize.min,
+              // `gap: 7` — transcribed literally, see [createTileGap].
+              spacing: DabblerNavigationBottomBar.createTileGap,
+              children: <Widget>[
+                Container(
+                  height: DabblerNavigationBottomBar.createTileHeight,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    // `--neutral-200` is `--surface-sunken`
+                    // (`tokens/colors.css:34`) by default; per-tile tone per
+                    // DSG-NEW-001. The pointer deepens it by the same share the
+                    // theme plates are mixed at.
+                    color: hovered
+                        ? Color.lerp(plate, ink, dabblerNavigationThemePlateMix)
+                        : plate,
+                    borderRadius: DabblerRadius.xlAll,
+                  ),
+                  child: DabblerIcon(
+                    item.icon,
+                    // `size={26}` (`NavigationBottomBar.jsx:116`) — off-ramp,
+                    // transcribed.
+                    size: DabblerNavigationBottomBar.glyph26,
+                    color: ink,
+                  ),
                 ),
-                child: DabblerIcon(
-                  item.icon,
-                  // `size={26}` (`NavigationBottomBar.jsx:116`) — off-ramp,
-                  // transcribed.
-                  size: DabblerNavigationBottomBar.glyph26,
-                  color: ink,
+                Text(
+                  item.label,
+                  textAlign: TextAlign.center,
+                  textDirection: direction,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  // `fontSize: 12.5, fontWeight: 500, color: var(--text-body)`
+                  // (`NavigationBottomBar.jsx:119-124`). `--text-body` is
+                  // referenced once and declared nowhere; **D-007(1)** rules it
+                  // a defect, and the rendered specimen paints ordinary body ink.
+                  style: DabblerType.caption1
+                      .resolveForDirection(direction)
+                      .copyWith(
+                        fontSize: DabblerNavigationBottomBar.createLabelSize,
+                        height: 1.25,
+                        color: colors.textPrimary,
+                        fontWeight: DabblerType.medium,
+                      ),
                 ),
-              ),
-              Text(
-                item.label,
-                textAlign: TextAlign.center,
-                textDirection: direction,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                // `fontSize: 12.5, fontWeight: 500, color: var(--text-body)`
-                // (`NavigationBottomBar.jsx:119-124`). `--text-body` is
-                // referenced once and declared nowhere; **D-007(1)** rules it
-                // a defect, and the rendered specimen paints ordinary body ink.
-                style: DabblerType.caption1
-                    .resolveForDirection(direction)
-                    .copyWith(
-                      fontSize: DabblerNavigationBottomBar.createLabelSize,
-                      height: 1.25,
-                      color: colors.textPrimary,
-                      fontWeight: DabblerType.medium,
-                    ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

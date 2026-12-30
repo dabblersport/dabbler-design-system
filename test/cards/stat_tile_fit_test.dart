@@ -89,6 +89,10 @@ void main() {
   }
 
   testWidgets('default is unchanged: clip, full size', (WidgetTester t) async {
+    t.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     await t.pumpWidget(
       _host(
         const SizedBox(

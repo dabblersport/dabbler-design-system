@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' show MaterialLocalizations;
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/pointer_target.dart';
 import '../layout/window_size.dart';
 import '../tokens/dabbler_colors.dart';
@@ -176,27 +177,30 @@ class DabblerRailArrow extends StatelessWidget {
       button: true,
       label: label,
       onTap: onPressed,
-      excludeSemantics: true,
-      child: DabblerPointerTarget(
-        onTap: onPressed,
-        borderRadius: DabblerRadius.pillAll,
-        builder: (BuildContext context, bool hovered) => Container(
-          width: DabblerRailArrows.size,
-          height: DabblerRailArrows.size,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: hovered ? colors.surfaceSunken : colors.surfaceCard,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: colors.borderDefault,
-              width: DabblerSizing.borderDefault,
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: DabblerPointerTarget(
+            onTap: onPressed,
+            borderRadius: DabblerRadius.pillAll,
+            builder: (BuildContext context, bool hovered) => Container(
+              width: DabblerRailArrows.size,
+              height: DabblerRailArrows.size,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: hovered ? colors.surfaceSunken : colors.surfaceCard,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: colors.borderDefault,
+                  width: DabblerSizing.borderDefault,
+                ),
+              ),
+              child: DabblerIcon(
+                icon,
+                size: DabblerSizing.iconSm,
+                color: colors.textPrimary,
+                mirrorInRtl: true,
+              ),
             ),
-          ),
-          child: DabblerIcon(
-            icon,
-            size: DabblerSizing.iconSm,
-            color: colors.textPrimary,
-            mirrorInRtl: true,
           ),
         ),
       ),

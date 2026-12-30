@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../navigation/side_navigation.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import 'app_frame.dart';
@@ -74,7 +75,11 @@ enum DabblerPageType {
 /// [showsSide] to leave a part out of the column when the pane has it.
 ///
 /// Where a wide window is still too narrow for both panes at their widths, the
-/// second pane keeps its width and the column takes what is left.
+/// second pane keeps its width and the column takes what is left. A
+/// [DabblerPageType.details] page does that only down to [minDetailsColumn];
+/// under it the page is the medium one, a column with its action bar. (A menu
+/// of 240, 640, a gap and 360 need 1264; a window of 1024 would leave the
+/// column narrower than a phone.)
 class DabblerPageLayout extends StatelessWidget {
   /// A whole page: bars, background, safe areas and keyboard.
   const DabblerPageLayout({
@@ -175,8 +180,25 @@ class DabblerPageLayout extends StatelessWidget {
   static const double paneGap = DabblerSpacing.space8;
 
   /// Whether [type] draws its second pane in the window [context] is in.
-  static bool showsSide(BuildContext context, DabblerPageType type) =>
-      type.side != null && DabblerWindowSize.of(context).isWide;
+  static bool showsSide(BuildContext context, DabblerPageType type) {
+    final double? side = type.side;
+    if (side == null || !DabblerWindowSize.of(context).isWide) return false;
+    return type != DabblerPageType.details ||
+        MediaQuery.sizeOf(context).width -
+                DabblerSideNavigation.menuWidth -
+                pageMargin * 2 -
+                paneGap -
+                side >=
+            minDetailsColumn;
+  }
+
+  /// Between the two panes of a [DabblerPageType.details] page and the edges of
+  /// the space they stand in.
+  static const double pageMargin = DabblerSpacing.space8;
+
+  /// The narrowest the column of a [DabblerPageType.details] page gets beside
+  /// its card.
+  static const double minDetailsColumn = DabblerPage.readableWidth;
 
   /// The content width of a [type] page: [double.infinity] for the full width
   /// of a phone, or the phone column with [phoneColumn].
@@ -225,6 +247,10 @@ class DabblerPageLayout extends StatelessWidget {
       phoneColumn: phoneColumn,
     );
 
+    final double margin = two && type == DabblerPageType.details
+        ? pageMargin
+        : 0;
+
     final Widget panes = _Panes(
       sideWidth: type.side ?? 0,
       side: listed
@@ -238,12 +264,16 @@ class DabblerPageLayout extends StatelessWidget {
       main: listed ? (_detail ?? _emptyDetail!) : child,
       apart: type.fillsWide,
     );
+    final Widget body = Padding(
+      padding: EdgeInsets.symmetric(horizontal: margin),
+      child: panes,
+    );
 
     if (_bare) {
       final Widget centred = Center(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: width),
-          child: panes,
+          constraints: BoxConstraints(maxWidth: width + margin * 2),
+          child: body,
         ),
       );
       return DabblerWheelArea(
@@ -257,11 +287,16 @@ class DabblerPageLayout extends StatelessWidget {
     }
     return DabblerWheelArea(
       child: DabblerPage(
-        topBar: topBar,
+        topBar: margin == 0 || topBar == null
+            ? topBar
+            : Padding(
+                padding: const EdgeInsets.symmetric(horizontal: pageMargin),
+                child: topBar,
+              ),
         bottomBar: type == DabblerPageType.details && two ? null : bottomBar,
         resizeForKeyboard: resizeForKeyboard,
-        maxContentWidth: width,
-        body: panes,
+        maxContentWidth: width + margin * 2,
+        body: body,
       ),
     );
   }
