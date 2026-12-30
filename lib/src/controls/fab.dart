@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
 import '../tokens/dabbler_colors.dart';
@@ -225,38 +226,41 @@ class DabblerFab extends StatelessWidget {
       button: true,
       enabled: enabled,
       onTap: onPressed,
-      child: ExcludeSemantics(
-        child: _interactive(
-          enabled: enabled,
-          child: Opacity(
-            opacity: enabled ? 1 : disabledOpacity,
-            child: Container(
-              width: size,
-              height: size,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: backgroundOf(tone, colors),
-                borderRadius: const BorderRadius.all(
-                  Radius.circular(cornerRadius),
-                ),
-                boxShadow: shadow,
-              ),
-              child: IconTheme.merge(
-                data: IconThemeData(
-                  color: foregroundOf(tone, colors),
-                  size: DabblerSizing.iconMd,
-                ),
-                child: DefaultTextStyle.merge(
-                  // `FAB.jsx`: `fontSize: 24, fontWeight: 700, lineHeight: 1`.
-                  // 24 is the native icon grid, [DabblerSizing.iconMd], so a
-                  // text glyph and an icon child render at the same size.
-                  style: TextStyle(
-                    color: foregroundOf(tone, colors),
-                    fontSize: DabblerSizing.iconMd,
-                    fontWeight: FontWeight.w700,
-                    height: 1,
+      child: DabblerFocusSemantics(
+        enabled: enabled,
+        child: ExcludeSemantics(
+          child: _interactive(
+            enabled: enabled,
+            child: Opacity(
+              opacity: enabled ? 1 : disabledOpacity,
+              child: Container(
+                width: size,
+                height: size,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: backgroundOf(tone, colors),
+                  borderRadius: const BorderRadius.all(
+                    Radius.circular(cornerRadius),
                   ),
-                  child: child,
+                  boxShadow: shadow,
+                ),
+                child: IconTheme.merge(
+                  data: IconThemeData(
+                    color: foregroundOf(tone, colors),
+                    size: DabblerSizing.iconMd,
+                  ),
+                  child: DefaultTextStyle.merge(
+                    // `FAB.jsx`: `fontSize: 24, fontWeight: 700, lineHeight: 1`.
+                    // 24 is the native icon grid, [DabblerSizing.iconMd], so a
+                    // text glyph and an icon child render at the same size.
+                    style: TextStyle(
+                      color: foregroundOf(tone, colors),
+                      fontSize: DabblerSizing.iconMd,
+                      fontWeight: FontWeight.w700,
+                      height: 1,
+                    ),
+                    child: child,
+                  ),
                 ),
               ),
             ),

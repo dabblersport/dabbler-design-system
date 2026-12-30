@@ -309,7 +309,11 @@ class DabblerNewsCard extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: marginBottom),
-      child: DabblerFeedTappable(onTap: onTap, child: card),
+      child: DabblerFeedTappable(
+        onTap: onTap,
+        semanticLabel: title,
+        child: card,
+      ),
     );
   }
 }

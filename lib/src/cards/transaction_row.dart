@@ -93,7 +93,7 @@ class DabblerTransactionRow extends StatelessWidget {
     final DabblerColors colors = DabblerColors.of(context);
     return DabblerCard(
       onTap: onTap,
-      semanticLabel: semanticLabel,
+      semanticLabel: semanticLabel ?? title,
       child: Row(
         children: <Widget>[
           if (leading != null) ...<Widget>[

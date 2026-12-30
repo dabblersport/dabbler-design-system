@@ -193,6 +193,8 @@ void main() {
           hasCheckedState: true,
           isInMutuallyExclusiveGroup: true,
           hasTapAction: true,
+          isFocusable: true,
+          hasFocusAction: true,
         ),
       );
       h.dispose();

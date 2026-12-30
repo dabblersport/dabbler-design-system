@@ -54,24 +54,26 @@ class DabblerSportRailHeader extends StatelessWidget {
           link: true,
           label: actionLabel,
           onTap: onAction,
-          child: ExcludeSemantics(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onAction,
-              child: DabblerFocusRing(
-                borderRadius: DabblerRadius.smAll,
-                child: Padding(
-                  padding: _inset,
-                  child: SizedBox(
-                    height: DabblerType.subheadline.latinLeading,
-                    child: Align(
-                      widthFactor: 1,
-                      child: _text(
-                        context,
-                        actionLabel,
-                        DabblerType.footnote,
-                        colors.brandPrimary,
-                        weight: DabblerType.semibold,
+          child: DabblerFocusSemantics(
+            child: ExcludeSemantics(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onAction,
+                child: DabblerFocusRing(
+                  borderRadius: DabblerRadius.smAll,
+                  child: Padding(
+                    padding: _inset,
+                    child: SizedBox(
+                      height: DabblerType.subheadline.latinLeading,
+                      child: Align(
+                        widthFactor: 1,
+                        child: _text(
+                          context,
+                          actionLabel,
+                          DabblerType.footnote,
+                          colors.brandPrimary,
+                          weight: DabblerType.semibold,
+                        ),
                       ),
                     ),
                   ),

@@ -223,6 +223,8 @@ void main() {
           hasCheckedState: true,
           isChecked: true,
           hasTapAction: true,
+          isFocusable: true,
+          hasFocusAction: true,
         ),
       );
       h.dispose();

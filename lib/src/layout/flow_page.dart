@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../controls/button.dart';
 import '../foundations/icon.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../tokens/dabbler_colors.dart';
 import '../navigation/step_progress.dart';
@@ -486,24 +487,27 @@ class _FlowBackButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
-      excludeSemantics: true,
       onTap: onPressed,
-      child: DabblerFocusRing(
-        enabled: true,
-        canRequestFocus: true,
-        borderRadius: DabblerRadius.pillAll,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onPressed,
-          child: SizedBox(
-            width: DabblerSizing.touchTargetMin,
-            height: DabblerSizing.touchTargetMin,
-            child: Center(
-              child: DabblerIcon(
-                'arrow-circle-left',
-                mirrorInRtl: true,
-                size: DabblerFlowPage.backGlyphSize,
-                color: DabblerColors.of(context).textPrimary,
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: DabblerFocusRing(
+            enabled: true,
+            canRequestFocus: true,
+            borderRadius: DabblerRadius.pillAll,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onPressed,
+              child: SizedBox(
+                width: DabblerSizing.touchTargetMin,
+                height: DabblerSizing.touchTargetMin,
+                child: Center(
+                  child: DabblerIcon(
+                    'arrow-circle-left',
+                    mirrorInRtl: true,
+                    size: DabblerFlowPage.backGlyphSize,
+                    color: DabblerColors.of(context).textPrimary,
+                  ),
+                ),
               ),
             ),
           ),

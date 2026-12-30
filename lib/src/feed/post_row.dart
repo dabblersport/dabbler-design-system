@@ -668,6 +668,14 @@ class DabblerPostRow extends StatelessWidget {
       ),
     );
 
-    return DabblerFeedTappable(onTap: onTap, child: content);
+    return DabblerFeedTappable(
+      onTap: onTap,
+      // A post has no title: who wrote it, and what.
+      semanticLabel: <String>[
+        name,
+        if (body.trim().isNotEmpty) body.trim(),
+      ].join(', '),
+      child: content,
+    );
   }
 }

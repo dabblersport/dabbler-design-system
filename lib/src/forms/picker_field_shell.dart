@@ -399,29 +399,32 @@ class _PickerButtonState extends State<_PickerButton> {
       expanded: widget.open,
       label: widget.semanticsLabel,
       onTap: widget.enabled ? widget.onPressed : null,
-      child: ExcludeSemantics(
-        child: FocusableActionDetector(
-          enabled: widget.enabled,
-          mouseCursor: SystemMouseCursors.click,
-          onShowFocusHighlight: _setFocused,
-          actions: <Type, Action<Intent>>{
-            // Enter and Space, which the source's `<button>` role gets from
-            // the user agent and Flutter does not.
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (ActivateIntent intent) {
-                _activate();
-                return null;
-              },
-            ),
-          },
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.enabled ? widget.onPressed : null,
-            child: DabblerFocusRing.visible(
-              visible: _focused,
-              enabled: widget.enabled,
-              borderRadius: DabblerRadius.pillAll,
-              child: target,
+      child: DabblerFocusSemantics(
+        enabled: widget.enabled,
+        child: ExcludeSemantics(
+          child: FocusableActionDetector(
+            enabled: widget.enabled,
+            mouseCursor: SystemMouseCursors.click,
+            onShowFocusHighlight: _setFocused,
+            actions: <Type, Action<Intent>>{
+              // Enter and Space, which the source's `<button>` role gets from
+              // the user agent and Flutter does not.
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (ActivateIntent intent) {
+                  _activate();
+                  return null;
+                },
+              ),
+            },
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.enabled ? widget.onPressed : null,
+              child: DabblerFocusRing.visible(
+                visible: _focused,
+                enabled: widget.enabled,
+                borderRadius: DabblerRadius.pillAll,
+                child: target,
+              ),
             ),
           ),
         ),

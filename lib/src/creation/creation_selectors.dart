@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -62,22 +63,26 @@ class _Cell extends StatelessWidget {
       checked: selected,
       button: true,
       label: label,
-      excludeSemantics: true,
       onTap: onTap,
-      child: DabblerFocusRing(
+      child: DabblerFocusSemantics(
         enabled: onTap != null,
-        borderRadius: radius,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: DecoratedBox(
-            decoration: _cellDecoration(
-              context,
-              selected,
-              radius,
-              circle: circle,
+        child: ExcludeSemantics(
+          child: DabblerFocusRing(
+            enabled: onTap != null,
+            borderRadius: radius,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: DecoratedBox(
+                decoration: _cellDecoration(
+                  context,
+                  selected,
+                  radius,
+                  circle: circle,
+                ),
+                child: child,
+              ),
             ),
-            child: child,
           ),
         ),
       ),
@@ -438,32 +443,36 @@ class DabblerCreationLink extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
-      excludeSemantics: true,
       onTap: onTap,
-      child: DabblerFocusRing(
+      child: DabblerFocusSemantics(
         enabled: onTap != null,
-        borderRadius: DabblerRadius.smAll,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              DabblerCreationText(
-                label,
-                style: size == DabblerCreationLinkSize.small
-                    ? DabblerType.footnote
-                    : DabblerType.smallTight,
-                weight: DabblerType.semibold,
-                color: style.label,
-                maxLines: 1,
-                softWrap: false,
+        child: ExcludeSemantics(
+          child: DabblerFocusRing(
+            enabled: onTap != null,
+            borderRadius: DabblerRadius.smAll,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  DabblerCreationText(
+                    label,
+                    style: size == DabblerCreationLinkSize.small
+                        ? DabblerType.footnote
+                        : DabblerType.smallTight,
+                    weight: DabblerType.semibold,
+                    color: style.label,
+                    maxLines: 1,
+                    softWrap: false,
+                  ),
+                  if (icon != null) ...<Widget>[
+                    const SizedBox(width: 5),
+                    DabblerIcon(icon!, size: 16, color: style.label),
+                  ],
+                ],
               ),
-              if (icon != null) ...<Widget>[
-                const SizedBox(width: 5),
-                DabblerIcon(icon!, size: 16, color: style.label),
-              ],
-            ],
+            ),
           ),
         ),
       ),

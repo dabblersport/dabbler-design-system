@@ -396,6 +396,7 @@ class DabblerUpcomingReminder extends StatelessWidget {
   ) {
     return DabblerFeedTappable(
       onTap: u.onTap,
+      semanticLabel: u.title,
       child: DabblerSurface.card(
         radius: DabblerRadius.lg,
         borderOutside: true,
@@ -553,6 +554,7 @@ class DabblerUpcomingReminder extends StatelessWidget {
     if (_drawn) return _drawnCard(u, colors, t);
     return DabblerFeedTappable(
       onTap: u.onTap,
+      semanticLabel: u.title,
       child: DabblerSurface.card(
         radius: DabblerRadius.lg,
         padding: const EdgeInsets.all(DabblerSpacing.space4),
@@ -748,6 +750,7 @@ class DabblerUpcomingReminder extends StatelessWidget {
           for (int i = 0; i < rest.length; i++)
             DabblerFeedTappable(
               onTap: rest[i].onTap,
+              semanticLabel: rest[i].title,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   // Drawn, the first row keeps a transparent 1px rule, as the

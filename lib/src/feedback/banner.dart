@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
 import '../tokens/dabbler_colors.dart';
@@ -341,30 +342,34 @@ class DabblerBanner extends StatelessWidget {
       button: true,
       enabled: action!.onPressed != null,
       label: action!.label,
-      excludeSemantics: true,
       onTap: action!.onPressed,
-      child: _interactive(
+      child: DabblerFocusSemantics(
         enabled: action!.onPressed != null,
-        child: GestureDetector(
-          key: actionTargetKey,
-          behavior: HitTestBehavior.opaque,
-          onTap: action!.onPressed,
-          child: Container(
-            constraints: const BoxConstraints(
-              minHeight: DabblerSizing.touchTargetMin,
-            ),
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: DabblerSpacing.space4,
-            ),
-            alignment: AlignmentDirectional.center,
-            decoration: BoxDecoration(
-              borderRadius: DabblerRadius.mdAll,
-              border: Border.all(
-                color: hairline,
-                width: DabblerSizing.borderDefault,
+        child: ExcludeSemantics(
+          child: _interactive(
+            enabled: action!.onPressed != null,
+            child: GestureDetector(
+              key: actionTargetKey,
+              behavior: HitTestBehavior.opaque,
+              onTap: action!.onPressed,
+              child: Container(
+                constraints: const BoxConstraints(
+                  minHeight: DabblerSizing.touchTargetMin,
+                ),
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: DabblerSpacing.space4,
+                ),
+                alignment: AlignmentDirectional.center,
+                decoration: BoxDecoration(
+                  borderRadius: DabblerRadius.mdAll,
+                  border: Border.all(
+                    color: hairline,
+                    width: DabblerSizing.borderDefault,
+                  ),
+                ),
+                child: Text(action!.label, style: style),
               ),
             ),
-            child: Text(action!.label, style: style),
           ),
         ),
       ),
@@ -381,27 +386,31 @@ class DabblerBanner extends StatelessWidget {
       // The GestureDetector publishes a tap action of its own; without
       // excludeSemantics the two nodes sit side by side and the label never
       // reaches the tappable one.
-      excludeSemantics: true,
       onTap: onDismiss,
-      child: _interactive(
+      child: DabblerFocusSemantics(
         enabled: onDismiss != null,
-        child: GestureDetector(
-          key: dismissTargetKey,
-          behavior: HitTestBehavior.opaque,
-          onTap: onDismiss,
-          child: SizedBox(
-            width: DabblerSizing.touchTargetMin,
-            height: DabblerSizing.touchTargetMin,
-            child: Center(
-              // The source's Iconsax `close-circle`, drawn for real since
-              // T-083 adopted `iconsax_flutter` and DS-300 (KAN-235) shipped
-              // the registry. It was `Icons.cancel_outlined` as a documented
-              // stand-in until KAN-262; the hand-off has happened, so the
-              // stand-in and its caveat are gone.
-              child: DabblerIcon(
-                'close-circle',
-                size: DabblerSizing.iconSm,
-                color: ink,
+        child: ExcludeSemantics(
+          child: _interactive(
+            enabled: onDismiss != null,
+            child: GestureDetector(
+              key: dismissTargetKey,
+              behavior: HitTestBehavior.opaque,
+              onTap: onDismiss,
+              child: SizedBox(
+                width: DabblerSizing.touchTargetMin,
+                height: DabblerSizing.touchTargetMin,
+                child: Center(
+                  // The source's Iconsax `close-circle`, drawn for real since
+                  // T-083 adopted `iconsax_flutter` and DS-300 (KAN-235) shipped
+                  // the registry. It was `Icons.cancel_outlined` as a documented
+                  // stand-in until KAN-262; the hand-off has happened, so the
+                  // stand-in and its caveat are gone.
+                  child: DabblerIcon(
+                    'close-circle',
+                    size: DabblerSizing.iconSm,
+                    color: ink,
+                  ),
+                ),
               ),
             ),
           ),

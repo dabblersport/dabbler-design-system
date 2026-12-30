@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../controls/button.dart';
 import '../foundations/icon.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../navigation/step_progress.dart';
 import '../tokens/dabbler_colors.dart';
@@ -506,31 +507,35 @@ class DabblerCreationNavButton extends StatelessWidget {
       button: true,
       enabled: onPressed != null,
       label: semanticLabel,
-      excludeSemantics: true,
       onTap: onPressed,
-      child: DabblerFocusRing(
+      child: DabblerFocusSemantics(
         enabled: onPressed != null,
-        borderRadius: DabblerRadius.pillAll,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onPressed,
-          child: Container(
-            width: size,
-            height: size,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: style.controlFill,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: style.navStroke,
-                width: DabblerSizing.borderDefault,
+        child: ExcludeSemantics(
+          child: DabblerFocusRing(
+            enabled: onPressed != null,
+            borderRadius: DabblerRadius.pillAll,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onPressed,
+              child: Container(
+                width: size,
+                height: size,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: style.controlFill,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: style.navStroke,
+                    width: DabblerSizing.borderDefault,
+                  ),
+                ),
+                child: DabblerIcon(
+                  back ? 'arrow-circle-left' : 'close-circle',
+                  size: glyph,
+                  mirrorInRtl: back,
+                  color: style.ink,
+                ),
               ),
-            ),
-            child: DabblerIcon(
-              back ? 'arrow-circle-left' : 'close-circle',
-              size: glyph,
-              mirrorInRtl: back,
-              color: style.ink,
             ),
           ),
         ),

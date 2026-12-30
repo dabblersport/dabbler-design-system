@@ -455,7 +455,7 @@ class DabblerCardTicket extends StatelessWidget {
       gap: bodyGap,
       onTap: onTap,
       enabled: enabled,
-      semanticLabel: semanticLabel,
+      semanticLabel: semanticLabel ?? title,
       media: _strip(colors, direction),
       header: _titleRow(colors, direction),
       footer: _footer(colors, direction),

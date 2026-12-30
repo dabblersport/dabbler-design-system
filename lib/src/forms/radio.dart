@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 
+import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -171,47 +172,50 @@ class _DabblerRadioState extends State<DabblerRadio> {
       enabled: _enabled,
       onTap: _enabled ? _select : null,
       container: true,
-      child: ExcludeSemantics(
-        child: FocusableActionDetector(
-          enabled: _enabled,
-          onShowFocusHighlight: (bool visible) {
-            if (_ringVisible != visible) {
-              setState(() => _ringVisible = visible);
-            }
-          },
-          shortcuts: const <ShortcutActivator, Intent>{
-            SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
-            SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
-          },
-          actions: <Type, Action<Intent>>{
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (ActivateIntent intent) {
-                _select();
-                return null;
-              },
-            ),
-          },
-          mouseCursor: _enabled
-              ? SystemMouseCursors.click
-              : SystemMouseCursors.basic,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _enabled ? _select : null,
-            child: Opacity(
-              opacity: widget.disabled ? DabblerRadio.disabledOpacity : 1,
-              child: ConstrainedBox(
-                // `minHeight: var(--touch-target-min)` (`Radio.jsx:19`).
-                constraints: const BoxConstraints(
-                  minHeight: DabblerSizing.touchTargetMin,
-                ),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  // `heightFactor: 1` keeps the row's own height: an [Align]
-                  // otherwise grows to whatever space it is offered, which
-                  // would turn the 45 floor into a 45 *minimum* on a box that
-                  // has already filled the screen.
-                  heightFactor: 1,
-                  child: row,
+      child: DabblerFocusSemantics(
+        enabled: _enabled,
+        child: ExcludeSemantics(
+          child: FocusableActionDetector(
+            enabled: _enabled,
+            onShowFocusHighlight: (bool visible) {
+              if (_ringVisible != visible) {
+                setState(() => _ringVisible = visible);
+              }
+            },
+            shortcuts: const <ShortcutActivator, Intent>{
+              SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+              SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+            },
+            actions: <Type, Action<Intent>>{
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (ActivateIntent intent) {
+                  _select();
+                  return null;
+                },
+              ),
+            },
+            mouseCursor: _enabled
+                ? SystemMouseCursors.click
+                : SystemMouseCursors.basic,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _enabled ? _select : null,
+              child: Opacity(
+                opacity: widget.disabled ? DabblerRadio.disabledOpacity : 1,
+                child: ConstrainedBox(
+                  // `minHeight: var(--touch-target-min)` (`Radio.jsx:19`).
+                  constraints: const BoxConstraints(
+                    minHeight: DabblerSizing.touchTargetMin,
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    // `heightFactor: 1` keeps the row's own height: an [Align]
+                    // otherwise grows to whatever space it is offered, which
+                    // would turn the 45 floor into a 45 *minimum* on a box that
+                    // has already filled the screen.
+                    heightFactor: 1,
+                    child: row,
+                  ),
                 ),
               ),
             ),

@@ -273,6 +273,18 @@ void main() {
       onPressed: () {},
     ),
     'text link': () => DabblerTextLink(label: 'It', onPressed: () {}),
+    'checkbox': () =>
+        DabblerCheckbox(checked: false, semanticLabel: 'It', onChanged: (_) {}),
+    'radio': () =>
+        DabblerRadio(selected: false, semanticLabel: 'It', onChanged: (_) {}),
+    'slider': () =>
+        DabblerSlider(value: 5, semanticLabel: 'It', onChanged: (_) {}),
+    'stepper': () => DabblerStepper(
+      value: 5,
+      decreaseSemanticLabel: 'It',
+      onChanged: (_) {},
+    ),
+    'avatar': () => DabblerAvatar(seed: 'a', semanticLabel: 'It', onTap: () {}),
     'row action': () => DabblerRowAction(label: 'It', onPressed: () {}),
     'icon tile': () =>
         DabblerIconTile.named('heart', semanticLabel: 'It', onTap: () {}),

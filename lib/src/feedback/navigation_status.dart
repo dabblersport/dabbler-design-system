@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
 import '../navigation/bottom_bar.dart';
@@ -963,28 +964,31 @@ class _DabblerNavigationStatusState extends State<DabblerNavigationStatus> {
       container: true,
       button: true,
       label: action.label,
-      excludeSemantics: true,
       onTap: onTap,
-      child: _interactive(
-        child: GestureDetector(
-          key: live ? DabblerNavigationStatus.actionTargetKey : null,
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Container(
-            constraints: const BoxConstraints(
-              minHeight: DabblerSizing.touchTargetMin,
-            ),
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: DabblerSpacing.space2,
-            ),
-            child: Center(
-              widthFactor: 1,
-              heightFactor: 1,
-              child: Text(
-                action.label,
-                style: DabblerType.subheadline
-                    .resolveForDirection(Directionality.of(context))
-                    .copyWith(color: ink, fontWeight: DabblerType.semibold),
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: _interactive(
+            child: GestureDetector(
+              key: live ? DabblerNavigationStatus.actionTargetKey : null,
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: Container(
+                constraints: const BoxConstraints(
+                  minHeight: DabblerSizing.touchTargetMin,
+                ),
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: DabblerSpacing.space2,
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Text(
+                    action.label,
+                    style: DabblerType.subheadline
+                        .resolveForDirection(Directionality.of(context))
+                        .copyWith(color: ink, fontWeight: DabblerType.semibold),
+                  ),
+                ),
               ),
             ),
           ),
@@ -1005,33 +1009,39 @@ class _DabblerNavigationStatusState extends State<DabblerNavigationStatus> {
       container: true,
       button: true,
       label: action.label,
-      excludeSemantics: true,
       onTap: onTap,
-      child: _interactive(
-        child: GestureDetector(
-          key: live ? DabblerNavigationStatus.actionTargetKey : null,
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Container(
-            constraints: const BoxConstraints(
-              minHeight: DabblerSizing.touchTargetMin,
-            ),
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: DabblerSpacing.space4,
-            ),
-            alignment: AlignmentDirectional.center,
-            decoration: BoxDecoration(
-              borderRadius: DabblerRadius.mdAll,
-              border: Border.all(
-                color: tone.hairline,
-                width: DabblerSizing.borderDefault,
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: _interactive(
+            child: GestureDetector(
+              key: live ? DabblerNavigationStatus.actionTargetKey : null,
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: Container(
+                constraints: const BoxConstraints(
+                  minHeight: DabblerSizing.touchTargetMin,
+                ),
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: DabblerSpacing.space4,
+                ),
+                alignment: AlignmentDirectional.center,
+                decoration: BoxDecoration(
+                  borderRadius: DabblerRadius.mdAll,
+                  border: Border.all(
+                    color: tone.hairline,
+                    width: DabblerSizing.borderDefault,
+                  ),
+                ),
+                child: Text(
+                  action.label,
+                  style: DabblerType.subheadline
+                      .resolveForDirection(Directionality.of(context))
+                      .copyWith(
+                        color: tone.ink,
+                        fontWeight: DabblerType.semibold,
+                      ),
+                ),
               ),
-            ),
-            child: Text(
-              action.label,
-              style: DabblerType.subheadline
-                  .resolveForDirection(Directionality.of(context))
-                  .copyWith(color: tone.ink, fontWeight: DabblerType.semibold),
             ),
           ),
         ),
@@ -1048,20 +1058,23 @@ class _DabblerNavigationStatusState extends State<DabblerNavigationStatus> {
       container: true,
       button: true,
       label: widget.dismissSemanticLabel,
-      excludeSemantics: true,
       onTap: onTap,
-      child: _interactive(
-        child: GestureDetector(
-          key: live ? DabblerNavigationStatus.dismissTargetKey : null,
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: SizedBox.square(
-            dimension: DabblerSizing.touchTargetMin,
-            child: Center(
-              child: DabblerIcon(
-                'close-circle',
-                size: DabblerSizing.iconSm,
-                color: tone.ink,
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: _interactive(
+            child: GestureDetector(
+              key: live ? DabblerNavigationStatus.dismissTargetKey : null,
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: SizedBox.square(
+                dimension: DabblerSizing.touchTargetMin,
+                child: Center(
+                  child: DabblerIcon(
+                    'close-circle',
+                    size: DabblerSizing.iconSm,
+                    color: tone.ink,
+                  ),
+                ),
               ),
             ),
           ),

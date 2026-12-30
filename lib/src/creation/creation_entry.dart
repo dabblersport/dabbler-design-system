@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -274,37 +275,41 @@ class DabblerAddChip extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
-      excludeSemantics: true,
       onTap: onTap,
-      child: DabblerFocusRing(
+      child: DabblerFocusSemantics(
         enabled: onTap != null,
-        borderRadius: DabblerRadius.pillAll,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Container(
-            height: height,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(
-              color: colors.surfaceCard,
-              borderRadius: DabblerRadius.pillAll,
-              border: Border.all(
-                color: colors.borderDefault,
-                width: DabblerSizing.borderDefault,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                DabblerIcon('add', size: 16, color: colors.textPrimary),
-                const SizedBox(width: 5),
-                DabblerCreationText(
-                  label,
-                  style: DabblerType.footnote,
-                  weight: DabblerType.semibold,
-                  color: colors.textPrimary,
+        child: ExcludeSemantics(
+          child: DabblerFocusRing(
+            enabled: onTap != null,
+            borderRadius: DabblerRadius.pillAll,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: Container(
+                height: height,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  color: colors.surfaceCard,
+                  borderRadius: DabblerRadius.pillAll,
+                  border: Border.all(
+                    color: colors.borderDefault,
+                    width: DabblerSizing.borderDefault,
+                  ),
                 ),
-              ],
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    DabblerIcon('add', size: 16, color: colors.textPrimary),
+                    const SizedBox(width: 5),
+                    DabblerCreationText(
+                      label,
+                      style: DabblerType.footnote,
+                      weight: DabblerType.semibold,
+                      color: colors.textPrimary,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

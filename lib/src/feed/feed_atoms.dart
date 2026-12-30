@@ -12,6 +12,7 @@ library;
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/card_semantics.dart';
 import '../interaction/expanded_hit_area.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/focus_semantics.dart';
@@ -70,7 +71,12 @@ class _DabblerFeedTappableState extends State<DabblerFeedTappable> {
   Widget build(BuildContext context) {
     final VoidCallback? onTap = widget.onTap;
     if (onTap == null) return widget.child;
-    final Widget body = FocusableActionDetector(
+    Widget body({
+      FocusNode? node,
+      bool whole = false,
+    }) => FocusableActionDetector(
+      focusNode: node,
+      includeFocusSemantics: !whole,
       mouseCursor: SystemMouseCursors.click,
       onShowFocusHighlight: (bool v) => setState(() => _focused = v),
       actions: <Type, Action<Intent>>{
@@ -83,6 +89,7 @@ class _DabblerFeedTappableState extends State<DabblerFeedTappable> {
       },
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: whole,
         onTap: onTap,
         onLongPress: widget.onLongPress,
         child: Builder(
@@ -99,15 +106,22 @@ class _DabblerFeedTappableState extends State<DabblerFeedTappable> {
         ),
       ),
     );
+    if (!widget.excludeChildSemantics) {
+      return DabblerCardSemantics(
+        label: widget.semanticLabel,
+        onTap: onTap,
+        onLongPress: widget.onLongPress,
+        builder: (BuildContext context, FocusNode node, bool whole) =>
+            body(node: node, whole: whole),
+      );
+    }
     return Semantics(
       button: true,
-      container: widget.excludeChildSemantics,
+      container: true,
       label: widget.semanticLabel,
       onTap: onTap,
       onLongPress: widget.onLongPress,
-      child: widget.excludeChildSemantics
-          ? DabblerFocusSemantics(child: ExcludeSemantics(child: body))
-          : body,
+      child: DabblerFocusSemantics(child: ExcludeSemantics(child: body())),
     );
   }
 }

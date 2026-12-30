@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 
+import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -707,58 +708,60 @@ class _DabblerSliderState extends State<DabblerSlider> {
               }
             : null,
         container: true,
-        child: ExcludeSemantics(
-          // The shortcut map is an ancestor of the focus node rather than a
-          // child of it: a key event travels from the focused node upwards, so
-          // a `Shortcuts` below it would never see one. It is built here, not
-          // declared const, because Home and End carry this slider's own
-          // bounds.
-          child: Shortcuts(
-            shortcuts: <ShortcutActivator, Intent>{
-              const SingleActivator(LogicalKeyboardKey.arrowRight):
-                  const _AdjustIntent.forward(),
-              const SingleActivator(LogicalKeyboardKey.arrowLeft):
-                  const _AdjustIntent.backward(),
-              const SingleActivator(LogicalKeyboardKey.arrowUp):
-                  const _AdjustIntent.up(),
-              const SingleActivator(LogicalKeyboardKey.arrowDown):
-                  const _AdjustIntent.down(),
-              const SingleActivator(LogicalKeyboardKey.pageUp):
-                  const _AdjustIntent.page(DabblerSlider.pageStepMultiplier),
-              const SingleActivator(LogicalKeyboardKey.pageDown):
-                  const _AdjustIntent.page(-DabblerSlider.pageStepMultiplier),
-              const SingleActivator(LogicalKeyboardKey.home): _AdjustIntent.to(
-                widget.min,
-              ),
-              const SingleActivator(LogicalKeyboardKey.end): _AdjustIntent.to(
-                widget.max,
-              ),
-            },
-            child: Actions(
-              actions: <Type, Action<Intent>>{
-                _AdjustIntent: CallbackAction<_AdjustIntent>(
-                  onInvoke: (_AdjustIntent intent) {
-                    _adjust(intent, thumb, direction);
-                    return null;
-                  },
+        child: DabblerFocusSemantics(
+          enabled: _enabled,
+          child: ExcludeSemantics(
+            // The shortcut map is an ancestor of the focus node rather than a
+            // child of it: a key event travels from the focused node upwards, so
+            // a `Shortcuts` below it would never see one. It is built here, not
+            // declared const, because Home and End carry this slider's own
+            // bounds.
+            child: Shortcuts(
+              shortcuts: <ShortcutActivator, Intent>{
+                const SingleActivator(LogicalKeyboardKey.arrowRight):
+                    const _AdjustIntent.forward(),
+                const SingleActivator(LogicalKeyboardKey.arrowLeft):
+                    const _AdjustIntent.backward(),
+                const SingleActivator(LogicalKeyboardKey.arrowUp):
+                    const _AdjustIntent.up(),
+                const SingleActivator(LogicalKeyboardKey.arrowDown):
+                    const _AdjustIntent.down(),
+                const SingleActivator(LogicalKeyboardKey.pageUp):
+                    const _AdjustIntent.page(DabblerSlider.pageStepMultiplier),
+                const SingleActivator(LogicalKeyboardKey.pageDown):
+                    const _AdjustIntent.page(-DabblerSlider.pageStepMultiplier),
+                const SingleActivator(LogicalKeyboardKey.home):
+                    _AdjustIntent.to(widget.min),
+                const SingleActivator(LogicalKeyboardKey.end): _AdjustIntent.to(
+                  widget.max,
                 ),
               },
-              child: FocusableActionDetector(
-                enabled: _enabled,
-                onShowFocusHighlight: (bool visible) {
-                  if (_ringVisible[thumb] != visible) {
-                    setState(() => _ringVisible[thumb] = visible);
-                  }
+              child: Actions(
+                actions: <Type, Action<Intent>>{
+                  _AdjustIntent: CallbackAction<_AdjustIntent>(
+                    onInvoke: (_AdjustIntent intent) {
+                      _adjust(intent, thumb, direction);
+                      return null;
+                    },
+                  ),
                 },
-                mouseCursor: _enabled
-                    ? SystemMouseCursors.click
-                    : SystemMouseCursors.basic,
-                child: Center(
-                  child: DabblerFocusRing.visible(
-                    visible: _ringVisible[thumb] ?? false,
-                    enabled: _enabled,
-                    borderRadius: DabblerRadius.pillAll,
-                    child: visual,
+                child: FocusableActionDetector(
+                  enabled: _enabled,
+                  onShowFocusHighlight: (bool visible) {
+                    if (_ringVisible[thumb] != visible) {
+                      setState(() => _ringVisible[thumb] = visible);
+                    }
+                  },
+                  mouseCursor: _enabled
+                      ? SystemMouseCursors.click
+                      : SystemMouseCursors.basic,
+                  child: Center(
+                    child: DabblerFocusRing.visible(
+                      visible: _ringVisible[thumb] ?? false,
+                      enabled: _enabled,
+                      borderRadius: DabblerRadius.pillAll,
+                      child: visual,
+                    ),
                   ),
                 ),
               ),

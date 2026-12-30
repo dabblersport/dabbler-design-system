@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../controls/chip.dart';
 import '../foundations/icon.dart';
+import '../interaction/focus_semantics.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import 'menu.dart';
@@ -190,20 +191,23 @@ class DabblerSortControl<T> extends StatelessWidget {
       enabled: enabled,
       label: semanticLabel ?? '$label, $current',
       onTap: enabled ? () => _open(context) : null,
-      child: ExcludeSemantics(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            DabblerChip(
-              label: '$label: $current',
-              onTap: enabled ? () => _open(context) : null,
-              leadingIcon: DabblerIcon(
-                chevronIconName,
-                size: DabblerSizing.iconSm,
-                color: colors.textSecondary,
+      child: DabblerFocusSemantics(
+        enabled: enabled,
+        child: ExcludeSemantics(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              DabblerChip(
+                label: '$label: $current',
+                onTap: enabled ? () => _open(context) : null,
+                leadingIcon: DabblerIcon(
+                  chevronIconName,
+                  size: DabblerSizing.iconSm,
+                  color: colors.textSecondary,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

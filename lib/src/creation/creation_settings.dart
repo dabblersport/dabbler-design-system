@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
 import '../forms/toggle.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -101,23 +102,27 @@ class _RoundButton extends StatelessWidget {
       button: true,
       enabled: onTap != null,
       label: label,
-      excludeSemantics: true,
       onTap: onTap,
-      child: DabblerFocusRing(
+      child: DabblerFocusSemantics(
         enabled: onTap != null,
-        borderRadius: DabblerRadius.pillAll,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Container(
-            width: DabblerCountStepper.buttonSize,
-            height: DabblerCountStepper.buttonSize,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: style.controlFill,
-              shape: BoxShape.circle,
+        child: ExcludeSemantics(
+          child: DabblerFocusRing(
+            enabled: onTap != null,
+            borderRadius: DabblerRadius.pillAll,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: Container(
+                width: DabblerCountStepper.buttonSize,
+                height: DabblerCountStepper.buttonSize,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: style.controlFill,
+                  shape: BoxShape.circle,
+                ),
+                child: DabblerIcon(icon, size: 20, color: style.ink),
+              ),
             ),
-            child: DabblerIcon(icon, size: 20, color: style.ink),
           ),
         ),
       ),

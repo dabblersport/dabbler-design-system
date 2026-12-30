@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
 import '../foundations/icon_two_tone.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -144,17 +145,20 @@ class DabblerReviewCard extends StatelessWidget {
                   Semantics(
                     button: true,
                     label: r.editLabel ?? r.label,
-                    excludeSemantics: true,
                     onTap: r.onEdit,
-                    child: DabblerFocusRing(
-                      borderRadius: DabblerRadius.smAll,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: r.onEdit,
-                        child: DabblerIcon(
-                          'edit-2',
-                          size: 17,
-                          color: style.inkMuted,
+                    child: DabblerFocusSemantics(
+                      child: ExcludeSemantics(
+                        child: DabblerFocusRing(
+                          borderRadius: DabblerRadius.smAll,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: r.onEdit,
+                            child: DabblerIcon(
+                              'edit-2',
+                              size: 17,
+                              color: style.inkMuted,
+                            ),
+                          ),
                         ),
                       ),
                     ),

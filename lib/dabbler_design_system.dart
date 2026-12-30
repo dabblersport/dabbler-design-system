@@ -221,6 +221,7 @@ export 'src/foundations/icon_mirror.dart';
 export 'src/foundations/icon_two_tone.dart';
 export 'src/foundations/text.dart';
 export 'src/foundations/text_gallery.dart';
+export 'src/interaction/card_semantics.dart';
 export 'src/interaction/inert.dart';
 export 'src/tokens/dabbler_layout.dart';
 export 'src/tokens/dabbler_app_roles_gallery.dart';

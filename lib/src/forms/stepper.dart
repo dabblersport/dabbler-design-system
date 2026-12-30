@@ -9,6 +9,7 @@ import 'package:flutter/services.dart'
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
@@ -425,47 +426,50 @@ class _StepperButtonState extends State<_StepperButton> {
       enabled: widget.enabled,
       onTap: widget.enabled ? widget.onPressed : null,
       container: true,
-      child: ExcludeSemantics(
-        child: FocusableActionDetector(
-          enabled: widget.enabled,
-          onFocusChange: widget.onFocusChange,
-          onShowFocusHighlight: (bool visible) {
-            if (_ringVisible != visible) {
-              setState(() => _ringVisible = visible);
-            }
-          },
-          shortcuts: const <ShortcutActivator, Intent>{
-            SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
-            SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
-          },
-          actions: <Type, Action<Intent>>{
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (ActivateIntent intent) {
-                widget.onPressed();
-                return null;
-              },
-            ),
-          },
-          mouseCursor: widget.enabled
-              ? SystemMouseCursors.click
-              : SystemMouseCursors.basic,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.enabled ? widget.onPressed : null,
-            child: DabblerFocusRing.visible(
-              visible: _ringVisible,
-              enabled: widget.enabled,
-              borderRadius: DabblerRadius.pillAll,
-              child: SizedBox(
-                width: widget.size,
-                height: widget.size,
-                child: Center(
-                  child: DabblerIcon(
-                    widget.icon,
-                    size: DabblerSizing.iconMd,
-                    color: widget.enabled
-                        ? widget.colors.textPrimary
-                        : widget.colors.textTertiary,
+      child: DabblerFocusSemantics(
+        enabled: widget.enabled,
+        child: ExcludeSemantics(
+          child: FocusableActionDetector(
+            enabled: widget.enabled,
+            onFocusChange: widget.onFocusChange,
+            onShowFocusHighlight: (bool visible) {
+              if (_ringVisible != visible) {
+                setState(() => _ringVisible = visible);
+              }
+            },
+            shortcuts: const <ShortcutActivator, Intent>{
+              SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+              SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+            },
+            actions: <Type, Action<Intent>>{
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (ActivateIntent intent) {
+                  widget.onPressed();
+                  return null;
+                },
+              ),
+            },
+            mouseCursor: widget.enabled
+                ? SystemMouseCursors.click
+                : SystemMouseCursors.basic,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.enabled ? widget.onPressed : null,
+              child: DabblerFocusRing.visible(
+                visible: _ringVisible,
+                enabled: widget.enabled,
+                borderRadius: DabblerRadius.pillAll,
+                child: SizedBox(
+                  width: widget.size,
+                  height: widget.size,
+                  child: Center(
+                    child: DabblerIcon(
+                      widget.icon,
+                      size: DabblerSizing.iconMd,
+                      color: widget.enabled
+                          ? widget.colors.textPrimary
+                          : widget.colors.textTertiary,
+                    ),
                   ),
                 ),
               ),

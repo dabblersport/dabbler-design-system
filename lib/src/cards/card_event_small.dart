@@ -149,7 +149,7 @@ class DabblerCardEventSmall extends StatelessWidget {
       width: width,
       onTap: onTap,
       enabled: enabled,
-      semanticLabel: semanticLabel,
+      semanticLabel: semanticLabel ?? title,
       footer: DabblerCardEventListing.compose(
         progress: progress,
         price: price,

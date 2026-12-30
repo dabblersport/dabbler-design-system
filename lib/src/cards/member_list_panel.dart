@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
 import '../surfaces/avatar.dart';
@@ -242,33 +243,36 @@ class _ToggleButtonState extends State<_ToggleButton> {
       enabled: widget.onTap != null,
       label: widget.label,
       onTap: widget.onTap,
-      child: ExcludeSemantics(
-        child: FocusableActionDetector(
-          enabled: widget.onTap != null,
-          mouseCursor: SystemMouseCursors.click,
-          onShowFocusHighlight: (bool v) => setState(() => _focused = v),
-          actions: <Type, Action<Intent>>{
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (ActivateIntent intent) {
-                widget.onTap?.call();
-                return null;
-              },
-            ),
-          },
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.onTap,
-            onTapDown: (TapDownDetails _) => setState(() => _pressed = true),
-            onTapUp: (TapUpDetails _) => setState(() => _pressed = false),
-            onTapCancel: () => setState(() => _pressed = false),
-            child: SizedBox(
-              width: DabblerSizing.touchTargetMin,
-              height: DabblerSizing.touchTargetMin,
-              child: Center(
-                child: DabblerFocusRing.visible(
-                  visible: _focused,
-                  borderRadius: DabblerRadius.pillAll,
-                  child: DabblerPressScale(pressed: _pressed, child: disc),
+      child: DabblerFocusSemantics(
+        enabled: widget.onTap != null,
+        child: ExcludeSemantics(
+          child: FocusableActionDetector(
+            enabled: widget.onTap != null,
+            mouseCursor: SystemMouseCursors.click,
+            onShowFocusHighlight: (bool v) => setState(() => _focused = v),
+            actions: <Type, Action<Intent>>{
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (ActivateIntent intent) {
+                  widget.onTap?.call();
+                  return null;
+                },
+              ),
+            },
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onTap,
+              onTapDown: (TapDownDetails _) => setState(() => _pressed = true),
+              onTapUp: (TapUpDetails _) => setState(() => _pressed = false),
+              onTapCancel: () => setState(() => _pressed = false),
+              child: SizedBox(
+                width: DabblerSizing.touchTargetMin,
+                height: DabblerSizing.touchTargetMin,
+                child: Center(
+                  child: DabblerFocusRing.visible(
+                    visible: _focused,
+                    borderRadius: DabblerRadius.pillAll,
+                    child: DabblerPressScale(pressed: _pressed, child: disc),
+                  ),
                 ),
               ),
             ),

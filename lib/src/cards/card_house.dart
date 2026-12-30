@@ -208,7 +208,7 @@ class DabblerCardHouse extends StatelessWidget {
       width: width,
       onTap: onTap,
       enabled: enabled,
-      semanticLabel: semanticLabel,
+      semanticLabel: semanticLabel ?? name,
       footer: actionLabel == null ? null : _action(colors, direction),
       child: Row(
         mainAxisSize: MainAxisSize.min,

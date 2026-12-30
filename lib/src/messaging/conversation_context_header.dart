@@ -116,29 +116,32 @@ class _HeaderState extends State<_Header> {
       expanded: !o.collapsed,
       label: '${o.title}, ${o.when} · ${o.venue}, ${o.resolvedStatusLabel}',
       onTap: o.onToggle,
-      child: ExcludeSemantics(
-        child: FocusableActionDetector(
-          enabled: o.onToggle != null,
-          mouseCursor: o.onToggle != null
-              ? SystemMouseCursors.click
-              : MouseCursor.defer,
-          onShowFocusHighlight: (bool v) => setState(() => _focused = v),
-          actions: <Type, Action<Intent>>{
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (ActivateIntent _) {
-                o.onToggle?.call();
-                return null;
-              },
-            ),
-          },
-          child: GestureDetector(
-            key: const ValueKey<String>('conversation-context-header'),
-            behavior: HitTestBehavior.opaque,
-            onTap: o.onToggle,
-            child: DabblerFocusRing.visible(
-              visible: _focused,
-              borderRadius: DabblerRadius.lgAll,
-              child: row,
+      child: DabblerFocusSemantics(
+        enabled: o.onToggle != null,
+        child: ExcludeSemantics(
+          child: FocusableActionDetector(
+            enabled: o.onToggle != null,
+            mouseCursor: o.onToggle != null
+                ? SystemMouseCursors.click
+                : MouseCursor.defer,
+            onShowFocusHighlight: (bool v) => setState(() => _focused = v),
+            actions: <Type, Action<Intent>>{
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (ActivateIntent _) {
+                  o.onToggle?.call();
+                  return null;
+                },
+              ),
+            },
+            child: GestureDetector(
+              key: const ValueKey<String>('conversation-context-header'),
+              behavior: HitTestBehavior.opaque,
+              onTap: o.onToggle,
+              child: DabblerFocusRing.visible(
+                visible: _focused,
+                borderRadius: DabblerRadius.lgAll,
+                child: row,
+              ),
             ),
           ),
         ),

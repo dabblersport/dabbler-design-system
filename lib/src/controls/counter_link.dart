@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
 import '../tokens/dabbler_colors.dart';
@@ -92,39 +93,41 @@ class _DabblerCounterLinkState extends State<DabblerCounterLink> {
       button: true,
       label: name,
       onTap: widget.onTap,
-      child: ExcludeSemantics(
-        child: FocusableActionDetector(
-          mouseCursor: SystemMouseCursors.click,
-          onShowFocusHighlight: (bool v) => setState(() => _focused = v),
-          actions: <Type, Action<Intent>>{
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (ActivateIntent intent) {
-                widget.onTap?.call();
-                return null;
-              },
-            ),
-          },
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.onTap,
-            onTapDown: (TapDownDetails _) => setState(() => _pressed = true),
-            onTapUp: (TapUpDetails _) => setState(() => _pressed = false),
-            onTapCancel: () => setState(() => _pressed = false),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: DabblerSizing.touchTargetMin,
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: FocusableActionDetector(
+            mouseCursor: SystemMouseCursors.click,
+            onShowFocusHighlight: (bool v) => setState(() => _focused = v),
+            actions: <Type, Action<Intent>>{
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (ActivateIntent intent) {
+                  widget.onTap?.call();
+                  return null;
+                },
               ),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                widthFactor: 1,
-                child: DabblerFocusRing.visible(
-                  visible: _focused,
-                  enabled: true,
-                  borderRadius: BorderRadius.circular(DabblerRadius.sm),
-                  child: DabblerPressScale(
-                    pressed: _pressed,
+            },
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onTap,
+              onTapDown: (TapDownDetails _) => setState(() => _pressed = true),
+              onTapUp: (TapUpDetails _) => setState(() => _pressed = false),
+              onTapCancel: () => setState(() => _pressed = false),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: DabblerSizing.touchTargetMin,
+                ),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  widthFactor: 1,
+                  child: DabblerFocusRing.visible(
+                    visible: _focused,
                     enabled: true,
-                    child: content,
+                    borderRadius: BorderRadius.circular(DabblerRadius.sm),
+                    child: DabblerPressScale(
+                      pressed: _pressed,
+                      enabled: true,
+                      child: content,
+                    ),
                   ),
                 ),
               ),

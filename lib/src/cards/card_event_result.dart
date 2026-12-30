@@ -128,6 +128,7 @@ class DabblerCardEventResult extends StatelessWidget {
       radius: DabblerRadius.lg,
       padding: const EdgeInsets.all(DabblerSpacing.space4),
       onTap: onTap,
+      semanticLabel: title,
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,

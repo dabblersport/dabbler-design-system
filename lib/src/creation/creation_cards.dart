@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_type.dart';
@@ -279,38 +280,44 @@ class DabblerImageChoiceCard extends StatelessWidget {
       checked: selected,
       button: true,
       label: semanticLabel ?? (subtitle == null ? title : '$title, $subtitle'),
-      excludeSemantics: true,
       onTap: onTap,
-      child: DabblerFocusRing(
+      child: DabblerFocusSemantics(
         enabled: onTap != null,
-        borderRadius: radius,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: <Widget>[
-              card,
-              if (selected)
-                Positioned(
-                  left: -ring,
-                  top: -ring,
-                  right: -ring,
-                  bottom: -ring,
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      key: const ValueKey<String>('choice-outline'),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(radiusPx + ring),
-                        border: Border.all(
-                          color: style.primary,
-                          width: outlineWidth,
+        child: ExcludeSemantics(
+          child: DabblerFocusRing(
+            enabled: onTap != null,
+            borderRadius: radius,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: <Widget>[
+                  card,
+                  if (selected)
+                    Positioned(
+                      left: -ring,
+                      top: -ring,
+                      right: -ring,
+                      bottom: -ring,
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          key: const ValueKey<String>('choice-outline'),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(
+                              radiusPx + ring,
+                            ),
+                            border: Border.all(
+                              color: style.primary,
+                              width: outlineWidth,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-            ],
+                ],
+              ),
+            ),
           ),
         ),
       ),

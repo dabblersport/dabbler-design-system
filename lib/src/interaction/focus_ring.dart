@@ -63,6 +63,7 @@ class DabblerFocusRing extends StatefulWidget {
     this.autofocus = false,
     this.canRequestFocus = true,
     this.onFocusChange,
+    this.includeSemantics = true,
     this.width = ringWidth,
     this.offset = ringOffset,
     this.verticalOffset,
@@ -85,7 +86,8 @@ class DabblerFocusRing extends StatefulWidget {
        focusNode = null,
        autofocus = false,
        canRequestFocus = true,
-       onFocusChange = null;
+       onFocusChange = null,
+       includeSemantics = true;
 
   /// `--focus-ring-width: 2px` (`tokens/spacing.css:65`).
   static const double ringWidth = 2;
@@ -124,6 +126,10 @@ class DabblerFocusRing extends StatefulWidget {
   /// Called when the inserted node gains or loses focus, so a control can keep
   /// its own state in step. Only for [DabblerFocusRing.new].
   final ValueChanged<bool>? onFocusChange;
+
+  /// Whether the inserted node tells assistive technology about its focus. Off
+  /// where the control says it itself. Only for [DabblerFocusRing.new].
+  final bool includeSemantics;
 
   /// Ring thickness. Defaults to the token; leave it alone.
   final double width;
@@ -214,6 +220,7 @@ class _DabblerFocusRingState extends State<DabblerFocusRing> {
       // paint a dependency of the focus node, so it is repainted whenever
       // focus moves, including when it moves to a sibling.
       onFocusChange: widget.onFocusChange,
+      includeSemantics: widget.includeSemantics,
       child: Builder(
         builder: (BuildContext context) =>
             _paint(context, focused: Focus.of(context).hasFocus),

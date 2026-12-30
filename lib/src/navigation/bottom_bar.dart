@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../controls/fab.dart';
 import '../foundations/icon.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
 import '../surfaces/badge.dart';
@@ -790,24 +791,26 @@ class _DabblerNavigationBottomBarState
       selected: active,
       label: DabblerNavigationItemBadge.semanticLabel(item),
       onTap: () => _select(index),
-      child: ExcludeSemantics(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => _select(index),
-          child: DabblerFocusRing(
-            focusNode: _nodes[index],
-            borderRadius: DabblerRadius.pillAll,
-            // An inactive item is exactly [extent] wide: the 44 square, or the
-            // narrower share [_inactiveExtent] gives it on a column too narrow
-            // even for an ellipsized active chip. Always a ConstrainedBox (a no-op
-            // when active) so switching items keeps the tree, and the fill
-            // fade, intact; outside the AnimatedContainer, which cannot tween
-            // a finite width against an unbounded one.
-            child: ConstrainedBox(
-              constraints: active
-                  ? const BoxConstraints()
-                  : BoxConstraints.tightFor(width: extent),
-              child: DabblerPressScale.gesture(child: body),
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _select(index),
+            child: DabblerFocusRing(
+              focusNode: _nodes[index],
+              borderRadius: DabblerRadius.pillAll,
+              // An inactive item is exactly [extent] wide: the 44 square, or the
+              // narrower share [_inactiveExtent] gives it on a column too narrow
+              // even for an ellipsized active chip. Always a ConstrainedBox (a no-op
+              // when active) so switching items keeps the tree, and the fill
+              // fade, intact; outside the AnimatedContainer, which cannot tween
+              // a finite width against an unbounded one.
+              child: ConstrainedBox(
+                constraints: active
+                    ? const BoxConstraints()
+                    : BoxConstraints.tightFor(width: extent),
+                child: DabblerPressScale.gesture(child: body),
+              ),
             ),
           ),
         ),
@@ -829,41 +832,43 @@ class _DabblerNavigationBottomBarState
       expanded: open,
       label: open ? widget.closeLabel : widget.actionLabel,
       onTap: _toggleMenu,
-      child: ExcludeSemantics(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: _toggleMenu,
-          child: DabblerFocusRing(
-            borderRadius: DabblerRadius.pillAll,
-            child: DabblerPressScale.gesture(
-              child: Container(
-                width: DabblerFab.size,
-                height: DabblerFab.size,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: colors.brandPrimary,
-                  borderRadius: DabblerRadius.pillAll,
-                  // D-031: the detached action inherits `FAB`'s own existing
-                  // documented shadow exception — it IS a FAB, at
-                  // [DabblerFab.size], and the source draws the shadow
-                  // (`NavigationBottomBar.jsx:184`). Deliberately
-                  // [DabblerFab.shadow] and not [DabblerElevation.dialogFor];
-                  // `fab.dart` is explicit that the two are different shadows.
-                  boxShadow: DabblerFab.shadow,
-                ),
-                child: AnimatedRotation(
-                  turns: open && widget.rotateActionOnOpen
-                      ? DabblerNavigationBottomBar.actionOpenTurns
-                      : 0,
-                  duration: duration,
-                  curve: DabblerMotion.easeOut,
-                  // Cross-fades closed glyph <-> [actionOpenIcon]. With no
-                  // open icon the key never changes, so nothing animates.
-                  child: AnimatedSwitcher(
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _toggleMenu,
+            child: DabblerFocusRing(
+              borderRadius: DabblerRadius.pillAll,
+              child: DabblerPressScale.gesture(
+                child: Container(
+                  width: DabblerFab.size,
+                  height: DabblerFab.size,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: colors.brandPrimary,
+                    borderRadius: DabblerRadius.pillAll,
+                    // D-031: the detached action inherits `FAB`'s own existing
+                    // documented shadow exception — it IS a FAB, at
+                    // [DabblerFab.size], and the source draws the shadow
+                    // (`NavigationBottomBar.jsx:184`). Deliberately
+                    // [DabblerFab.shadow] and not [DabblerElevation.dialogFor];
+                    // `fab.dart` is explicit that the two are different shadows.
+                    boxShadow: DabblerFab.shadow,
+                  ),
+                  child: AnimatedRotation(
+                    turns: open && widget.rotateActionOnOpen
+                        ? DabblerNavigationBottomBar.actionOpenTurns
+                        : 0,
                     duration: duration,
-                    switchInCurve: DabblerMotion.easeOut,
-                    switchOutCurve: DabblerMotion.easeOut,
-                    child: _actionGlyph(colors, _actionGlyphName(open)),
+                    curve: DabblerMotion.easeOut,
+                    // Cross-fades closed glyph <-> [actionOpenIcon]. With no
+                    // open icon the key never changes, so nothing animates.
+                    child: AnimatedSwitcher(
+                      duration: duration,
+                      switchInCurve: DabblerMotion.easeOut,
+                      switchOutCurve: DabblerMotion.easeOut,
+                      child: _actionGlyph(colors, _actionGlyphName(open)),
+                    ),
                   ),
                 ),
               ),

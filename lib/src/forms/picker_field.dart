@@ -15,6 +15,7 @@ import 'package:flutter/widgets.dart';
 
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
+import '../interaction/focus_semantics.dart';
 import '../overlays/menu.dart';
 import '../overlays/sheet.dart';
 import '../tokens/dabbler_colors.dart';

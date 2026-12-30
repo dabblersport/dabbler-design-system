@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../foundations/icon.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
 import '../layout/content_area.dart';
@@ -904,31 +905,34 @@ class _DabblerToastState extends State<DabblerToast>
       // The GestureDetector publishes a tap action of its own; without
       // excludeSemantics the two nodes sit side by side and the label never
       // reaches the tappable one.
-      excludeSemantics: true,
       onTap: _invokeAction,
-      child: DabblerFocusRing(
-        focusNode: _actionNode,
-        borderRadius: DabblerRadius.mdAll,
-        child: DabblerPressScale.gesture(
-          child: GestureDetector(
-            key: DabblerToast.actionTargetKey,
-            behavior: HitTestBehavior.opaque,
-            onTap: _invokeAction,
-            child: Container(
-              constraints: const BoxConstraints(
-                minWidth: DabblerSizing.touchTargetMin,
-                minHeight: DabblerSizing.touchTargetMin,
-              ),
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: DabblerSpacing.space2,
-              ),
-              // Center with both factors set: the target centres its label
-              // WITHOUT growing to the incoming maximum width, which a bare
-              // `alignment:` on the Container would do.
-              child: Center(
-                widthFactor: 1,
-                heightFactor: 1,
-                child: Text(action.label, style: style),
+      child: DabblerFocusSemantics(
+        child: ExcludeSemantics(
+          child: DabblerFocusRing(
+            focusNode: _actionNode,
+            borderRadius: DabblerRadius.mdAll,
+            child: DabblerPressScale.gesture(
+              child: GestureDetector(
+                key: DabblerToast.actionTargetKey,
+                behavior: HitTestBehavior.opaque,
+                onTap: _invokeAction,
+                child: Container(
+                  constraints: const BoxConstraints(
+                    minWidth: DabblerSizing.touchTargetMin,
+                    minHeight: DabblerSizing.touchTargetMin,
+                  ),
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: DabblerSpacing.space2,
+                  ),
+                  // Center with both factors set: the target centres its label
+                  // WITHOUT growing to the incoming maximum width, which a bare
+                  // `alignment:` on the Container would do.
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Text(action.label, style: style),
+                  ),
+                ),
               ),
             ),
           ),

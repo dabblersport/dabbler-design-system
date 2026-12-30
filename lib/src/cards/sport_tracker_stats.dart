@@ -199,23 +199,25 @@ class DabblerGameStatsCard extends StatelessWidget {
                 button: true,
                 label: openLabel,
                 onTap: onOpen,
-                child: ExcludeSemantics(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onOpen,
-                    child: DabblerFocusRing(
-                      borderRadius: DabblerRadius.mdAll,
-                      child: DabblerPressScale.gesture(
-                        child: Container(
-                          width: buttonSide,
-                          height: buttonSide,
-                          alignment: Alignment.center,
-                          decoration: well,
-                          child: DabblerIcon(
-                            'arrow-circle-right',
-                            mirrorInRtl: true,
-                            size: buttonGlyph,
-                            color: colors.textPrimary,
+                child: DabblerFocusSemantics(
+                  child: ExcludeSemantics(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onOpen,
+                      child: DabblerFocusRing(
+                        borderRadius: DabblerRadius.mdAll,
+                        child: DabblerPressScale.gesture(
+                          child: Container(
+                            width: buttonSide,
+                            height: buttonSide,
+                            alignment: Alignment.center,
+                            decoration: well,
+                            child: DabblerIcon(
+                              'arrow-circle-right',
+                              mirrorInRtl: true,
+                              size: buttonGlyph,
+                              color: colors.textPrimary,
+                            ),
                           ),
                         ),
                       ),

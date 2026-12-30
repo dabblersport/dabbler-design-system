@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../interaction/card_semantics.dart';
 import '../interaction/focus_ring.dart';
 import '../interaction/press_scale.dart';
 import '../surfaces/surface.dart';
@@ -361,24 +362,28 @@ class DabblerCard extends StatelessWidget {
 
     final Widget surface = _CardPressTint(fill: fill, builder: surfaceWith);
 
-    return Semantics(
+    return DabblerCardSemantics(
       label: semanticLabel,
-      button: true,
       onTap: onTap,
-      child: DabblerFocusRing(
-        borderRadius: borderRadius,
-        child: DabblerPressScale.gesture(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            onLongPress: onLongPress,
-            child: MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: surface,
+      onLongPress: onLongPress,
+      builder: (BuildContext context, FocusNode node, bool whole) =>
+          DabblerFocusRing(
+            focusNode: node,
+            includeSemantics: !whole,
+            borderRadius: borderRadius,
+            child: DabblerPressScale.gesture(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: whole,
+                onTap: onTap,
+                onLongPress: onLongPress,
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: surface,
+                ),
+              ),
             ),
           ),
-        ),
-      ),
     );
   }
 

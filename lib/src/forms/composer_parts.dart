@@ -9,6 +9,7 @@ import '../tokens/dabbler_colors.dart';
 import '../tokens/dabbler_geometry.dart';
 import '../tokens/dabbler_home_frame.dart';
 import '../tokens/dabbler_type.dart';
+import '../interaction/focus_semantics.dart';
 
 /// EmojiTile — one square choice in a create sheet's sport row: an emoji over
 /// a short label.
@@ -321,30 +322,34 @@ class DabblerComposerSubmit extends StatelessWidget {
       button: true,
       enabled: live,
       label: label,
-      excludeSemantics: true,
-      child: DabblerFeedTappable(
-        onTap: live ? onPressed : null,
-        borderRadius: DabblerRadius.pillAll,
-        child: Container(
-          height: height,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: fill,
+      child: DabblerFocusSemantics(
+        enabled: live,
+        child: ExcludeSemantics(
+          child: DabblerFeedTappable(
+            onTap: live ? onPressed : null,
             borderRadius: DabblerRadius.pillAll,
+            child: Container(
+              height: height,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: fill,
+                borderRadius: DabblerRadius.pillAll,
+              ),
+              child: loading
+                  ? const DabblerSpinner(
+                      size: DabblerSpinnerSize.sm,
+                      tone: DabblerSpinnerTone.onBrand,
+                    )
+                  : Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DabblerType.subheadline
+                          .resolveForDirection(dir)
+                          .copyWith(color: ink),
+                    ),
+            ),
           ),
-          child: loading
-              ? const DabblerSpinner(
-                  size: DabblerSpinnerSize.sm,
-                  tone: DabblerSpinnerTone.onBrand,
-                )
-              : Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: DabblerType.subheadline
-                      .resolveForDirection(dir)
-                      .copyWith(color: ink),
-                ),
         ),
       ),
     );

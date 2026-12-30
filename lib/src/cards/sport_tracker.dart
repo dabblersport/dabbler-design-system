@@ -4,6 +4,7 @@ import '../feedback/ring.dart';
 import '../foundations/bidi.dart';
 import '../foundations/icon.dart';
 import '../interaction/focus_ring.dart';
+import '../interaction/focus_semantics.dart';
 import '../interaction/press_scale.dart';
 import '../surfaces/avatar.dart';
 import '../tokens/dabbler_colors.dart';
