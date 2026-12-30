@@ -85,7 +85,7 @@ class DabblerPageLayout extends StatelessWidget {
     this.topBar,
     this.bottomBar,
     this.resizeForKeyboard = true,
-    this.phoneWidth = double.infinity,
+    this.phoneColumn = false,
   }) : _bare = false,
        _list = null,
        _detail = null,
@@ -102,7 +102,7 @@ class DabblerPageLayout extends StatelessWidget {
     required this.child,
     this.side,
   }) : _bare = true,
-       phoneWidth = double.infinity,
+       phoneColumn = false,
        topBar = null,
        bottomBar = null,
        resizeForKeyboard = true,
@@ -132,7 +132,7 @@ class DabblerPageLayout extends StatelessWidget {
     this.resizeForKeyboard = true,
     bool bare = false,
   }) : type = DabblerPageType.listAndDetail,
-       phoneWidth = double.infinity,
+       phoneColumn = false,
        _bare = bare,
        assert(!bare || (topBar == null && bottomBar == null)),
        child = emptyDetail,
@@ -161,9 +161,10 @@ class DabblerPageLayout extends StatelessWidget {
   /// See [DabblerPage.resizeForKeyboard].
   final bool resizeForKeyboard;
 
-  /// The widest the page gets in the phone layout, for a page whose phone
-  /// design is capped there (`DabblerPage.readableWidth`).
-  final double phoneWidth;
+  /// Whether the phone layout keeps the design's phone column
+  /// ([DabblerPage.readableWidth]) in a window wider than that: a phone on its
+  /// side. Off, it fills the window.
+  final bool phoneColumn;
 
   final bool _bare;
   final Widget? _list;
@@ -178,13 +179,16 @@ class DabblerPageLayout extends StatelessWidget {
       type.side != null && DabblerWindowSize.of(context).isWide;
 
   /// The content width of a [type] page: [double.infinity] for the full width
-  /// of a phone.
+  /// of a phone, or the phone column with [phoneColumn].
   static double contentWidthOf(
     DabblerWindowSize size,
     DabblerPageType type, {
     bool hasSide = false,
+    bool phoneColumn = false,
   }) {
-    if (size.isPhone) return double.infinity;
+    if (size.isPhone) {
+      return phoneColumn ? DabblerPage.readableWidth : double.infinity;
+    }
     final double? side = type.side;
     // Cards fill the space left of a medium window; only wide caps them.
     if (type == DabblerPageType.cards && !size.isWide) return double.infinity;
@@ -205,16 +209,21 @@ class DabblerPageLayout extends StatelessWidget {
                 topBar: topBar,
                 bottomBar: bottomBar,
                 resizeForKeyboard: resizeForKeyboard,
-                maxContentWidth: size.isPhone ? phoneWidth : double.infinity,
+                maxContentWidth: size.isPhone && phoneColumn
+                    ? DabblerPage.readableWidth
+                    : double.infinity,
                 body: child,
               ),
       );
     }
     final bool listed = _list != null;
     final bool two = showsSide(context, type) && (listed || side != null);
-    final double width = size.isPhone
-        ? phoneWidth
-        : contentWidthOf(size, type, hasSide: two);
+    final double width = contentWidthOf(
+      size,
+      type,
+      hasSide: two,
+      phoneColumn: phoneColumn,
+    );
 
     final Widget panes = _Panes(
       sideWidth: type.side ?? 0,

@@ -351,7 +351,7 @@ void main() {
   testWidgets('a phone page keeps its own cap', (WidgetTester t) async {
     const Widget page = DabblerPageLayout(
       type: DabblerPageType.details,
-      phoneWidth: 480,
+      phoneColumn: true,
       child: SizedBox.expand(key: _main),
     );
     await _pump(t, const Size(590, 844), page);

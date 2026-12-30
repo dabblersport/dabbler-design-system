@@ -10,6 +10,7 @@ import '../tokens/dabbler_layout.dart';
 import '../tokens/dabbler_type.dart';
 import '../foundations/text.dart';
 import 'page.dart';
+import 'page_layout.dart';
 
 /// FlowPage — the screen template of a one-way flow such as onboarding: an
 /// optional back button, an optional segmented progress, a display title and
@@ -30,7 +31,8 @@ import 'page.dart';
 /// ## Layout
 ///
 /// Everything sits in a column that is at most [maxContentWidth] wide and
-/// centred, so a wide window shows the phone layout rather than stretching it.
+/// centred, so a wide window shows the phone layout rather than stretching it:
+/// this is a [DabblerPageType.focus] page (`WEB-LAYOUT.md` §3, type 8).
 ///
 /// | band | padding (start, top, end, bottom) | source |
 /// |---|---|---|
@@ -101,7 +103,7 @@ class DabblerFlowPage extends StatelessWidget {
        );
 
   /// The content never grows wider than this, `480`.
-  static const double maxContentWidth = 480;
+  static const double maxContentWidth = DabblerPage.readableWidth;
 
   /// The back arrow's glyph size — 24, drawn inside the standard 45px target
   /// (`Auth and Onboarding.dc.html:150`, `<Icon name="arrow-left" size="24">`;
@@ -367,7 +369,9 @@ class DabblerFlowPage extends StatelessWidget {
       ),
     );
 
-    if (background == null) return DabblerPage(body: constrained);
+    if (background == null) {
+      return DabblerPageLayout(type: DabblerPageType.focus, child: constrained);
+    }
 
     // The art is full bleed, under the status bar and the home indicator; the
     // content keeps the safe area.
@@ -377,7 +381,12 @@ class DabblerFlowPage extends StatelessWidget {
         fit: StackFit.expand,
         children: <Widget>[
           background!,
-          SafeArea(child: constrained),
+          SafeArea(
+            child: DabblerPageLayout.bare(
+              type: DabblerPageType.focus,
+              child: constrained,
+            ),
+          ),
         ],
       ),
     );

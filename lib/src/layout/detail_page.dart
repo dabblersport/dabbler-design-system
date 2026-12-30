@@ -70,7 +70,7 @@ class DabblerDetailPage extends StatelessWidget {
     this.topSpacing = gutter,
     this.cardFacts = const <DabblerDetailFact>[],
     this.loading = false,
-    this.phoneWidth = double.infinity,
+    this.phoneColumn = false,
   });
 
   /// The full-bleed header.
@@ -105,8 +105,8 @@ class DabblerDetailPage extends StatelessWidget {
   /// window, so the column does not move when the content arrives.
   final bool loading;
 
-  /// See [DabblerPageLayout.phoneWidth].
-  final double phoneWidth;
+  /// See [DabblerPageLayout.phoneColumn].
+  final bool phoneColumn;
 
   /// The body's side and top padding — [DabblerSpacing.space6] (18).
   static const double gutter = DabblerSpacing.space6;
@@ -156,7 +156,7 @@ class DabblerDetailPage extends StatelessWidget {
 
     return DabblerPageLayout(
       type: DabblerPageType.details,
-      phoneWidth: phoneWidth,
+      phoneColumn: phoneColumn,
       // The header bleeds under the status bar, so the page must not inset the
       // top itself: a top bar, even an empty one, turns that inset off.
       topBar: const SizedBox.shrink(),
