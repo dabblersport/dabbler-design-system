@@ -319,9 +319,10 @@ abstract final class DabblerToasts {
 /// Layering is the [Stack] this widget owns, which is the Flutter equivalent
 /// of the source's `--z-toast`: no descendant ever sets its own.
 ///
-/// The viewport itself is not hit-testable ([IgnorePointer] over the gaps,
-/// the source's `pointerEvents: 'none'`), so the app behind it stays usable;
-/// each toast re-enables hits for itself.
+/// The viewport itself is not hit-testable (the source's
+/// `pointerEvents: 'none'`) and neither is a toast's surface, glyph or message,
+/// so the app behind stays usable. A toast's action is the one thing here that
+/// takes a tap.
 class DabblerToastProvider extends StatefulWidget {
   /// Wraps [child] — normally the whole app — in the toast viewport.
   const DabblerToastProvider({
@@ -439,58 +440,55 @@ class _DabblerToastProviderState extends State<DabblerToastProvider> {
       child: Stack(
         children: <Widget>[
           widget.child,
+          // Nothing between here and a toast's action claims a hit, so a tap
+          // anywhere else falls through to the app. No IgnorePointer: it would
+          // cover the action too, whatever a descendant asks for.
           Positioned.fill(
-            child: IgnorePointer(
-              child: Padding(
-                // `bottom: calc(var(--space-4) + env(safe-area-inset-bottom))`
-                // (Toast.jsx:62) — ADDITIVE, so the toast clears the home
-                // indicator by the full gutter. SafeArea would take the
-                // maximum of the two instead, which is a different rule.
-                padding: EdgeInsets.only(
-                  bottom:
-                      newest?.bottom ??
-                      DabblerSpacing.space4 +
-                          MediaQuery.paddingOf(context).bottom,
-                ),
-                child: DabblerOverContent(
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: newest?.gutter ?? DabblerSpacing.space4,
+            child: Padding(
+              // `bottom: calc(var(--space-4) + env(safe-area-inset-bottom))`
+              // (Toast.jsx:62) — ADDITIVE, so the toast clears the home
+              // indicator by the full gutter. SafeArea would take the
+              // maximum of the two instead, which is a different rule.
+              padding: EdgeInsets.only(
+                bottom:
+                    newest?.bottom ??
+                    DabblerSpacing.space4 +
+                        MediaQuery.paddingOf(context).bottom,
+              ),
+              child: DabblerOverContent(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: newest?.gutter ?? DabblerSpacing.space4,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: _DabblerToastMetrics.maxWidth,
                       ),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxWidth: _DabblerToastMetrics.maxWidth,
-                        ),
-                        child: Column(
-                          key: DabblerToastProvider.viewportKey,
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: <Widget>[
-                            for (int i = 0; i < items.length; i++) ...<Widget>[
-                              if (i > 0)
-                                const SizedBox(height: DabblerSpacing.space3),
-                              // Re-enable hits per toast; the gaps stay inert.
-                              IgnorePointer(
-                                ignoring: false,
-                                child: _drawn(
-                                  items[i].spec,
-                                  DabblerToast(
-                                    key: ValueKey<String>(items[i].id),
-                                    tone: items[i].spec.tone,
-                                    message: items[i].spec.message,
-                                    action: items[i].spec.action,
-                                    duration: items[i].spec.duration,
-                                    icon: items[i].spec.icon,
-                                    onDismiss: () =>
-                                        _controller.dismiss(items[i].id),
-                                  ),
-                                ),
+                      child: Column(
+                        key: DabblerToastProvider.viewportKey,
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          for (int i = 0; i < items.length; i++) ...<Widget>[
+                            if (i > 0)
+                              const SizedBox(height: DabblerSpacing.space3),
+                            _drawn(
+                              items[i].spec,
+                              DabblerToast(
+                                key: ValueKey<String>(items[i].id),
+                                tone: items[i].spec.tone,
+                                message: items[i].spec.message,
+                                action: items[i].spec.action,
+                                duration: items[i].spec.duration,
+                                icon: items[i].spec.icon,
+                                onDismiss: () =>
+                                    _controller.dismiss(items[i].id),
                               ),
-                            ],
+                            ),
                           ],
-                        ),
+                        ],
                       ),
                     ),
                   ),
@@ -502,6 +500,15 @@ class _DabblerToastProviderState extends State<DabblerToastProvider> {
       ),
     );
   }
+}
+
+/// A toast's surface: painted, and transparent to taps.
+class _ToastSurface extends BoxDecoration {
+  const _ToastSurface({super.color, super.border, super.borderRadius});
+
+  @override
+  bool hitTest(Size size, Offset position, {TextDirection? textDirection}) =>
+      false;
 }
 
 class _DabblerToastScope extends InheritedWidget {
@@ -791,7 +798,7 @@ class _DabblerToastState extends State<DabblerToast>
         vertical: DabblerSpacing.space4,
         horizontal: DabblerSpacing.space5,
       ),
-      decoration: BoxDecoration(
+      decoration: _ToastSurface(
         color: surface,
         borderRadius: DabblerRadius.lgAll,
         border: Border.all(color: hairline, width: DabblerSizing.borderDefault),
@@ -800,21 +807,25 @@ class _DabblerToastState extends State<DabblerToast>
       child: Row(
         children: <Widget>[
           if (glyph != null) ...<Widget>[
-            SizedBox(
-              width: DabblerSizing.iconSm,
-              height: DabblerSizing.iconSm,
-              child: IconTheme.merge(
-                data: IconThemeData(color: ink, size: DabblerSizing.iconSm),
-                child: glyph,
+            IgnorePointer(
+              child: SizedBox(
+                width: DabblerSizing.iconSm,
+                height: DabblerSizing.iconSm,
+                child: IconTheme.merge(
+                  data: IconThemeData(color: ink, size: DabblerSizing.iconSm),
+                  child: glyph,
+                ),
               ),
             ),
             // `gap: var(--space-3)` on the row, Toast.jsx:114.
             const SizedBox(width: DabblerSpacing.space3),
           ],
           Expanded(
-            child: Text(
-              widget.message,
-              style: _messageStyle(context).copyWith(color: ink),
+            child: IgnorePointer(
+              child: Text(
+                widget.message,
+                style: _messageStyle(context).copyWith(color: ink),
+              ),
             ),
           ),
           if (widget.action != null) ...<Widget>[
@@ -833,6 +844,8 @@ class _DabblerToastState extends State<DabblerToast>
     );
 
     final Widget interactive = MouseRegion(
+      // Hover still pauses the timer while a tap passes to the page behind.
+      hitTestBehavior: HitTestBehavior.translucent,
       onEnter: (_) => _setHovered(true),
       onExit: (_) => _setHovered(false),
       child: Focus(

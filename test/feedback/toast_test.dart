@@ -988,6 +988,96 @@ void main() {
       controller.dispose();
     });
 
+    for (final bool drawn in <bool>[false, true]) {
+      testWidgets('the action takes a tap and the rest of the toast lets it '
+          'through (drawnSize: $drawn)', (WidgetTester tester) async {
+        final DabblerToastController controller = DabblerToastController();
+        int page = 0;
+        int action = 0;
+        await tester.pumpWidget(
+          _host(
+            bounded: false,
+            DabblerToastProvider(
+              controller: controller,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => page++,
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+        );
+        controller.show(
+          DabblerToastSpec(
+            message: 'Could not follow',
+            tone: DabblerToastTone.error,
+            duration: DabblerToastSpec.sticky,
+            drawnSize: drawn,
+            action: DabblerToastAction(
+              label: 'Retry',
+              onPressed: () => action++,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // The message, the glyph and the bare surface at the start edge.
+        final Rect toast = tester.getRect(find.byType(DabblerToast));
+        await tester.tapAt(tester.getCenter(find.text('Could not follow')));
+        await tester.tapAt(
+          tester.getCenter(
+            find.descendant(
+              of: find.byType(DabblerToast),
+              matching: find.byType(DabblerIcon),
+            ),
+          ),
+        );
+        await tester.tapAt(toast.centerLeft + const Offset(3, 0));
+        await tester.pump();
+        expect((page, action), (3, 0));
+        expect(controller.visible, hasLength(1));
+
+        await tester.tap(find.text('Retry'));
+        await tester.pumpAndSettle();
+        expect((page, action), (3, 1), reason: 'the page is not tapped too');
+        expect(controller.visible, isEmpty);
+
+        await tester.pumpWidget(_host(const SizedBox.shrink()));
+        controller.dispose();
+      });
+    }
+
+    testWidgets('hover over a mounted toast pauses its timer', (
+      WidgetTester tester,
+    ) async {
+      final DabblerToastController controller = DabblerToastController();
+      await tester.pumpWidget(
+        _host(
+          bounded: false,
+          DabblerToastProvider(
+            controller: controller,
+            child: const SizedBox.expand(),
+          ),
+        ),
+      );
+      controller.show(_spec('hovered'));
+      await tester.pumpAndSettle();
+      final TestGesture mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.byType(DabblerToast)));
+      await tester.pump(const Duration(seconds: 10));
+      expect(controller.visible, hasLength(1));
+      await mouse.moveTo(Offset.zero);
+      await tester.pump(const Duration(seconds: 5));
+      expect(controller.visible, isEmpty);
+
+      await tester.pumpWidget(_host(const SizedBox.shrink()));
+      controller.dispose();
+    });
+
     testWidgets('maybeOf returns null with no provider', (
       WidgetTester tester,
     ) async {
