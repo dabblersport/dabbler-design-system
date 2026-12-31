@@ -222,6 +222,7 @@ class DabblerCardEventResult extends StatelessWidget {
                   label: actionLabel!,
                   size: DabblerButtonSize.small,
                   onPressed: onAction,
+                  disabled: onAction == null,
                 ),
               ),
           ],

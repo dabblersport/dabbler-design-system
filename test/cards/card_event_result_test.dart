@@ -57,6 +57,28 @@ void main() {
     );
   });
 
+  // KAN-1143: an ended game has a label and no action.
+  testWidgets('the button is disabled without an action', (t) async {
+    for (final VoidCallback? action in <VoidCallback?>[null, () {}]) {
+      await t.pumpWidget(
+        host(
+          DabblerCardEventResult(
+            month: 'Aug',
+            day: '18',
+            kind: 'Game',
+            kindIcon: 'game',
+            time: 'Today',
+            title: 'Dabbler Night',
+            actionLabel: 'Ended',
+            onAction: action,
+          ),
+        ),
+      );
+      final DabblerButton button = t.widget(find.byType(DabblerButton));
+      expect(button.disabled, action == null);
+    }
+  });
+
   for (final TextDirection dir in TextDirection.values) {
     testWidgets('event result: tile, kind, action (${dir.name})', (t) async {
       int taps = 0;
